@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+  <channel>
+    <title>MacOS 与工程化 on 生命贵在运动</title>
+    <link>http://liuweihua.cn/categories/macos-%E4%B8%8E%E5%B7%A5%E7%A8%8B%E5%8C%96/</link>
+    <description>Recent content in MacOS 与工程化 on 生命贵在运动</description>
+    <generator>Hugo</generator>
+    <language>zh-cn</language>
+    <lastBuildDate>Wed, 07 Jan 2026 00:00:00 +0800</lastBuildDate>
+    <atom:link href="http://liuweihua.cn/categories/macos-%E4%B8%8E%E5%B7%A5%E7%A8%8B%E5%8C%96/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>macOS 打出的 Qt 安装包发到别人电脑打不开？排查 Library not loaded 与“应用已损坏”全流程</title>
+      <link>http://liuweihua.cn/posts/macos-da-chu-de-qt-an-zhuang-bao-fa-dao-bie-ren-dian-nao-da-bu-kai-pai-cha-library-not-loaded-yu-ying-yong-yi-sun-pi-quan-liu-cheng/</link>
+      <pubDate>Wed, 07 Jan 2026 00:00:00 +0800</pubDate>
+      <guid>http://liuweihua.cn/posts/macos-da-chu-de-qt-an-zhuang-bao-fa-dao-bie-ren-dian-nao-da-bu-kai-pai-cha-library-not-loaded-yu-ying-yong-yi-sun-pi-quan-liu-cheng/</guid>
+      <description>&lt;h3 id=&#34;现象&#34;&gt;现象&lt;/h3&gt;
+&lt;p&gt;本地 Xcode 或 CMake 编译运行一切正常，用脚本打出 &lt;code&gt;.app&lt;/code&gt; 包发给测试同学后，对方双击直接遇到两种经典报错：&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;&lt;strong&gt;闪退无响应 / 终端报错&lt;/strong&gt; &lt;code&gt;Library not loaded&lt;/code&gt;&lt;strong&gt;（找不到某个&lt;/strong&gt; &lt;code&gt;.dylib&lt;/code&gt;&lt;strong&gt;）&lt;/strong&gt;&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;弹窗提示“应用已损坏，无法打开”&lt;/strong&gt;&lt;/li&gt;
+&lt;/ol&gt;
+&lt;h3 id=&#34;排查与解决步骤&#34;&gt;排查与解决步骤&lt;/h3&gt;
+&lt;h4 id=&#34;第一步绕过双击直接看终端报错&#34;&gt;第一步：绕过双击，直接看终端报错&lt;/h4&gt;
+&lt;p&gt;右键 &lt;code&gt;.app&lt;/code&gt; → &lt;strong&gt;显示包内容&lt;/strong&gt; → 进入 &lt;code&gt;Contents/MacOS/&lt;/code&gt;，把里面的主可执行文件直接拖进终端回车运行。这样所有底层动态库加载报错都会直接打印出来。&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

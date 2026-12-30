@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="zh" dir="auto" data-theme="auto">
+
+<head><meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<meta name="robots" content="index, follow">
+<title>队列理论：吞吐量、延迟与 QoS 预取的艺术 | 生命贵在运动</title>
+<meta name="keywords" content="消息队列, 流控">
+<meta name="description" content="
+技术标签：消息队列 · RabbitMQ · QoS/prefetch · 吞吐量 · 延迟 · 流量控制
+难度：★★★★☆
+一句话结论：QoS 预取（prefetch）太小会浪费消费者算力，太大会在客户端堆积消息、放大延迟；理想状态是&quot;消费者一直忙，但缓冲区尽可能空&quot;，这需要在吞吐量和延迟之间权衡。">
+<meta name="author" content="">
+<link rel="canonical" href="http://liuweihua.cn/posts/dui-lie-li-lun-tun-tu-liang-yan-chi-yu-qos-yu-qu-de-yi-shu/">
+<link crossorigin="anonymous" href="/assets/css/stylesheet.d4ec3ca86b78a7e9905517fa96c1b342728722d020ff4d720743a2a99021ad3e.css" integrity="sha256-1Ow8qGt4p&#43;mQVRf6lsGzQnKHItAg/01yB0OiqZAhrT4=" rel="preload stylesheet" as="style">
+<link rel="icon" href="http://liuweihua.cn/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="http://liuweihua.cn/favicon-16x16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="http://liuweihua.cn/favicon-32x32.png">
+<link rel="apple-touch-icon" href="http://liuweihua.cn/apple-touch-icon.png">
+<link rel="mask-icon" href="http://liuweihua.cn/safari-pinned-tab.svg">
+<meta name="theme-color" content="#2e2e33">
+<meta name="msapplication-TileColor" content="#2e2e33">
+<link rel="alternate" hreflang="zh" href="http://liuweihua.cn/posts/dui-lie-li-lun-tun-tu-liang-yan-chi-yu-qos-yu-qu-de-yi-shu/">
+<noscript>
+    <style>
+        #theme-toggle,
+        .top-link {
+            display: none;
+        }
+
+    </style>
+    <style>
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --theme: rgb(29, 30, 32);
+                --entry: rgb(46, 46, 51);
+                --primary: rgb(218, 218, 219);
+                --secondary: rgb(155, 156, 157);
+                --tertiary: rgb(65, 66, 68);
+                --content: rgb(196, 196, 197);
+                --code-block-bg: rgb(46, 46, 51);
+                --code-bg: rgb(55, 56, 62);
+                --border: rgb(51, 51, 51);
+                color-scheme: dark;
+            }
+
+            .list {
+                background: var(--theme);
+            }
+
+            .toc {
+                background: var(--entry);
+            }
+        }
+
+    </style>
+</noscript>
+<script>
+    if (localStorage.getItem("pref-theme") === "dark") {
+        document.querySelector("html").dataset.theme = 'dark';
+    } else if (localStorage.getItem("pref-theme") === "light") {
+       document.querySelector("html").dataset.theme = 'light';
+    } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        document.querySelector("html").dataset.theme = 'dark';
+    } else {
+        document.querySelector("html").dataset.theme = 'light';
+    }
+
+</script><meta property="og:url" content="http://liuweihua.cn/posts/dui-lie-li-lun-tun-tu-liang-yan-chi-yu-qos-yu-qu-de-yi-shu/">
+  <meta property="og:site_name" content="生命贵在运动">
+  <meta property="og:title" content="队列理论：吞吐量、延迟与 QoS 预取的艺术">
+  <meta property="og:description" content="技术标签：消息队列 · RabbitMQ · QoS/prefetch · 吞吐量 · 延迟 · 流量控制 难度：★★★★☆ 一句话结论：QoS 预取（prefetch）太小会浪费消费者算力，太大会在客户端堆积消息、放大延迟；理想状态是&#34;消费者一直忙，但缓冲区尽可能空&#34;，这需要在吞吐量和延迟之间权衡。">
+  <meta property="og:locale" content="zh_cn">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="posts">
+    <meta property="article:published_time" content="2015-07-18T00:00:00+08:00">
+    <meta property="article:modified_time" content="2015-07-18T00:00:00+08:00">
+    <meta property="article:tag" content="消息队列">
+    <meta property="article:tag" content="流控">
+
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="队列理论：吞吐量、延迟与 QoS 预取的艺术">
+  <meta name="twitter:description" content="技术标签：消息队列 · RabbitMQ · QoS/prefetch · 吞吐量 · 延迟 · 流量控制 难度：★★★★☆ 一句话结论：QoS 预取（prefetch）太小会浪费消费者算力，太大会在客户端堆积消息、放大延迟；理想状态是&#34;消费者一直忙，但缓冲区尽可能空&#34;，这需要在吞吐量和延迟之间权衡。">
+
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position":  1 ,
+      "name": "Posts",
+      "item": "http://liuweihua.cn/posts/"
+    }, 
+    {
+      "@type": "ListItem",
+      "position":  2 ,
+      "name": "队列理论：吞吐量、延迟与 QoS 预取的艺术",
+      "item": "http://liuweihua.cn/posts/dui-lie-li-lun-tun-tu-liang-yan-chi-yu-qos-yu-qu-de-yi-shu/"
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "队列理论：吞吐量、延迟与 QoS 预取的艺术",
+  "name": "队列理论：吞吐量、延迟与 QoS 预取的艺术",
+  "description": " 技术标签：消息队列 · RabbitMQ · QoS/prefetch · 吞吐量 · 延迟 · 流量控制 难度：★★★★☆ 一句话结论：QoS 预取（prefetch）太小会浪费消费者算力，太大会在客户端堆积消息、放大延迟；理想状态是\u0026quot;消费者一直忙，但缓冲区尽可能空\u0026quot;，这需要在吞吐量和延迟之间权衡。\n",
+  "keywords": [
+    "消息队列", "流控"
+  ],
+  "articleBody": " 技术标签：消息队列 · RabbitMQ · QoS/prefetch · 吞吐量 · 延迟 · 流量控制 难度：★★★★☆ 一句话结论：QoS 预取（prefetch）太小会浪费消费者算力，太大会在客户端堆积消息、放大延迟；理想状态是\"消费者一直忙，但缓冲区尽可能空\"，这需要在吞吐量和延迟之间权衡。\n一、一个反直觉的问题 先看一个常见的问题：\n\"消费者处理消息越快越好，那我让 RabbitMQ 一次性把所有消息都推给客户端，是不是吞吐量最高？\"\n答案是NO。这正是这篇经典文章（RabbitMQ 官方博客翻译）要讲的核心：无限预取会导致灾难性的延迟和数据分布不均。\n二、不设 QoS 会发生什么 如果不配置 basic.qos（预取数），RabbitMQ 会以网络和客户端允许的最快速度把队列里所有消息推给消费者。后果：\n客户端内存暴涨：所有消息缓存在消费者 RAM 中； 队列显示为空：RabbitMQ 里队列空了，但可能有百万级消息\"未确认\"，其实都堆在客户端； 新消费者无消息可 consumed：消息都在老客户端的缓冲区里，即使新消费者空闲也拿不到； 负载不均：消息被缓存的客户端可能处理很慢，其他客户端却闲着。 核心洞察：一旦消息发给客户端，就从队列转移到客户端缓冲区，客户端无法被\"抢占\"，其他消费者也拿不到这些消息。\n三、QoS 预取的定量分析（原文精华） 3.1 计算往返时间 假设：\n消息从 Rabbit 到消费者：50ms 消费者处理消息：4ms ACK 返回 Rabbit：50ms 则一个消息的往返时间（RTT）= 50 + 4 + 50 = 104ms。\n若 QoS 预取 = 1，消费者每 104ms 只忙 4ms，利用率仅 3.8%。\n3.2 计算理想预取数 目标：让消费者 100% 时间忙碌。\n理想预取数 = RTT / 单条处理时间 = 104 / 4 = 26 预取 26 条时：客户端缓存 26 条消息，处理完 26×4=104ms，正好等于一条消息从发出到 ACK 返回、下一条消息到达的时间。消费者始终不空闲，缓冲区始终接近空——这是理想状态。\n3.3 预取太大的代价 如果把预取从 26 增大到 51：\n网络正常时，缓冲区会长期保持约 25 条消息； 每条消息要在客户端缓冲区等待 25×4 = 100ms 才能被处理； 加上网络 50ms 延迟，总延迟从 50ms 涨到 150ms——延迟增加 3 倍。 如果消费者突然变慢（处理时间从 4ms 变成 40ms）：\n缓冲区消息排队更久，新消息可能等 22×40 = 880ms； 客户端缓冲导致的延迟占比高达 95%！ 结论：预取太大，虽然应对网络波动有弹性，但正常时显著放大延迟。\n3.4 预取太小的代价 如果网络速度减半，预取 26 条不够，消费者会处理完缓冲区后空闲等待新消息到达，利用率下降。\n四、理想状态与 CoDel 算法 理想状态：消费者一直忙，但缓冲区尽可能空（消息只在网络传输，不在客户端排队）。\n问题是缓冲区大小需要动态调整——网络和处理速度都在变。这就是网络设备领域的**主动队列管理（AQM）**问题。\n原文介绍了 CoDel（Controlled Delay，受控延迟）算法：\n\"无需调参\"是小小的谎言，实则有 targetDelay（可接受排队时间）和 interval（预期最坏处理时间）两个参数； 但这两个参数不需要随性能变化而反复调整，这是巨大优势； 原文作者为 AMQP Java 客户端实现了 CoDel，用 basic.nack 把排队太久的消息退回队列，让其他消费者处理； requeue 参数控制退回还是丢弃（丢弃会触发死信交换）。 关键思想：只在性能偏离正常时才拒绝消息，正常时几乎不介入。\n五、生产建议 务必设置合理的 prefetch：这是最重要的一条。经验值常从几十到几百起步，根据 RTT 和处理时间计算； 监控未确认消息数：大量 unacked 说明预取过大或消费者处理慢； 消费者幂等：nack 重排队可能导致重复消费； 动态场景考虑 CoDel 类自适应算法。 // 设置 QoS 预取 channel.basicQos(30); // 每个消费者最多预取 30 条 channel.basicConsume(queue, false, consumer); // 关闭自动 ACK 六、常见问题解答 Q1：什么是 QoS 预取（prefetch）？\nbasic.qos 设置消费者在未确认前最多能从队列获取多少条消息。用于流控，避免消息无限堆积在客户端。\nQ2：不设 prefetch 有什么问题？\nRabbitMQ 会无限推消息给客户端，导致客户端内存暴涨、队列假空、负载不均、延迟不可控。\nQ3：如何计算合适的 prefetch？\n理想值 ≈ 往返时间 / 单条处理时间。让消费者保持忙碌的同时缓冲区尽可能空。\nQ4：prefetch 太大会怎样？\n消息在客户端缓冲区排队，放大端到端延迟；消费者变慢时延迟会急剧恶化；且消息无法被其他消费者抢占。\nQ5：prefetch 太小会怎样？\n网络波动或处理过快时，消费者会空闲等待消息到达，吞吐量下降。\nQ6：CoDel 算法解决了什么问题？\n动态应对网络和处理速度变化：当消息在客户端缓冲区等待过久时，用 nack 退回队列，让其他消费者处理，从而在保持吞吐的同时控制延迟。\nQ7：为什么消息一旦发给客户端就\"收不回来\"？\n消息被推送到客户端后由客户端负责，直到它 ACK 或 NACK。RabbitMQ 无法抢占已投递的消息，所以预取过大时其他消费者帮不上忙。\n七、总结 QoS 预取是吞吐与延迟的权衡； 理想值 = RTT / 处理时间，目标是\"消费者忙、缓冲区空\"； 预取太大放大延迟、导致负载不均；太小浪费算力； 动态场景可用 CoDel 类自适应算法（nack 退回久排消息）； 生产必设 prefetch，并监控 unacked 数量。 ",
+  "wordCount" : "2097",
+  "inLanguage": "zh",
+  "datePublished": "2015-07-18T00:00:00+08:00",
+  "dateModified": "2015-07-18T00:00:00+08:00",
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "http://liuweihua.cn/posts/dui-lie-li-lun-tun-tu-liang-yan-chi-yu-qos-yu-qu-de-yi-shu/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "生命贵在运动",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "http://liuweihua.cn/favicon-32x32.png"
+    }
+  }
+}
+</script>
+</head>
+<body id="top">
+    <header class="header">
+    <nav class="header-nav">
+        <div class="logo">
+            <a href="http://liuweihua.cn/" accesskey="h" title="生命贵在运动 (Alt + H)">生命贵在运动</a>
+            <div class="logo-switches">
+                <button id="theme-toggle" class="theme-toggle" accesskey="t" title="(Alt + T)" aria-label="Toggle theme">
+                    <svg class="moon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                    <svg class="sun" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="5"></circle>
+                        <line x1="12" y1="1" x2="12" y2="3"></line>
+                        <line x1="12" y1="21" x2="12" y2="23"></line>
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                        <line x1="1" y1="12" x2="3" y2="12"></line>
+                        <line x1="21" y1="12" x2="23" y2="12"></line>
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                    </svg>
+                </button>
+            </div>
+        </div>
+        <ul id="menu" class="menu">
+            <li>
+                <a href="http://liuweihua.cn/" title="首页">
+                    <span>首页</span>
+                </a>
+            </li>
+            <li>
+                <a href="http://liuweihua.cn/posts/" title="文章">
+                    <span>文章</span>
+                </a>
+            </li>
+            <li>
+                <a href="http://liuweihua.cn/archives/" title="归档">
+                    <span>归档</span>
+                </a>
+            </li>
+            <li>
+                <a href="http://liuweihua.cn/posts/aboutme/" title="关于我">
+                    <span>关于我</span>
+                </a>
+            </li>
+            <li>
+                <a href="http://192.168.31.20" title="内网">
+                    <span>内网</span>&nbsp;
+                    <svg fill="none" shape-rendering="geometricPrecision" stroke="currentColor" stroke-linecap="round"
+                        stroke-linejoin="round" stroke-width="2.5" viewBox="0 0 24 24" height="12" width="12">
+                        <path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"></path>
+                        <path d="M15 3h6v6"></path>
+                        <path d="M10 14L21 3"></path>
+                    </svg>
+                </a>
+            </li>
+        </ul>
+    </nav>
+</header>
+<main class="main">
+
+<article class="post-single">
+  <header class="post-header">
+    
+    <h1 class="post-title entry-hint-parent">
+      队列理论：吞吐量、延迟与 QoS 预取的艺术
+    </h1>
+    <div class="post-meta"><span title='2015-07-18 00:00:00 +0800 CST'>2015-07-18</span>&nbsp;·&nbsp;<span>5 分钟</span>&nbsp;·&nbsp;<span>2097 字</span>&nbsp;·&nbsp;<span id="busuanzi_container_page_pv">阅读<span id="busuanzi_value_page_pv"></span>次</span>
+
+</div>
+  </header> 
+  <div class="post-content md-content"><blockquote>
+<p><strong>技术标签</strong>：消息队列 · RabbitMQ · QoS/prefetch · 吞吐量 · 延迟 · 流量控制
+<strong>难度</strong>：★★★★☆
+<strong>一句话结论</strong>：<strong>QoS 预取（prefetch）太小会浪费消费者算力，太大会在客户端堆积消息、放大延迟；理想状态是&quot;消费者一直忙，但缓冲区尽可能空&quot;，这需要在吞吐量和延迟之间权衡。</strong></p>
+</blockquote>
+<hr>
+<h2 id="一一个反直觉的问题">一、一个反直觉的问题<a hidden class="anchor" aria-hidden="true" href="#一一个反直觉的问题">#</a></h2>
+<p>先看一个常见的问题：</p>
+<blockquote>
+<p>&quot;消费者处理消息越快越好，那我让 RabbitMQ 一次性把所有消息都推给客户端，是不是吞吐量最高？&quot;</p>
+</blockquote>
+<p>答案是<strong>NO</strong>。这正是这篇经典文章（RabbitMQ 官方博客翻译）要讲的核心：<strong>无限预取会导致灾难性的延迟和数据分布不均。</strong></p>
+<hr>
+<h2 id="二不设-qos-会发生什么">二、不设 QoS 会发生什么<a hidden class="anchor" aria-hidden="true" href="#二不设-qos-会发生什么">#</a></h2>
+<p>如果不配置 <code>basic.qos</code>（预取数），RabbitMQ 会以网络和客户端允许的最快速度把队列里所有消息推给消费者。后果：</p>
+<ol>
+<li><strong>客户端内存暴涨</strong>：所有消息缓存在消费者 RAM 中；</li>
+<li><strong>队列显示为空</strong>：RabbitMQ 里队列空了，但可能有百万级消息&quot;未确认&quot;，其实都堆在客户端；</li>
+<li><strong>新消费者无消息可 consumed</strong>：消息都在老客户端的缓冲区里，即使新消费者空闲也拿不到；</li>
+<li><strong>负载不均</strong>：消息被缓存的客户端可能处理很慢，其他客户端却闲着。</li>
+</ol>
+<blockquote>
+<p>核心洞察：<strong>一旦消息发给客户端，就从队列转移到客户端缓冲区，客户端无法被&quot;抢占&quot;，其他消费者也拿不到这些消息。</strong></p>
+</blockquote>
+<hr>
+<h2 id="三qos-预取的定量分析原文精华">三、QoS 预取的定量分析（原文精华）<a hidden class="anchor" aria-hidden="true" href="#三qos-预取的定量分析原文精华">#</a></h2>
+<h3 id="31-计算往返时间">3.1 计算往返时间<a hidden class="anchor" aria-hidden="true" href="#31-计算往返时间">#</a></h3>
+<p>假设：</p>
+<ul>
+<li>消息从 Rabbit 到消费者：50ms</li>
+<li>消费者处理消息：4ms</li>
+<li>ACK 返回 Rabbit：50ms</li>
+</ul>
+<p>则一个消息的<strong>往返时间（RTT）= 50 + 4 + 50 = 104ms</strong>。</p>
+<p>若 QoS 预取 = 1，消费者每 104ms 只忙 4ms，利用率仅 <strong>3.8%</strong>。</p>
+<h3 id="32-计算理想预取数">3.2 计算理想预取数<a hidden class="anchor" aria-hidden="true" href="#32-计算理想预取数">#</a></h3>
+<p>目标：让消费者 100% 时间忙碌。</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>理想预取数 = RTT / 单条处理时间 = 104 / 4 = 26
+</span></span></code></pre></div><p>预取 26 条时：客户端缓存 26 条消息，处理完 26×4=104ms，正好等于一条消息从发出到 ACK 返回、下一条消息到达的时间。消费者始终不空闲，缓冲区始终接近空——<strong>这是理想状态</strong>。</p>
+<h3 id="33-预取太大的代价">3.3 预取太大的代价<a hidden class="anchor" aria-hidden="true" href="#33-预取太大的代价">#</a></h3>
+<p>如果把预取从 26 增大到 51：</p>
+<ul>
+<li>网络正常时，缓冲区会长期保持约 25 条消息；</li>
+<li>每条消息要在客户端缓冲区等待 <code>25×4 = 100ms</code> 才能被处理；</li>
+<li>加上网络 50ms 延迟，总延迟从 50ms 涨到 150ms——<strong>延迟增加 3 倍</strong>。</li>
+</ul>
+<p>如果消费者突然变慢（处理时间从 4ms 变成 40ms）：</p>
+<ul>
+<li>缓冲区消息排队更久，新消息可能等 <code>22×40 = 880ms</code>；</li>
+<li>客户端缓冲导致的延迟占比高达 95%！</li>
+</ul>
+<p><strong>结论</strong>：预取太大，虽然应对网络波动有弹性，但正常时显著放大延迟。</p>
+<h3 id="34-预取太小的代价">3.4 预取太小的代价<a hidden class="anchor" aria-hidden="true" href="#34-预取太小的代价">#</a></h3>
+<p>如果网络速度减半，预取 26 条不够，消费者会处理完缓冲区后<strong>空闲等待</strong>新消息到达，利用率下降。</p>
+<hr>
+<h2 id="四理想状态与-codel-算法">四、理想状态与 CoDel 算法<a hidden class="anchor" aria-hidden="true" href="#四理想状态与-codel-算法">#</a></h2>
+<p><strong>理想状态</strong>：消费者一直忙，但缓冲区尽可能空（消息只在网络传输，不在客户端排队）。</p>
+<p>问题是缓冲区大小需要<strong>动态调整</strong>——网络和处理速度都在变。这就是网络设备领域的**主动队列管理（AQM）**问题。</p>
+<p>原文介绍了 <strong>CoDel（Controlled Delay，受控延迟）算法</strong>：</p>
+<ul>
+<li>&quot;无需调参&quot;是小小的谎言，实则有 <code>targetDelay</code>（可接受排队时间）和 <code>interval</code>（预期最坏处理时间）两个参数；</li>
+<li>但这两个参数不需要随性能变化而反复调整，这是巨大优势；</li>
+<li>原文作者为 AMQP Java 客户端实现了 CoDel，用 <code>basic.nack</code> 把排队太久的消息<strong>退回队列</strong>，让其他消费者处理；</li>
+<li><code>requeue</code> 参数控制退回还是丢弃（丢弃会触发死信交换）。</li>
+</ul>
+<blockquote>
+<p>关键思想：只在性能偏离正常时才拒绝消息，正常时几乎不介入。</p>
+</blockquote>
+<hr>
+<h2 id="五生产建议">五、生产建议<a hidden class="anchor" aria-hidden="true" href="#五生产建议">#</a></h2>
+<ol>
+<li><strong>务必设置合理的 prefetch</strong>：这是最重要的一条。经验值常从几十到几百起步，根据 RTT 和处理时间计算；</li>
+<li><strong>监控未确认消息数</strong>：大量 unacked 说明预取过大或消费者处理慢；</li>
+<li><strong>消费者幂等</strong>：nack 重排队可能导致重复消费；</li>
+<li><strong>动态场景</strong>考虑 CoDel 类自适应算法。</li>
+</ol>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-java" data-lang="java"><span style="display:flex;"><span><span style="color:#75715e">// 设置 QoS 预取</span>
+</span></span><span style="display:flex;"><span>channel.<span style="color:#a6e22e">basicQos</span>(30);        <span style="color:#75715e">// 每个消费者最多预取 30 条</span>
+</span></span><span style="display:flex;"><span>channel.<span style="color:#a6e22e">basicConsume</span>(queue, <span style="color:#66d9ef">false</span>, consumer);  <span style="color:#75715e">// 关闭自动 ACK</span>
+</span></span></code></pre></div><hr>
+<h2 id="六常见问题解答">六、常见问题解答<a hidden class="anchor" aria-hidden="true" href="#六常见问题解答">#</a></h2>
+<p><strong>Q1：什么是 QoS 预取（prefetch）？</strong></p>
+<blockquote>
+<p><code>basic.qos</code> 设置消费者在未确认前最多能从队列获取多少条消息。用于流控，避免消息无限堆积在客户端。</p>
+</blockquote>
+<p><strong>Q2：不设 prefetch 有什么问题？</strong></p>
+<blockquote>
+<p>RabbitMQ 会无限推消息给客户端，导致客户端内存暴涨、队列假空、负载不均、延迟不可控。</p>
+</blockquote>
+<p><strong>Q3：如何计算合适的 prefetch？</strong></p>
+<blockquote>
+<p>理想值 ≈ 往返时间 / 单条处理时间。让消费者保持忙碌的同时缓冲区尽可能空。</p>
+</blockquote>
+<p><strong>Q4：prefetch 太大会怎样？</strong></p>
+<blockquote>
+<p>消息在客户端缓冲区排队，放大端到端延迟；消费者变慢时延迟会急剧恶化；且消息无法被其他消费者抢占。</p>
+</blockquote>
+<p><strong>Q5：prefetch 太小会怎样？</strong></p>
+<blockquote>
+<p>网络波动或处理过快时，消费者会空闲等待消息到达，吞吐量下降。</p>
+</blockquote>
+<p><strong>Q6：CoDel 算法解决了什么问题？</strong></p>
+<blockquote>
+<p>动态应对网络和处理速度变化：当消息在客户端缓冲区等待过久时，用 nack 退回队列，让其他消费者处理，从而在保持吞吐的同时控制延迟。</p>
+</blockquote>
+<p><strong>Q7：为什么消息一旦发给客户端就&quot;收不回来&quot;？</strong></p>
+<blockquote>
+<p>消息被推送到客户端后由客户端负责，直到它 ACK 或 NACK。RabbitMQ 无法抢占已投递的消息，所以预取过大时其他消费者帮不上忙。</p>
+</blockquote>
+<hr>
+<h2 id="七总结">七、总结<a hidden class="anchor" aria-hidden="true" href="#七总结">#</a></h2>
+<ul>
+<li>QoS 预取是吞吐与延迟的权衡；</li>
+<li>理想值 = RTT / 处理时间，目标是&quot;消费者忙、缓冲区空&quot;；</li>
+<li>预取太大放大延迟、导致负载不均；太小浪费算力；</li>
+<li>动态场景可用 CoDel 类自适应算法（nack 退回久排消息）；</li>
+<li>生产必设 prefetch，并监控 unacked 数量。</li>
+</ul>
+
+
+  </div>
+
+  <footer class="post-footer">
+    <ul class="post-tags">
+      <li><a href="http://liuweihua.cn/tags/%E6%B6%88%E6%81%AF%E9%98%9F%E5%88%97/">消息队列</a></li>
+      <li><a href="http://liuweihua.cn/tags/%E6%B5%81%E6%8E%A7/">流控</a></li>
+    </ul>
+  </footer><div id="waline"></div>
+<link rel="stylesheet" href="https://unpkg.com/@waline/client@v3/dist/waline.css" />
+
+<script type="module">
+import { init } from 'https://unpkg.com/@waline/client@v3/dist/waline.js';
+
+init({
+  el: '#waline',
+  serverURL: "https://blog.liuweihua.cn:10443/comment",
+  lang: "zh",
+  dark: 'auto',
+  pageview:  false ,
+  locale: {
+    placeholder: '来都来了，说点什么吧...',
+    anonymous: '匿名',
+    sofa: '还没有评论，快来抢沙发吧~',
+  },
+  requiredMeta: ['nick', 'mail'],
+  login: 'disable',
+  wordLimit: 1000,
+  pageSize: 10,
+  imageUploader: false,
+});
+</script>
+
+</article>
+    </main>
+    
+<footer class="footer">
+        <span>&copy; 2026 <a href="http://liuweihua.cn/">生命贵在运动</a></span> · 
+
+    <span>
+        Powered by
+        <a href="https://gohugo.io/" rel="noopener noreferrer" target="_blank">Hugo</a> &
+        <a href="https://github.com/adityatelange/hugo-PaperMod/" rel="noopener" target="_blank">PaperMod</a>
+    </span>
+</footer>
+<a href="#top" id="top-link" class="top-link hidden" aria-label="go to top" title="Go to Top (Alt + G)" accesskey="g">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevrons-up">
+        <polyline points="17 11 12 6 7 11"></polyline>
+        <polyline points="17 18 12 13 7 18"></polyline>
+    </svg>
+</a>
+
+<div class="footer-stats">
+  <div class="footer-stats-line">
+    本博客已稳定运行 <span class="stats-number">173</span>天<span class="stats-number">5</span>小时<span class="stats-number">49</span>分钟
+  </div>
+  <div class="footer-stats-line">
+    发布了 <span class="stats-number">28</span> 篇文章 | 共 <span class="stats-number">46.9K</span> 字
+  </div>
+  <div class="footer-stats-line">
+    <span id="busuanzi_container_site_pv">本站总访问量 <span id="busuanzi_value_site_pv" class="stats-number"></span> 次</span>
+    <span class="stats-separator">|</span>
+    <span id="busuanzi_container_site_uv">总访客数 <span id="busuanzi_value_site_uv" class="stats-number"></span> 人</span>
+  </div>
+</div>
+
+<script async src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script><script>
+(function() {
+  var checkExist = setInterval(function() {
+    var pv = document.getElementById("busuanzi_value_site_pv");
+    if (pv && pv.textContent && pv.textContent.trim() !== "") {
+      clearInterval(checkExist);
+      return;
+    }
+    var containers = document.querySelectorAll('[id^="busuanzi_container"]');
+    containers.forEach(function(el) { el.style.display = "none"; });
+  }, 100);
+  setTimeout(function() { clearInterval(checkExist); }, 5000);
+})();
+</script>
+
+
+<script>
+    let menu = document.getElementById('menu');
+    if (menu) {
+        
+        const scrollPosition = localStorage.getItem("menu-scroll-position");
+        if (scrollPosition) {
+            menu.scrollLeft = parseInt(scrollPosition, 10);
+        }
+        
+        menu.onscroll = function () {
+            localStorage.setItem("menu-scroll-position", menu.scrollLeft);
+        }
+    }
+
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener("click", function (e) {
+            e.preventDefault();
+            var id = this.getAttribute("href").substr(1);
+            if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView({
+                    behavior: "smooth"
+                });
+            } else {
+                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView();
+            }
+            if (id === "top") {
+                history.replaceState(null, null, " ");
+            } else {
+                history.pushState(null, null, `#${id}`);
+            }
+        });
+    });
+
+</script>
+<script>
+    var toplink = document.getElementById("top-link");
+    window.onscroll = function () {
+        const scrollThreshold = window.innerHeight;
+        if (document.body.scrollTop > scrollThreshold || document.documentElement.scrollTop > scrollThreshold) {
+            toplink.classList.remove("hidden");
+        } else {
+            toplink.classList.add("hidden");
+        }
+    };
+
+</script>
+<script>
+    document.getElementById("theme-toggle").addEventListener("click", () => {
+        const html = document.querySelector("html");
+        if (html.dataset.theme === "dark") {
+            html.dataset.theme = 'light';
+            localStorage.setItem("pref-theme", 'light');
+        } else {
+            html.dataset.theme = 'dark';
+            localStorage.setItem("pref-theme", 'dark');
+        }
+    })
+
+</script>
+</body>
+
+</html>

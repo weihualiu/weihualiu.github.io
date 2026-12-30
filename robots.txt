@@ -1,0 +1,3 @@
+User-agent: *
+Disallow:
+Sitemap: http://liuweihua.cn/sitemap.xml

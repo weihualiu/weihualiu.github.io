@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="zh" dir="auto" data-theme="auto">
+
+<head><meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<meta name="robots" content="index, follow">
+<title>Openssl Java Certs | 生命贵在运动</title>
+<meta name="keywords" content="">
+<meta name="description" content="最近项目上有关于同时生产openssl和keystore证书的需求。于是简单的了解了一下。以下是生成证书步骤：
+
+生成ca证书认证中心的公钥证书和私钥
+
+[root@localcert]# opensslreq-newkeyrsa:2048-x509-keyoutca.key-outca.crt
+Generatinga2048bitRSAprivatekey
+....................................................&#43;&#43;&#43;
+........................&#43;&#43;&#43;
+writingnewprivatekeyto&#39;ca.key&#39;
+EnterPEMpassphrase:输入CA密码
+Verifying-EnterPEMpassphrase:再次输入CA密码
+-----
+Youareabouttobeaskedtoenterinformationthatwillbeincorporated
+intoyourcertificaterequest.
+WhatyouareabouttoenteriswhatiscalledaDistinguishedNameoraDN.
+Therearequiteafewfieldsbutyoucanleavesomeblank
+Forsomefieldstherewillbeadefaultvalue,
+Ifyouenter&#39;.&#39;,thefieldwillbeleftblank.
+-----
+CountryName(2lettercode)[XX]:CN
+StateorProvinceName(fullname)[]:BeiJing
+LocalityName(eg,city)[DefaultCity]:BeiJing
+OrganizationName(eg,company)[DefaultCompanyLtd]:BankOfMobile
+OrganizationalUnitName(eg,section)[]:Inc
+CommonName(eg,yournameoryourserver\&#39;shostname)[]:BankOfCA
+EmailAddress[]:394806487@qq.com
+
+生成keystore文件
+
+[root@localcert]# keytool-genkey-aliasbank_server-validity3650-keyalgRSA
+    -keysize2048-keypass123456-storepass123456-keystoreserver_keystore
+您的名字与姓氏是什么?
+[Unknown]:liu.weihua
+您的组织单位名称是什么?
+[Unknown]:BankOfMobile
+您的组织名称是什么?
+[Unknown]:Inc
+您所在的城市或区域名称是什么?
+[Unknown]:BeiJing
+您所在的省/市/自治区名称是什么?
+[Unknown]:BeiJing
+该单位的双字母国家/地区代码是什么?
+[Unknown]:CN
+CN=liu.weihua,OU=BankOfMobile,O=Inc,L=BeiJing,ST=BeiJing,C=CN是否正确?
+[否]:是
+
+生成用户证书请求文件，并写入keystore
+
+[root@localcert]# keytool-certreq-aliasbank_server-sigalgMD5withRSA -filebank_server.csr-keypass123456-storepass123456 -keystoreserver_keystore
+
+根据用户请求文件、ca证书和ca私钥生成用户证书
+
+[root@localcert]# Usingconfigurationfrom/etc/pki/tls/openssl.cnf
+Enterpassphraseforca.key:
+Checkthattherequestmatchesthesignature
+Signatureok
+CertificateDetails:
+SerialNumber:1099511627780(0x10000000004)
+Validity
+NotBefore:Jun1802:20:182015GMT
+NotAfter:Jun1702:20:182016GMT
+Subject:
+countryName=CN
+stateOrProvinceName=BeiJing
+organizationName=Inc
+organizationalUnitName=BankOfMobile
+commonName=liu.weihua
+X509v3extensions:
+X509v3BasicConstraints:
+CA:FALSE
+NetscapeComment:
+OpenSSLGeneratedCertificate
+X509v3SubjectKeyIdentifier:
+63:16:6B:28:FA:A8:88:40:86:CF:7C:4D:CD:4C:AB:09:55:19:49:B4
+X509v3AuthorityKeyIdentifier:
+keyid:4A:7F:36:58:9C:37:C0:0B:65:81:FE:F5:78:F9:A3:CE:9A:99:AD:12
+CertificateistobecertifieduntilJun1702:20:182016GMT(365days)
+Signthecertificate?[y/n]:y
+1outof1certificaterequestscertified,commit?[y/n]y
+Writeoutdatabasewith1newentries
+DataBaseUpdated
+
+把ca证书写入keystore文件，别名设置为my_ca_root
+
+[root@localcert]# keytool-import-v-trustcacerts-aliasmy_ca_root-fileca.crt
+    -storepass123456-keystoreserver_keystore
+所有者:EMAILADDRESS=liu.weihua@rytong.com,CN=BankOfCA,OU=Inc,O=BankOfMobile,L
+    =BeiJing,ST=BeiJing,C=CN
+发布者:EMAILADDRESS=liu.weihua@rytong.com,CN=BankOfCA,OU=Inc,O=BankOfMobile,L
+    =BeiJing,ST=BeiJing,C=CN
+序列号:b06c467d0d1ff815
+有效期开始日期:ThuJun1810:17:01CST2015,截止日期:SatJul1810:17
+    :01CST2015
+证书指纹:
+MD5:B8:ED:67:09:68:2A:7C:E0:FF:57:18:C9:2B:6D:C7:2A
+SHA1:18:64:40:BA:88:92:FC:8D:4D:19:17:87:19:A2:4B:E0:D3:CA:FD:46
+SHA256:AF:A6:FA:80:15:FD:BC:8F:6C:44:F6:C1:06:41:46:57:32:F1:36:77:72:13:E1
+    :37:1B:B3:D4:8B:AD:3F:2D:7E
+签名算法名称:SHA1withRSA
+版本:3
+扩展:
+#1:ObjectId:2.5.29.35Criticality=false
+AuthorityKeyIdentifier[
+KeyIdentifier[
+0000:4A7F36589C37C00B6581FEF578F9A3CEJ.6X.7..e...x...
+0010:9A99AD12....
+]
+]
+#2:ObjectId:2.5.29.19Criticality=false
+BasicConstraints:[
+CA:true
+PathLen:2147483647
+]
+#3:ObjectId:2.5.29.14Criticality=false
+SubjectKeyIdentifier[
+KeyIdentifier[
+0000:4A7F36589C37C00B6581FEF578F9A3CEJ.6X.7..e...x...
+0010:9A99AD12....
+]
+]
+是否信任此证书?[否]:是
+证书已添加到密钥库中
+[正在存储server_keystore]
+
+把用户证书写入keystore，别名设置为bank_server
+
+[root@localcert]#keytool-import-v-aliasbank_server-filebank_server.crt
+    -storepass123456-keystoreserver_keystore
+证书回复已安装在密钥库中
+[正在存储server_keystore]
+
+查看所有存储在keystore上的证书
+
+[root@localcert]#keytool-list-v-keystoreserver_keystore
+输入密钥库口令:
+密钥库类型:JKS
+密钥库提供方:SUN
+您的密钥库包含2个条目
+别名:my_ca_root
+创建日期:2015-6-18
+条目类型:trustedCertEntry
+所有者:EMAILADDRESS=liu.weihua@rytong.com,CN=BankOfCA,OU=Inc,O=BankOfMobile,L
+    =BeiJing,ST=BeiJing,C=CN
+发布者:EMAILADDRESS=liu.weihua@rytong.com,CN=BankOfCA,OU=Inc,O=BankOfMobile,L
+    =BeiJing,ST=BeiJing,C=CN
+序列号:b06c467d0d1ff815
+有效期开始日期:ThuJun1810:17:01CST2015,截止日期:SatJul1810:17
+    :01CST2015
+证书指纹:
+MD5:B8:ED:67:09:68:2A:7C:E0:FF:57:18:C9:2B:6D:C7:2A
+SHA1:18:64:40:BA:88:92:FC:8D:4D:19:17:87:19:A2:4B:E0:D3:CA:FD:46
+SHA256:AF:A6:FA:80:15:FD:BC:8F:6C:44:F6:C1:06:41:46:57:32:F1:36:77:72:13:E1
+    :37:1B:B3:D4:8B:AD:3F:2D:7E
+签名算法名称:SHA1withRSA
+版本:3
+扩展:
+#1:ObjectId:2.5.29.35Criticality=false
+AuthorityKeyIdentifier[
+KeyIdentifier[
+0000:4A7F36589C37C00B6581FEF578F9A3CEJ.6X.7..e...x...
+0010:9A99AD12....
+]
+]
+#2:ObjectId:2.5.29.19Criticality=false
+BasicConstraints:[
+CA:true
+PathLen:2147483647
+]
+#3:ObjectId:2.5.29.14Criticality=false
+SubjectKeyIdentifier[
+KeyIdentifier[
+0000:4A7F36589C37C00B6581FEF578F9A3CEJ.6X.7..e...x...
+0010:9A99AD12....
+]
+]
+*******************************************
+*******************************************
+别名:bank_server
+创建日期:2015-6-18
+条目类型:PrivateKeyEntry
+证书链长度:2
+证书[1]:
+所有者:CN=liu.weihua,OU=BankOfMobile,O=Inc,ST=BeiJing,C=CN
+发布者:EMAILADDRESS=liu.weihua@rytong.com,CN=BankOfCA,OU=Inc,O=BankOfMobile,L
+    =BeiJing,ST=BeiJing,C=CN
+序列号:10000000004
+有效期开始日期:ThuJun1810:20:18CST2015,截止日期:FriJun1710:20
+    :18CST2016
+证书指纹:
+MD5:A9:D9:89:03:35:DC:B7:D6:8D:16:2F:2E:0D:B2:2C:34
+SHA1:F2:40:B5:5F:3D:22:2F:3C:75:89:E7:62:97:A8:03:94:78:DF:47:DD
+SHA256:BD:AD:DE:D6:EA:2C:6E:49:82:AC:71:9F:59:D6:07:D0:A9:A9:3D:B4:CB:00:34
+    :AA:03:7C:1A:7F:80:8B:F1:F6
+签名算法名称:SHA1withRSA
+版本:3
+扩展:
+#1:ObjectId:2.16.840.1.113730.1.13Criticality=false
+0000:161D4F70656E53534C2047656E657261..OpenSSLGenera
+0010:746564204365727469666963617465tedCertificate
+#2:ObjectId:2.5.29.35Criticality=false
+AuthorityKeyIdentifier[
+KeyIdentifier[
+0000:4A7F36589C37C00B6581FEF578F9A3CEJ.6X.7..e...x...
+0010:9A99AD12....
+]
+]
+#3:ObjectId:2.5.29.19Criticality=false
+BasicConstraints:[
+CA:false
+PathLen:undefined
+]
+#4:ObjectId:2.5.29.14Criticality=false
+SubjectKeyIdentifier[
+KeyIdentifier[
+0000:63166B28FAA8884086CF7C4DCD4CAB09c.k(...@...M.L..
+0010:551949B4U.I.
+]
+]
+证书[2]:
+所有者:EMAILADDRESS=liu.weihua@rytong.com,CN=BankOfCA,OU=Inc,O=BankOfMobile,L
+    =BeiJing,ST=BeiJing,C=CN
+发布者:EMAILADDRESS=liu.weihua@rytong.com,CN=BankOfCA,OU=Inc,O=BankOfMobile,L
+    =BeiJing,ST=BeiJing,C=CN
+序列号:b06c467d0d1ff815
+有效期开始日期:ThuJun1810:17:01CST2015,截止日期:SatJul1810:17
+    :01CST2015
+证书指纹:
+MD5:B8:ED:67:09:68:2A:7C:E0:FF:57:18:C9:2B:6D:C7:2A
+SHA1:18:64:40:BA:88:92:FC:8D:4D:19:17:87:19:A2:4B:E0:D3:CA:FD:46
+SHA256:AF:A6:FA:80:15:FD:BC:8F:6C:44:F6:C1:06:41:46:57:32:F1:36:77:72:13:E1
+    :37:1B:B3:D4:8B:AD:3F:2D:7E
+签名算法名称:SHA1withRSA
+版本:3
+扩展:
+#1:ObjectId:2.5.29.35Criticality=false
+AuthorityKeyIdentifier[
+KeyIdentifier[
+0000:4A7F36589C37C00B6581FEF578F9A3CEJ.6X.7..e...x...
+0010:9A99AD12....
+]
+]
+#2:ObjectId:2.5.29.19Criticality=false
+BasicConstraints:[
+CA:true
+PathLen:2147483647
+]
+#3:ObjectId:2.5.29.14Criticality=false
+SubjectKeyIdentifier[
+KeyIdentifier[
+0000:4A7F36589C37C00B6581FEF578F9A3CEJ.6X.7..e...x...
+0010:9A99AD12....
+]
+]
+*******************************************
+*******************************************
+
+生成安卓和IOS客户端所需的CA证书的二进制格式文件
+">
+<meta name="author" content="">
+<link rel="canonical" href="http://liuweihua.cn/posts/openssl-java-certs/">
+<link crossorigin="anonymous" href="/assets/css/stylesheet.d4ec3ca86b78a7e9905517fa96c1b342728722d020ff4d720743a2a99021ad3e.css" integrity="sha256-1Ow8qGt4p&#43;mQVRf6lsGzQnKHItAg/01yB0OiqZAhrT4=" rel="preload stylesheet" as="style">
+<link rel="icon" href="http://liuweihua.cn/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="http://liuweihua.cn/favicon-16x16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="http://liuweihua.cn/favicon-32x32.png">
+<link rel="apple-touch-icon" href="http://liuweihua.cn/apple-touch-icon.png">
+<link rel="mask-icon" href="http://liuweihua.cn/safari-pinned-tab.svg">
+<meta name="theme-color" content="#2e2e33">
+<meta name="msapplication-TileColor" content="#2e2e33">
+<link rel="alternate" hreflang="zh" href="http://liuweihua.cn/posts/openssl-java-certs/">
+<noscript>
+    <style>
+        #theme-toggle,
+        .top-link {
+            display: none;
+        }
+
+    </style>
+    <style>
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --theme: rgb(29, 30, 32);
+                --entry: rgb(46, 46, 51);
+                --primary: rgb(218, 218, 219);
+                --secondary: rgb(155, 156, 157);
+                --tertiary: rgb(65, 66, 68);
+                --content: rgb(196, 196, 197);
+                --code-block-bg: rgb(46, 46, 51);
+                --code-bg: rgb(55, 56, 62);
+                --border: rgb(51, 51, 51);
+                color-scheme: dark;
+            }
+
+            .list {
+                background: var(--theme);
+            }
+
+            .toc {
+                background: var(--entry);
+            }
+        }
+
+    </style>
+</noscript>
+<script>
+    if (localStorage.getItem("pref-theme") === "dark") {
+        document.querySelector("html").dataset.theme = 'dark';
+    } else if (localStorage.getItem("pref-theme") === "light") {
+       document.querySelector("html").dataset.theme = 'light';
+    } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        document.querySelector("html").dataset.theme = 'dark';
+    } else {
+        document.querySelector("html").dataset.theme = 'light';
+    }
+
+</script><meta property="og:url" content="http://liuweihua.cn/posts/openssl-java-certs/">
+  <meta property="og:site_name" content="生命贵在运动">
+  <meta property="og:title" content="Openssl Java Certs">
+  <meta property="og:description" content="最近项目上有关于同时生产openssl和keystore证书的需求。于是简单的了解了一下。以下是生成证书步骤：
+生成ca证书认证中心的公钥证书和私钥 [root@localcert]# opensslreq-newkeyrsa:2048-x509-keyoutca.key-outca.crt Generatinga2048bitRSAprivatekey ....................................................&#43;&#43;&#43; ........................&#43;&#43;&#43; writingnewprivatekeyto&#39;ca.key&#39; EnterPEMpassphrase:输入CA密码 Verifying-EnterPEMpassphrase:再次输入CA密码 ----- Youareabouttobeaskedtoenterinformationthatwillbeincorporated intoyourcertificaterequest. WhatyouareabouttoenteriswhatiscalledaDistinguishedNameoraDN. Therearequiteafewfieldsbutyoucanleavesomeblank Forsomefieldstherewillbeadefaultvalue, Ifyouenter&#39;.&#39;,thefieldwillbeleftblank. ----- CountryName(2lettercode)[XX]:CN StateorProvinceName(fullname)[]:BeiJing LocalityName(eg,city)[DefaultCity]:BeiJing OrganizationName(eg,company)[DefaultCompanyLtd]:BankOfMobile OrganizationalUnitName(eg,section)[]:Inc CommonName(eg,yournameoryourserver\&#39;shostname)[]:BankOfCA EmailAddress[]:394806487@qq.com 生成keystore文件 [root@localcert]# keytool-genkey-aliasbank_server-validity3650-keyalgRSA -keysize2048-keypass123456-storepass123456-keystoreserver_keystore 您的名字与姓氏是什么? [Unknown]:liu.weihua 您的组织单位名称是什么? [Unknown]:BankOfMobile 您的组织名称是什么? [Unknown]:Inc 您所在的城市或区域名称是什么? [Unknown]:BeiJing 您所在的省/市/自治区名称是什么? [Unknown]:BeiJing 该单位的双字母国家/地区代码是什么? [Unknown]:CN CN=liu.weihua,OU=BankOfMobile,O=Inc,L=BeiJing,ST=BeiJing,C=CN是否正确? [否]:是 生成用户证书请求文件，并写入keystore [root@localcert]# keytool-certreq-aliasbank_server-sigalgMD5withRSA -filebank_server.csr-keypass123456-storepass123456 -keystoreserver_keystore 根据用户请求文件、ca证书和ca私钥生成用户证书 [root@localcert]# Usingconfigurationfrom/etc/pki/tls/openssl.cnf Enterpassphraseforca.key: Checkthattherequestmatchesthesignature Signatureok CertificateDetails: SerialNumber:1099511627780(0x10000000004) Validity NotBefore:Jun1802:20:182015GMT NotAfter:Jun1702:20:182016GMT Subject: countryName=CN stateOrProvinceName=BeiJing organizationName=Inc organizationalUnitName=BankOfMobile commonName=liu.weihua X509v3extensions: X509v3BasicConstraints: CA:FALSE NetscapeComment: OpenSSLGeneratedCertificate X509v3SubjectKeyIdentifier: 63:16:6B:28:FA:A8:88:40:86:CF:7C:4D:CD:4C:AB:09:55:19:49:B4 X509v3AuthorityKeyIdentifier: keyid:4A:7F:36:58:9C:37:C0:0B:65:81:FE:F5:78:F9:A3:CE:9A:99:AD:12 CertificateistobecertifieduntilJun1702:20:182016GMT(365days) Signthecertificate?[y/n]:y 1outof1certificaterequestscertified,commit?[y/n]y Writeoutdatabasewith1newentries DataBaseUpdated 把ca证书写入keystore文件，别名设置为my_ca_root [root@localcert]# keytool-import-v-trustcacerts-aliasmy_ca_root-fileca.crt -storepass123456-keystoreserver_keystore 所有者:EMAILADDRESS=liu.weihua@rytong.com,CN=BankOfCA,OU=Inc,O=BankOfMobile,L =BeiJing,ST=BeiJing,C=CN 发布者:EMAILADDRESS=liu.weihua@rytong.com,CN=BankOfCA,OU=Inc,O=BankOfMobile,L =BeiJing,ST=BeiJing,C=CN 序列号:b06c467d0d1ff815 有效期开始日期:ThuJun1810:17:01CST2015,截止日期:SatJul1810:17 :01CST2015 证书指纹: MD5:B8:ED:67:09:68:2A:7C:E0:FF:57:18:C9:2B:6D:C7:2A SHA1:18:64:40:BA:88:92:FC:8D:4D:19:17:87:19:A2:4B:E0:D3:CA:FD:46 SHA256:AF:A6:FA:80:15:FD:BC:8F:6C:44:F6:C1:06:41:46:57:32:F1:36:77:72:13:E1 :37:1B:B3:D4:8B:AD:3F:2D:7E 签名算法名称:SHA1withRSA 版本:3 扩展: #1:ObjectId:2.5.29.35Criticality=false AuthorityKeyIdentifier[ KeyIdentifier[ 0000:4A7F36589C37C00B6581FEF578F9A3CEJ.6X.7..e...x... 0010:9A99AD12.... ] ] #2:ObjectId:2.5.29.19Criticality=false BasicConstraints:[ CA:true PathLen:2147483647 ] #3:ObjectId:2.5.29.14Criticality=false SubjectKeyIdentifier[ KeyIdentifier[ 0000:4A7F36589C37C00B6581FEF578F9A3CEJ.6X.7..e...x... 0010:9A99AD12.... ] ] 是否信任此证书?[否]:是 证书已添加到密钥库中 [正在存储server_keystore] 把用户证书写入keystore，别名设置为bank_server [root@localcert]#keytool-import-v-aliasbank_server-filebank_server.crt -storepass123456-keystoreserver_keystore 证书回复已安装在密钥库中 [正在存储server_keystore] 查看所有存储在keystore上的证书 [root@localcert]#keytool-list-v-keystoreserver_keystore 输入密钥库口令: 密钥库类型:JKS 密钥库提供方:SUN 您的密钥库包含2个条目 别名:my_ca_root 创建日期:2015-6-18 条目类型:trustedCertEntry 所有者:EMAILADDRESS=liu.weihua@rytong.com,CN=BankOfCA,OU=Inc,O=BankOfMobile,L =BeiJing,ST=BeiJing,C=CN 发布者:EMAILADDRESS=liu.weihua@rytong.com,CN=BankOfCA,OU=Inc,O=BankOfMobile,L =BeiJing,ST=BeiJing,C=CN 序列号:b06c467d0d1ff815 有效期开始日期:ThuJun1810:17:01CST2015,截止日期:SatJul1810:17 :01CST2015 证书指纹: MD5:B8:ED:67:09:68:2A:7C:E0:FF:57:18:C9:2B:6D:C7:2A SHA1:18:64:40:BA:88:92:FC:8D:4D:19:17:87:19:A2:4B:E0:D3:CA:FD:46 SHA256:AF:A6:FA:80:15:FD:BC:8F:6C:44:F6:C1:06:41:46:57:32:F1:36:77:72:13:E1 :37:1B:B3:D4:8B:AD:3F:2D:7E 签名算法名称:SHA1withRSA 版本:3 扩展: #1:ObjectId:2.5.29.35Criticality=false AuthorityKeyIdentifier[ KeyIdentifier[ 0000:4A7F36589C37C00B6581FEF578F9A3CEJ.6X.7..e...x... 0010:9A99AD12.... ] ] #2:ObjectId:2.5.29.19Criticality=false BasicConstraints:[ CA:true PathLen:2147483647 ] #3:ObjectId:2.5.29.14Criticality=false SubjectKeyIdentifier[ KeyIdentifier[ 0000:4A7F36589C37C00B6581FEF578F9A3CEJ.6X.7..e...x... 0010:9A99AD12.... ] ] ******************************************* ******************************************* 别名:bank_server 创建日期:2015-6-18 条目类型:PrivateKeyEntry 证书链长度:2 证书[1]: 所有者:CN=liu.weihua,OU=BankOfMobile,O=Inc,ST=BeiJing,C=CN 发布者:EMAILADDRESS=liu.weihua@rytong.com,CN=BankOfCA,OU=Inc,O=BankOfMobile,L =BeiJing,ST=BeiJing,C=CN 序列号:10000000004 有效期开始日期:ThuJun1810:20:18CST2015,截止日期:FriJun1710:20 :18CST2016 证书指纹: MD5:A9:D9:89:03:35:DC:B7:D6:8D:16:2F:2E:0D:B2:2C:34 SHA1:F2:40:B5:5F:3D:22:2F:3C:75:89:E7:62:97:A8:03:94:78:DF:47:DD SHA256:BD:AD:DE:D6:EA:2C:6E:49:82:AC:71:9F:59:D6:07:D0:A9:A9:3D:B4:CB:00:34 :AA:03:7C:1A:7F:80:8B:F1:F6 签名算法名称:SHA1withRSA 版本:3 扩展: #1:ObjectId:2.16.840.1.113730.1.13Criticality=false 0000:161D4F70656E53534C2047656E657261..OpenSSLGenera 0010:746564204365727469666963617465tedCertificate #2:ObjectId:2.5.29.35Criticality=false AuthorityKeyIdentifier[ KeyIdentifier[ 0000:4A7F36589C37C00B6581FEF578F9A3CEJ.6X.7..e...x... 0010:9A99AD12.... ] ] #3:ObjectId:2.5.29.19Criticality=false BasicConstraints:[ CA:false PathLen:undefined ] #4:ObjectId:2.5.29.14Criticality=false SubjectKeyIdentifier[ KeyIdentifier[ 0000:63166B28FAA8884086CF7C4DCD4CAB09c.k(...@...M.L.. 0010:551949B4U.I. ] ] 证书[2]: 所有者:EMAILADDRESS=liu.weihua@rytong.com,CN=BankOfCA,OU=Inc,O=BankOfMobile,L =BeiJing,ST=BeiJing,C=CN 发布者:EMAILADDRESS=liu.weihua@rytong.com,CN=BankOfCA,OU=Inc,O=BankOfMobile,L =BeiJing,ST=BeiJing,C=CN 序列号:b06c467d0d1ff815 有效期开始日期:ThuJun1810:17:01CST2015,截止日期:SatJul1810:17 :01CST2015 证书指纹: MD5:B8:ED:67:09:68:2A:7C:E0:FF:57:18:C9:2B:6D:C7:2A SHA1:18:64:40:BA:88:92:FC:8D:4D:19:17:87:19:A2:4B:E0:D3:CA:FD:46 SHA256:AF:A6:FA:80:15:FD:BC:8F:6C:44:F6:C1:06:41:46:57:32:F1:36:77:72:13:E1 :37:1B:B3:D4:8B:AD:3F:2D:7E 签名算法名称:SHA1withRSA 版本:3 扩展: #1:ObjectId:2.5.29.35Criticality=false AuthorityKeyIdentifier[ KeyIdentifier[ 0000:4A7F36589C37C00B6581FEF578F9A3CEJ.6X.7..e...x... 0010:9A99AD12.... ] ] #2:ObjectId:2.5.29.19Criticality=false BasicConstraints:[ CA:true PathLen:2147483647 ] #3:ObjectId:2.5.29.14Criticality=false SubjectKeyIdentifier[ KeyIdentifier[ 0000:4A7F36589C37C00B6581FEF578F9A3CEJ.6X.7..e...x... 0010:9A99AD12.... ] ] ******************************************* ******************************************* 生成安卓和IOS客户端所需的CA证书的二进制格式文件">
+  <meta property="og:locale" content="zh_cn">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="posts">
+    <meta property="article:published_time" content="2026-07-15T17:27:03+08:00">
+    <meta property="article:modified_time" content="2026-07-15T17:27:03+08:00">
+
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Openssl Java Certs">
+  <meta name="twitter:description" content="最近项目上有关于同时生产openssl和keystore证书的需求。于是简单的了解了一下。以下是生成证书步骤：
+生成ca证书认证中心的公钥证书和私钥 [root@localcert]# opensslreq-newkeyrsa:2048-x509-keyoutca.key-outca.crt Generatinga2048bitRSAprivatekey ....................................................&#43;&#43;&#43; ........................&#43;&#43;&#43; writingnewprivatekeyto&#39;ca.key&#39; EnterPEMpassphrase:输入CA密码 Verifying-EnterPEMpassphrase:再次输入CA密码 ----- Youareabouttobeaskedtoenterinformationthatwillbeincorporated intoyourcertificaterequest. WhatyouareabouttoenteriswhatiscalledaDistinguishedNameoraDN. Therearequiteafewfieldsbutyoucanleavesomeblank Forsomefieldstherewillbeadefaultvalue, Ifyouenter&#39;.&#39;,thefieldwillbeleftblank. ----- CountryName(2lettercode)[XX]:CN StateorProvinceName(fullname)[]:BeiJing LocalityName(eg,city)[DefaultCity]:BeiJing OrganizationName(eg,company)[DefaultCompanyLtd]:BankOfMobile OrganizationalUnitName(eg,section)[]:Inc CommonName(eg,yournameoryourserver\&#39;shostname)[]:BankOfCA EmailAddress[]:394806487@qq.com 生成keystore文件 [root@localcert]# keytool-genkey-aliasbank_server-validity3650-keyalgRSA -keysize2048-keypass123456-storepass123456-keystoreserver_keystore 您的名字与姓氏是什么? [Unknown]:liu.weihua 您的组织单位名称是什么? [Unknown]:BankOfMobile 您的组织名称是什么? [Unknown]:Inc 您所在的城市或区域名称是什么? [Unknown]:BeiJing 您所在的省/市/自治区名称是什么? [Unknown]:BeiJing 该单位的双字母国家/地区代码是什么? [Unknown]:CN CN=liu.weihua,OU=BankOfMobile,O=Inc,L=BeiJing,ST=BeiJing,C=CN是否正确? [否]:是 生成用户证书请求文件，并写入keystore [root@localcert]# keytool-certreq-aliasbank_server-sigalgMD5withRSA -filebank_server.csr-keypass123456-storepass123456 -keystoreserver_keystore 根据用户请求文件、ca证书和ca私钥生成用户证书 [root@localcert]# Usingconfigurationfrom/etc/pki/tls/openssl.cnf Enterpassphraseforca.key: Checkthattherequestmatchesthesignature Signatureok CertificateDetails: SerialNumber:1099511627780(0x10000000004) Validity NotBefore:Jun1802:20:182015GMT NotAfter:Jun1702:20:182016GMT Subject: countryName=CN stateOrProvinceName=BeiJing organizationName=Inc organizationalUnitName=BankOfMobile commonName=liu.weihua X509v3extensions: X509v3BasicConstraints: CA:FALSE NetscapeComment: OpenSSLGeneratedCertificate X509v3SubjectKeyIdentifier: 63:16:6B:28:FA:A8:88:40:86:CF:7C:4D:CD:4C:AB:09:55:19:49:B4 X509v3AuthorityKeyIdentifier: keyid:4A:7F:36:58:9C:37:C0:0B:65:81:FE:F5:78:F9:A3:CE:9A:99:AD:12 CertificateistobecertifieduntilJun1702:20:182016GMT(365days) Signthecertificate?[y/n]:y 1outof1certificaterequestscertified,commit?[y/n]y Writeoutdatabasewith1newentries DataBaseUpdated 把ca证书写入keystore文件，别名设置为my_ca_root [root@localcert]# keytool-import-v-trustcacerts-aliasmy_ca_root-fileca.crt -storepass123456-keystoreserver_keystore 所有者:EMAILADDRESS=liu.weihua@rytong.com,CN=BankOfCA,OU=Inc,O=BankOfMobile,L =BeiJing,ST=BeiJing,C=CN 发布者:EMAILADDRESS=liu.weihua@rytong.com,CN=BankOfCA,OU=Inc,O=BankOfMobile,L =BeiJing,ST=BeiJing,C=CN 序列号:b06c467d0d1ff815 有效期开始日期:ThuJun1810:17:01CST2015,截止日期:SatJul1810:17 :01CST2015 证书指纹: MD5:B8:ED:67:09:68:2A:7C:E0:FF:57:18:C9:2B:6D:C7:2A SHA1:18:64:40:BA:88:92:FC:8D:4D:19:17:87:19:A2:4B:E0:D3:CA:FD:46 SHA256:AF:A6:FA:80:15:FD:BC:8F:6C:44:F6:C1:06:41:46:57:32:F1:36:77:72:13:E1 :37:1B:B3:D4:8B:AD:3F:2D:7E 签名算法名称:SHA1withRSA 版本:3 扩展: #1:ObjectId:2.5.29.35Criticality=false AuthorityKeyIdentifier[ KeyIdentifier[ 0000:4A7F36589C37C00B6581FEF578F9A3CEJ.6X.7..e...x... 0010:9A99AD12.... ] ] #2:ObjectId:2.5.29.19Criticality=false BasicConstraints:[ CA:true PathLen:2147483647 ] #3:ObjectId:2.5.29.14Criticality=false SubjectKeyIdentifier[ KeyIdentifier[ 0000:4A7F36589C37C00B6581FEF578F9A3CEJ.6X.7..e...x... 0010:9A99AD12.... ] ] 是否信任此证书?[否]:是 证书已添加到密钥库中 [正在存储server_keystore] 把用户证书写入keystore，别名设置为bank_server [root@localcert]#keytool-import-v-aliasbank_server-filebank_server.crt -storepass123456-keystoreserver_keystore 证书回复已安装在密钥库中 [正在存储server_keystore] 查看所有存储在keystore上的证书 [root@localcert]#keytool-list-v-keystoreserver_keystore 输入密钥库口令: 密钥库类型:JKS 密钥库提供方:SUN 您的密钥库包含2个条目 别名:my_ca_root 创建日期:2015-6-18 条目类型:trustedCertEntry 所有者:EMAILADDRESS=liu.weihua@rytong.com,CN=BankOfCA,OU=Inc,O=BankOfMobile,L =BeiJing,ST=BeiJing,C=CN 发布者:EMAILADDRESS=liu.weihua@rytong.com,CN=BankOfCA,OU=Inc,O=BankOfMobile,L =BeiJing,ST=BeiJing,C=CN 序列号:b06c467d0d1ff815 有效期开始日期:ThuJun1810:17:01CST2015,截止日期:SatJul1810:17 :01CST2015 证书指纹: MD5:B8:ED:67:09:68:2A:7C:E0:FF:57:18:C9:2B:6D:C7:2A SHA1:18:64:40:BA:88:92:FC:8D:4D:19:17:87:19:A2:4B:E0:D3:CA:FD:46 SHA256:AF:A6:FA:80:15:FD:BC:8F:6C:44:F6:C1:06:41:46:57:32:F1:36:77:72:13:E1 :37:1B:B3:D4:8B:AD:3F:2D:7E 签名算法名称:SHA1withRSA 版本:3 扩展: #1:ObjectId:2.5.29.35Criticality=false AuthorityKeyIdentifier[ KeyIdentifier[ 0000:4A7F36589C37C00B6581FEF578F9A3CEJ.6X.7..e...x... 0010:9A99AD12.... ] ] #2:ObjectId:2.5.29.19Criticality=false BasicConstraints:[ CA:true PathLen:2147483647 ] #3:ObjectId:2.5.29.14Criticality=false SubjectKeyIdentifier[ KeyIdentifier[ 0000:4A7F36589C37C00B6581FEF578F9A3CEJ.6X.7..e...x... 0010:9A99AD12.... ] ] ******************************************* ******************************************* 别名:bank_server 创建日期:2015-6-18 条目类型:PrivateKeyEntry 证书链长度:2 证书[1]: 所有者:CN=liu.weihua,OU=BankOfMobile,O=Inc,ST=BeiJing,C=CN 发布者:EMAILADDRESS=liu.weihua@rytong.com,CN=BankOfCA,OU=Inc,O=BankOfMobile,L =BeiJing,ST=BeiJing,C=CN 序列号:10000000004 有效期开始日期:ThuJun1810:20:18CST2015,截止日期:FriJun1710:20 :18CST2016 证书指纹: MD5:A9:D9:89:03:35:DC:B7:D6:8D:16:2F:2E:0D:B2:2C:34 SHA1:F2:40:B5:5F:3D:22:2F:3C:75:89:E7:62:97:A8:03:94:78:DF:47:DD SHA256:BD:AD:DE:D6:EA:2C:6E:49:82:AC:71:9F:59:D6:07:D0:A9:A9:3D:B4:CB:00:34 :AA:03:7C:1A:7F:80:8B:F1:F6 签名算法名称:SHA1withRSA 版本:3 扩展: #1:ObjectId:2.16.840.1.113730.1.13Criticality=false 0000:161D4F70656E53534C2047656E657261..OpenSSLGenera 0010:746564204365727469666963617465tedCertificate #2:ObjectId:2.5.29.35Criticality=false AuthorityKeyIdentifier[ KeyIdentifier[ 0000:4A7F36589C37C00B6581FEF578F9A3CEJ.6X.7..e...x... 0010:9A99AD12.... ] ] #3:ObjectId:2.5.29.19Criticality=false BasicConstraints:[ CA:false PathLen:undefined ] #4:ObjectId:2.5.29.14Criticality=false SubjectKeyIdentifier[ KeyIdentifier[ 0000:63166B28FAA8884086CF7C4DCD4CAB09c.k(...@...M.L.. 0010:551949B4U.I. ] ] 证书[2]: 所有者:EMAILADDRESS=liu.weihua@rytong.com,CN=BankOfCA,OU=Inc,O=BankOfMobile,L =BeiJing,ST=BeiJing,C=CN 发布者:EMAILADDRESS=liu.weihua@rytong.com,CN=BankOfCA,OU=Inc,O=BankOfMobile,L =BeiJing,ST=BeiJing,C=CN 序列号:b06c467d0d1ff815 有效期开始日期:ThuJun1810:17:01CST2015,截止日期:SatJul1810:17 :01CST2015 证书指纹: MD5:B8:ED:67:09:68:2A:7C:E0:FF:57:18:C9:2B:6D:C7:2A SHA1:18:64:40:BA:88:92:FC:8D:4D:19:17:87:19:A2:4B:E0:D3:CA:FD:46 SHA256:AF:A6:FA:80:15:FD:BC:8F:6C:44:F6:C1:06:41:46:57:32:F1:36:77:72:13:E1 :37:1B:B3:D4:8B:AD:3F:2D:7E 签名算法名称:SHA1withRSA 版本:3 扩展: #1:ObjectId:2.5.29.35Criticality=false AuthorityKeyIdentifier[ KeyIdentifier[ 0000:4A7F36589C37C00B6581FEF578F9A3CEJ.6X.7..e...x... 0010:9A99AD12.... ] ] #2:ObjectId:2.5.29.19Criticality=false BasicConstraints:[ CA:true PathLen:2147483647 ] #3:ObjectId:2.5.29.14Criticality=false SubjectKeyIdentifier[ KeyIdentifier[ 0000:4A7F36589C37C00B6581FEF578F9A3CEJ.6X.7..e...x... 0010:9A99AD12.... ] ] ******************************************* ******************************************* 生成安卓和IOS客户端所需的CA证书的二进制格式文件">
+
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position":  1 ,
+      "name": "Posts",
+      "item": "http://liuweihua.cn/posts/"
+    }, 
+    {
+      "@type": "ListItem",
+      "position":  2 ,
+      "name": "Openssl Java Certs",
+      "item": "http://liuweihua.cn/posts/openssl-java-certs/"
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Openssl Java Certs",
+  "name": "Openssl Java Certs",
+  "description": "最近项目上有关于同时生产openssl和keystore证书的需求。于是简单的了解了一下。以下是生成证书步骤：\n生成ca证书认证中心的公钥证书和私钥 [root@localcert]# opensslreq-newkeyrsa:2048-x509-keyoutca.key-outca.crt Generatinga2048bitRSAprivatekey ....................................................+++ ........................+++ writingnewprivatekeyto\u0026#39;ca.key\u0026#39; EnterPEMpassphrase:输入CA密码 Verifying-EnterPEMpassphrase:再次输入CA密码 ----- Youareabouttobeaskedtoenterinformationthatwillbeincorporated intoyourcertificaterequest. WhatyouareabouttoenteriswhatiscalledaDistinguishedNameoraDN. Therearequiteafewfieldsbutyoucanleavesomeblank Forsomefieldstherewillbeadefaultvalue, Ifyouenter\u0026#39;.\u0026#39;,thefieldwillbeleftblank. ----- CountryName(2lettercode)[XX]:CN StateorProvinceName(fullname)[]:BeiJing LocalityName(eg,city)[DefaultCity]:BeiJing OrganizationName(eg,company)[DefaultCompanyLtd]:BankOfMobile OrganizationalUnitName(eg,section)[]:Inc CommonName(eg,yournameoryourserver\\\u0026#39;shostname)[]:BankOfCA EmailAddress[]:394806487@qq.com 生成keystore文件 [root@localcert]# keytool-genkey-aliasbank_server-validity3650-keyalgRSA -keysize2048-keypass123456-storepass123456-keystoreserver_keystore 您的名字与姓氏是什么? [Unknown]:liu.weihua 您的组织单位名称是什么? [Unknown]:BankOfMobile 您的组织名称是什么? [Unknown]:Inc 您所在的城市或区域名称是什么? [Unknown]:BeiJing 您所在的省/市/自治区名称是什么? [Unknown]:BeiJing 该单位的双字母国家/地区代码是什么? [Unknown]:CN CN=liu.weihua,OU=BankOfMobile,O=Inc,L=BeiJing,ST=BeiJing,C=CN是否正确? [否]:是 生成用户证书请求文件，并写入keystore [root@localcert]# keytool-certreq-aliasbank_server-sigalgMD5withRSA -filebank_server.csr-keypass123456-storepass123456 -keystoreserver_keystore 根据用户请求文件、ca证书和ca私钥生成用户证书 [root@localcert]# Usingconfigurationfrom/etc/pki/tls/openssl.cnf Enterpassphraseforca.key: Checkthattherequestmatchesthesignature Signatureok CertificateDetails: SerialNumber:1099511627780(0x10000000004) Validity NotBefore:Jun1802:20:182015GMT NotAfter:Jun1702:20:182016GMT Subject: countryName=CN stateOrProvinceName=BeiJing organizationName=Inc organizationalUnitName=BankOfMobile commonName=liu.weihua X509v3extensions: X509v3BasicConstraints: CA:FALSE NetscapeComment: OpenSSLGeneratedCertificate X509v3SubjectKeyIdentifier: 63:16:6B:28:FA:A8:88:40:86:CF:7C:4D:CD:4C:AB:09:55:19:49:B4 X509v3AuthorityKeyIdentifier: keyid:4A:7F:36:58:9C:37:C0:0B:65:81:FE:F5:78:F9:A3:CE:9A:99:AD:12 CertificateistobecertifieduntilJun1702:20:182016GMT(365days) Signthecertificate?[y/n]:y 1outof1certificaterequestscertified,commit?[y/n]y Writeoutdatabasewith1newentries DataBaseUpdated 把ca证书写入keystore文件，别名设置为my_ca_root [root@localcert]# keytool-import-v-trustcacerts-aliasmy_ca_root-fileca.crt -storepass123456-keystoreserver_keystore 所有者:EMAILADDRESS=liu.weihua@rytong.com,CN=BankOfCA,OU=Inc,O=BankOfMobile,L =BeiJing,ST=BeiJing,C=CN 发布者:EMAILADDRESS=liu.weihua@rytong.com,CN=BankOfCA,OU=Inc,O=BankOfMobile,L =BeiJing,ST=BeiJing,C=CN 序列号:b06c467d0d1ff815 有效期开始日期:ThuJun1810:17:01CST2015,截止日期:SatJul1810:17 :01CST2015 证书指纹: MD5:B8:ED:67:09:68:2A:7C:E0:FF:57:18:C9:2B:6D:C7:2A SHA1:18:64:40:BA:88:92:FC:8D:4D:19:17:87:19:A2:4B:E0:D3:CA:FD:46 SHA256:AF:A6:FA:80:15:FD:BC:8F:6C:44:F6:C1:06:41:46:57:32:F1:36:77:72:13:E1 :37:1B:B3:D4:8B:AD:3F:2D:7E 签名算法名称:SHA1withRSA 版本:3 扩展: #1:ObjectId:2.5.29.35Criticality=false AuthorityKeyIdentifier[ KeyIdentifier[ 0000:4A7F36589C37C00B6581FEF578F9A3CEJ.6X.7..e...x... 0010:9A99AD12.... ] ] #2:ObjectId:2.5.29.19Criticality=false BasicConstraints:[ CA:true PathLen:2147483647 ] #3:ObjectId:2.5.29.14Criticality=false SubjectKeyIdentifier[ KeyIdentifier[ 0000:4A7F36589C37C00B6581FEF578F9A3CEJ.6X.7..e...x... 0010:9A99AD12.... ] ] 是否信任此证书?[否]:是 证书已添加到密钥库中 [正在存储server_keystore] 把用户证书写入keystore，别名设置为bank_server [root@localcert]#keytool-import-v-aliasbank_server-filebank_server.crt -storepass123456-keystoreserver_keystore 证书回复已安装在密钥库中 [正在存储server_keystore] 查看所有存储在keystore上的证书 [root@localcert]#keytool-list-v-keystoreserver_keystore 输入密钥库口令: 密钥库类型:JKS 密钥库提供方:SUN 您的密钥库包含2个条目 别名:my_ca_root 创建日期:2015-6-18 条目类型:trustedCertEntry 所有者:EMAILADDRESS=liu.weihua@rytong.com,CN=BankOfCA,OU=Inc,O=BankOfMobile,L =BeiJing,ST=BeiJing,C=CN 发布者:EMAILADDRESS=liu.weihua@rytong.com,CN=BankOfCA,OU=Inc,O=BankOfMobile,L =BeiJing,ST=BeiJing,C=CN 序列号:b06c467d0d1ff815 有效期开始日期:ThuJun1810:17:01CST2015,截止日期:SatJul1810:17 :01CST2015 证书指纹: MD5:B8:ED:67:09:68:2A:7C:E0:FF:57:18:C9:2B:6D:C7:2A SHA1:18:64:40:BA:88:92:FC:8D:4D:19:17:87:19:A2:4B:E0:D3:CA:FD:46 SHA256:AF:A6:FA:80:15:FD:BC:8F:6C:44:F6:C1:06:41:46:57:32:F1:36:77:72:13:E1 :37:1B:B3:D4:8B:AD:3F:2D:7E 签名算法名称:SHA1withRSA 版本:3 扩展: #1:ObjectId:2.5.29.35Criticality=false AuthorityKeyIdentifier[ KeyIdentifier[ 0000:4A7F36589C37C00B6581FEF578F9A3CEJ.6X.7..e...x... 0010:9A99AD12.... ] ] #2:ObjectId:2.5.29.19Criticality=false BasicConstraints:[ CA:true PathLen:2147483647 ] #3:ObjectId:2.5.29.14Criticality=false SubjectKeyIdentifier[ KeyIdentifier[ 0000:4A7F36589C37C00B6581FEF578F9A3CEJ.6X.7..e...x... 0010:9A99AD12.... ] ] ******************************************* ******************************************* 别名:bank_server 创建日期:2015-6-18 条目类型:PrivateKeyEntry 证书链长度:2 证书[1]: 所有者:CN=liu.weihua,OU=BankOfMobile,O=Inc,ST=BeiJing,C=CN 发布者:EMAILADDRESS=liu.weihua@rytong.com,CN=BankOfCA,OU=Inc,O=BankOfMobile,L =BeiJing,ST=BeiJing,C=CN 序列号:10000000004 有效期开始日期:ThuJun1810:20:18CST2015,截止日期:FriJun1710:20 :18CST2016 证书指纹: MD5:A9:D9:89:03:35:DC:B7:D6:8D:16:2F:2E:0D:B2:2C:34 SHA1:F2:40:B5:5F:3D:22:2F:3C:75:89:E7:62:97:A8:03:94:78:DF:47:DD SHA256:BD:AD:DE:D6:EA:2C:6E:49:82:AC:71:9F:59:D6:07:D0:A9:A9:3D:B4:CB:00:34 :AA:03:7C:1A:7F:80:8B:F1:F6 签名算法名称:SHA1withRSA 版本:3 扩展: #1:ObjectId:2.16.840.1.113730.1.13Criticality=false 0000:161D4F70656E53534C2047656E657261..OpenSSLGenera 0010:746564204365727469666963617465tedCertificate #2:ObjectId:2.5.29.35Criticality=false AuthorityKeyIdentifier[ KeyIdentifier[ 0000:4A7F36589C37C00B6581FEF578F9A3CEJ.6X.7..e...x... 0010:9A99AD12.... ] ] #3:ObjectId:2.5.29.19Criticality=false BasicConstraints:[ CA:false PathLen:undefined ] #4:ObjectId:2.5.29.14Criticality=false SubjectKeyIdentifier[ KeyIdentifier[ 0000:63166B28FAA8884086CF7C4DCD4CAB09c.k(...@...M.L.. 0010:551949B4U.I. ] ] 证书[2]: 所有者:EMAILADDRESS=liu.weihua@rytong.com,CN=BankOfCA,OU=Inc,O=BankOfMobile,L =BeiJing,ST=BeiJing,C=CN 发布者:EMAILADDRESS=liu.weihua@rytong.com,CN=BankOfCA,OU=Inc,O=BankOfMobile,L =BeiJing,ST=BeiJing,C=CN 序列号:b06c467d0d1ff815 有效期开始日期:ThuJun1810:17:01CST2015,截止日期:SatJul1810:17 :01CST2015 证书指纹: MD5:B8:ED:67:09:68:2A:7C:E0:FF:57:18:C9:2B:6D:C7:2A SHA1:18:64:40:BA:88:92:FC:8D:4D:19:17:87:19:A2:4B:E0:D3:CA:FD:46 SHA256:AF:A6:FA:80:15:FD:BC:8F:6C:44:F6:C1:06:41:46:57:32:F1:36:77:72:13:E1 :37:1B:B3:D4:8B:AD:3F:2D:7E 签名算法名称:SHA1withRSA 版本:3 扩展: #1:ObjectId:2.5.29.35Criticality=false AuthorityKeyIdentifier[ KeyIdentifier[ 0000:4A7F36589C37C00B6581FEF578F9A3CEJ.6X.7..e...x... 0010:9A99AD12.... ] ] #2:ObjectId:2.5.29.19Criticality=false BasicConstraints:[ CA:true PathLen:2147483647 ] #3:ObjectId:2.5.29.14Criticality=false SubjectKeyIdentifier[ KeyIdentifier[ 0000:4A7F36589C37C00B6581FEF578F9A3CEJ.6X.7..e...x... 0010:9A99AD12.... ] ] ******************************************* ******************************************* 生成安卓和IOS客户端所需的CA证书的二进制格式文件 ",
+  "keywords": [
+    
+  ],
+  "articleBody": "最近项目上有关于同时生产openssl和keystore证书的需求。于是简单的了解了一下。以下是生成证书步骤：\n生成ca证书认证中心的公钥证书和私钥 [root@localcert]# opensslreq-newkeyrsa:2048-x509-keyoutca.key-outca.crt Generatinga2048bitRSAprivatekey ....................................................+++ ........................+++ writingnewprivatekeyto'ca.key' EnterPEMpassphrase:输入CA密码 Verifying-EnterPEMpassphrase:再次输入CA密码 ----- Youareabouttobeaskedtoenterinformationthatwillbeincorporated intoyourcertificaterequest. WhatyouareabouttoenteriswhatiscalledaDistinguishedNameoraDN. Therearequiteafewfieldsbutyoucanleavesomeblank Forsomefieldstherewillbeadefaultvalue, Ifyouenter'.',thefieldwillbeleftblank. ----- CountryName(2lettercode)[XX]:CN StateorProvinceName(fullname)[]:BeiJing LocalityName(eg,city)[DefaultCity]:BeiJing OrganizationName(eg,company)[DefaultCompanyLtd]:BankOfMobile OrganizationalUnitName(eg,section)[]:Inc CommonName(eg,yournameoryourserver\\'shostname)[]:BankOfCA EmailAddress[]:394806487@qq.com 生成keystore文件 [root@localcert]# keytool-genkey-aliasbank_server-validity3650-keyalgRSA -keysize2048-keypass123456-storepass123456-keystoreserver_keystore 您的名字与姓氏是什么? [Unknown]:liu.weihua 您的组织单位名称是什么? [Unknown]:BankOfMobile 您的组织名称是什么? [Unknown]:Inc 您所在的城市或区域名称是什么? [Unknown]:BeiJing 您所在的省/市/自治区名称是什么? [Unknown]:BeiJing 该单位的双字母国家/地区代码是什么? [Unknown]:CN CN=liu.weihua,OU=BankOfMobile,O=Inc,L=BeiJing,ST=BeiJing,C=CN是否正确? [否]:是 生成用户证书请求文件，并写入keystore [root@localcert]# keytool-certreq-aliasbank_server-sigalgMD5withRSA -filebank_server.csr-keypass123456-storepass123456 -keystoreserver_keystore 根据用户请求文件、ca证书和ca私钥生成用户证书 [root@localcert]# Usingconfigurationfrom/etc/pki/tls/openssl.cnf Enterpassphraseforca.key: Checkthattherequestmatchesthesignature Signatureok CertificateDetails: SerialNumber:1099511627780(0x10000000004) Validity NotBefore:Jun1802:20:182015GMT NotAfter:Jun1702:20:182016GMT Subject: countryName=CN stateOrProvinceName=BeiJing organizationName=Inc organizationalUnitName=BankOfMobile commonName=liu.weihua X509v3extensions: X509v3BasicConstraints: CA:FALSE NetscapeComment: OpenSSLGeneratedCertificate X509v3SubjectKeyIdentifier: 63:16:6B:28:FA:A8:88:40:86:CF:7C:4D:CD:4C:AB:09:55:19:49:B4 X509v3AuthorityKeyIdentifier: keyid:4A:7F:36:58:9C:37:C0:0B:65:81:FE:F5:78:F9:A3:CE:9A:99:AD:12 CertificateistobecertifieduntilJun1702:20:182016GMT(365days) Signthecertificate?[y/n]:y 1outof1certificaterequestscertified,commit?[y/n]y Writeoutdatabasewith1newentries DataBaseUpdated 把ca证书写入keystore文件，别名设置为my_ca_root [root@localcert]# keytool-import-v-trustcacerts-aliasmy_ca_root-fileca.crt -storepass123456-keystoreserver_keystore 所有者:EMAILADDRESS=liu.weihua@rytong.com,CN=BankOfCA,OU=Inc,O=BankOfMobile,L =BeiJing,ST=BeiJing,C=CN 发布者:EMAILADDRESS=liu.weihua@rytong.com,CN=BankOfCA,OU=Inc,O=BankOfMobile,L =BeiJing,ST=BeiJing,C=CN 序列号:b06c467d0d1ff815 有效期开始日期:ThuJun1810:17:01CST2015,截止日期:SatJul1810:17 :01CST2015 证书指纹: MD5:B8:ED:67:09:68:2A:7C:E0:FF:57:18:C9:2B:6D:C7:2A SHA1:18:64:40:BA:88:92:FC:8D:4D:19:17:87:19:A2:4B:E0:D3:CA:FD:46 SHA256:AF:A6:FA:80:15:FD:BC:8F:6C:44:F6:C1:06:41:46:57:32:F1:36:77:72:13:E1 :37:1B:B3:D4:8B:AD:3F:2D:7E 签名算法名称:SHA1withRSA 版本:3 扩展: #1:ObjectId:2.5.29.35Criticality=false AuthorityKeyIdentifier[ KeyIdentifier[ 0000:4A7F36589C37C00B6581FEF578F9A3CEJ.6X.7..e...x... 0010:9A99AD12.... ] ] #2:ObjectId:2.5.29.19Criticality=false BasicConstraints:[ CA:true PathLen:2147483647 ] #3:ObjectId:2.5.29.14Criticality=false SubjectKeyIdentifier[ KeyIdentifier[ 0000:4A7F36589C37C00B6581FEF578F9A3CEJ.6X.7..e...x... 0010:9A99AD12.... ] ] 是否信任此证书?[否]:是 证书已添加到密钥库中 [正在存储server_keystore] 把用户证书写入keystore，别名设置为bank_server [root@localcert]#keytool-import-v-aliasbank_server-filebank_server.crt -storepass123456-keystoreserver_keystore 证书回复已安装在密钥库中 [正在存储server_keystore] 查看所有存储在keystore上的证书 [root@localcert]#keytool-list-v-keystoreserver_keystore 输入密钥库口令: 密钥库类型:JKS 密钥库提供方:SUN 您的密钥库包含2个条目 别名:my_ca_root 创建日期:2015-6-18 条目类型:trustedCertEntry 所有者:EMAILADDRESS=liu.weihua@rytong.com,CN=BankOfCA,OU=Inc,O=BankOfMobile,L =BeiJing,ST=BeiJing,C=CN 发布者:EMAILADDRESS=liu.weihua@rytong.com,CN=BankOfCA,OU=Inc,O=BankOfMobile,L =BeiJing,ST=BeiJing,C=CN 序列号:b06c467d0d1ff815 有效期开始日期:ThuJun1810:17:01CST2015,截止日期:SatJul1810:17 :01CST2015 证书指纹: MD5:B8:ED:67:09:68:2A:7C:E0:FF:57:18:C9:2B:6D:C7:2A SHA1:18:64:40:BA:88:92:FC:8D:4D:19:17:87:19:A2:4B:E0:D3:CA:FD:46 SHA256:AF:A6:FA:80:15:FD:BC:8F:6C:44:F6:C1:06:41:46:57:32:F1:36:77:72:13:E1 :37:1B:B3:D4:8B:AD:3F:2D:7E 签名算法名称:SHA1withRSA 版本:3 扩展: #1:ObjectId:2.5.29.35Criticality=false AuthorityKeyIdentifier[ KeyIdentifier[ 0000:4A7F36589C37C00B6581FEF578F9A3CEJ.6X.7..e...x... 0010:9A99AD12.... ] ] #2:ObjectId:2.5.29.19Criticality=false BasicConstraints:[ CA:true PathLen:2147483647 ] #3:ObjectId:2.5.29.14Criticality=false SubjectKeyIdentifier[ KeyIdentifier[ 0000:4A7F36589C37C00B6581FEF578F9A3CEJ.6X.7..e...x... 0010:9A99AD12.... ] ] ******************************************* ******************************************* 别名:bank_server 创建日期:2015-6-18 条目类型:PrivateKeyEntry 证书链长度:2 证书[1]: 所有者:CN=liu.weihua,OU=BankOfMobile,O=Inc,ST=BeiJing,C=CN 发布者:EMAILADDRESS=liu.weihua@rytong.com,CN=BankOfCA,OU=Inc,O=BankOfMobile,L =BeiJing,ST=BeiJing,C=CN 序列号:10000000004 有效期开始日期:ThuJun1810:20:18CST2015,截止日期:FriJun1710:20 :18CST2016 证书指纹: MD5:A9:D9:89:03:35:DC:B7:D6:8D:16:2F:2E:0D:B2:2C:34 SHA1:F2:40:B5:5F:3D:22:2F:3C:75:89:E7:62:97:A8:03:94:78:DF:47:DD SHA256:BD:AD:DE:D6:EA:2C:6E:49:82:AC:71:9F:59:D6:07:D0:A9:A9:3D:B4:CB:00:34 :AA:03:7C:1A:7F:80:8B:F1:F6 签名算法名称:SHA1withRSA 版本:3 扩展: #1:ObjectId:2.16.840.1.113730.1.13Criticality=false 0000:161D4F70656E53534C2047656E657261..OpenSSLGenera 0010:746564204365727469666963617465tedCertificate #2:ObjectId:2.5.29.35Criticality=false AuthorityKeyIdentifier[ KeyIdentifier[ 0000:4A7F36589C37C00B6581FEF578F9A3CEJ.6X.7..e...x... 0010:9A99AD12.... ] ] #3:ObjectId:2.5.29.19Criticality=false BasicConstraints:[ CA:false PathLen:undefined ] #4:ObjectId:2.5.29.14Criticality=false SubjectKeyIdentifier[ KeyIdentifier[ 0000:63166B28FAA8884086CF7C4DCD4CAB09c.k(...@...M.L.. 0010:551949B4U.I. ] ] 证书[2]: 所有者:EMAILADDRESS=liu.weihua@rytong.com,CN=BankOfCA,OU=Inc,O=BankOfMobile,L =BeiJing,ST=BeiJing,C=CN 发布者:EMAILADDRESS=liu.weihua@rytong.com,CN=BankOfCA,OU=Inc,O=BankOfMobile,L =BeiJing,ST=BeiJing,C=CN 序列号:b06c467d0d1ff815 有效期开始日期:ThuJun1810:17:01CST2015,截止日期:SatJul1810:17 :01CST2015 证书指纹: MD5:B8:ED:67:09:68:2A:7C:E0:FF:57:18:C9:2B:6D:C7:2A SHA1:18:64:40:BA:88:92:FC:8D:4D:19:17:87:19:A2:4B:E0:D3:CA:FD:46 SHA256:AF:A6:FA:80:15:FD:BC:8F:6C:44:F6:C1:06:41:46:57:32:F1:36:77:72:13:E1 :37:1B:B3:D4:8B:AD:3F:2D:7E 签名算法名称:SHA1withRSA 版本:3 扩展: #1:ObjectId:2.5.29.35Criticality=false AuthorityKeyIdentifier[ KeyIdentifier[ 0000:4A7F36589C37C00B6581FEF578F9A3CEJ.6X.7..e...x... 0010:9A99AD12.... ] ] #2:ObjectId:2.5.29.19Criticality=false BasicConstraints:[ CA:true PathLen:2147483647 ] #3:ObjectId:2.5.29.14Criticality=false SubjectKeyIdentifier[ KeyIdentifier[ 0000:4A7F36589C37C00B6581FEF578F9A3CEJ.6X.7..e...x... 0010:9A99AD12.... ] ] ******************************************* ******************************************* 生成安卓和IOS客户端所需的CA证书的二进制格式文件 ",
+  "wordCount" : "1835",
+  "inLanguage": "zh",
+  "datePublished": "2026-07-15T17:27:03+08:00",
+  "dateModified": "2026-07-15T17:27:03+08:00",
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "http://liuweihua.cn/posts/openssl-java-certs/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "生命贵在运动",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "http://liuweihua.cn/favicon-32x32.png"
+    }
+  }
+}
+</script>
+</head>
+<body id="top">
+    <header class="header">
+    <nav class="header-nav">
+        <div class="logo">
+            <a href="http://liuweihua.cn/" accesskey="h" title="生命贵在运动 (Alt + H)">生命贵在运动</a>
+            <div class="logo-switches">
+                <button id="theme-toggle" class="theme-toggle" accesskey="t" title="(Alt + T)" aria-label="Toggle theme">
+                    <svg class="moon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                    <svg class="sun" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="5"></circle>
+                        <line x1="12" y1="1" x2="12" y2="3"></line>
+                        <line x1="12" y1="21" x2="12" y2="23"></line>
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                        <line x1="1" y1="12" x2="3" y2="12"></line>
+                        <line x1="21" y1="12" x2="23" y2="12"></line>
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                    </svg>
+                </button>
+            </div>
+        </div>
+        <ul id="menu" class="menu">
+            <li>
+                <a href="http://liuweihua.cn/" title="首页">
+                    <span>首页</span>
+                </a>
+            </li>
+            <li>
+                <a href="http://liuweihua.cn/posts/" title="文章">
+                    <span>文章</span>
+                </a>
+            </li>
+            <li>
+                <a href="http://liuweihua.cn/archives/" title="归档">
+                    <span>归档</span>
+                </a>
+            </li>
+            <li>
+                <a href="http://liuweihua.cn/posts/aboutme/" title="关于我">
+                    <span>关于我</span>
+                </a>
+            </li>
+            <li>
+                <a href="http://192.168.31.20" title="内网">
+                    <span>内网</span>&nbsp;
+                    <svg fill="none" shape-rendering="geometricPrecision" stroke="currentColor" stroke-linecap="round"
+                        stroke-linejoin="round" stroke-width="2.5" viewBox="0 0 24 24" height="12" width="12">
+                        <path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"></path>
+                        <path d="M15 3h6v6"></path>
+                        <path d="M10 14L21 3"></path>
+                    </svg>
+                </a>
+            </li>
+        </ul>
+    </nav>
+</header>
+<main class="main">
+
+<article class="post-single">
+  <header class="post-header">
+    
+    <h1 class="post-title entry-hint-parent">
+      Openssl Java Certs
+    </h1>
+    <div class="post-meta"><span title='2026-07-15 17:27:03 +0800 CST'>2026-07-15</span>&nbsp;·&nbsp;<span>4 分钟</span>&nbsp;·&nbsp;<span>1835 字</span>&nbsp;·&nbsp;<span id="busuanzi_container_page_pv">阅读<span id="busuanzi_value_page_pv"></span>次</span>
+
+</div>
+  </header> 
+  <div class="post-content md-content"><p>最近项目上有关于同时生产openssl和keystore证书的需求。于是简单的了解了一下。以下是生成证书步骤：</p>
+<ol>
+<li>生成ca证书认证中心的公钥证书和私钥</li>
+</ol>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-shell" data-lang="shell"><span style="display:flex;"><span><span style="color:#f92672">[</span>root@localcert<span style="color:#f92672">]</span><span style="color:#75715e"># opensslreq-newkeyrsa:2048-x509-keyoutca.key-outca.crt</span>
+</span></span><span style="display:flex;"><span>Generatinga2048bitRSAprivatekey
+</span></span><span style="display:flex;"><span>....................................................+++
+</span></span><span style="display:flex;"><span>........................+++
+</span></span><span style="display:flex;"><span>writingnewprivatekeyto<span style="color:#e6db74">&#39;ca.key&#39;</span>
+</span></span><span style="display:flex;"><span>EnterPEMpassphrase:输入CA密码
+</span></span><span style="display:flex;"><span>Verifying-EnterPEMpassphrase:再次输入CA密码
+</span></span><span style="display:flex;"><span>-----
+</span></span><span style="display:flex;"><span>Youareabouttobeaskedtoenterinformationthatwillbeincorporated
+</span></span><span style="display:flex;"><span>intoyourcertificaterequest.
+</span></span><span style="display:flex;"><span>WhatyouareabouttoenteriswhatiscalledaDistinguishedNameoraDN.
+</span></span><span style="display:flex;"><span>Therearequiteafewfieldsbutyoucanleavesomeblank
+</span></span><span style="display:flex;"><span>Forsomefieldstherewillbeadefaultvalue,
+</span></span><span style="display:flex;"><span>Ifyouenter<span style="color:#e6db74">&#39;.&#39;</span>,thefieldwillbeleftblank.
+</span></span><span style="display:flex;"><span>-----
+</span></span><span style="display:flex;"><span>CountryName<span style="color:#f92672">(</span>2lettercode<span style="color:#f92672">)[</span>XX<span style="color:#f92672">]</span>:CN
+</span></span><span style="display:flex;"><span>StateorProvinceName<span style="color:#f92672">(</span>fullname<span style="color:#f92672">)[]</span>:BeiJing
+</span></span><span style="display:flex;"><span>LocalityName<span style="color:#f92672">(</span>eg,city<span style="color:#f92672">)[</span>DefaultCity<span style="color:#f92672">]</span>:BeiJing
+</span></span><span style="display:flex;"><span>OrganizationName<span style="color:#f92672">(</span>eg,company<span style="color:#f92672">)[</span>DefaultCompanyLtd<span style="color:#f92672">]</span>:BankOfMobile
+</span></span><span style="display:flex;"><span>OrganizationalUnitName<span style="color:#f92672">(</span>eg,section<span style="color:#f92672">)[]</span>:Inc
+</span></span><span style="display:flex;"><span>CommonName<span style="color:#f92672">(</span>eg,yournameoryourserver<span style="color:#ae81ff">\&#39;</span>shostname<span style="color:#f92672">)[]</span>:BankOfCA
+</span></span><span style="display:flex;"><span>EmailAddress<span style="color:#f92672">[]</span>:394806487@qq.com
+</span></span></code></pre></div><ol start="2">
+<li>生成keystore文件</li>
+</ol>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-shell" data-lang="shell"><span style="display:flex;"><span><span style="color:#f92672">[</span>root@localcert<span style="color:#f92672">]</span><span style="color:#75715e"># keytool-genkey-aliasbank_server-validity3650-keyalgRSA</span>
+</span></span><span style="display:flex;"><span>    -keysize2048-keypass123456-storepass123456-keystoreserver_keystore
+</span></span><span style="display:flex;"><span>您的名字与姓氏是什么?
+</span></span><span style="display:flex;"><span><span style="color:#f92672">[</span>Unknown<span style="color:#f92672">]</span>:liu.weihua
+</span></span><span style="display:flex;"><span>您的组织单位名称是什么?
+</span></span><span style="display:flex;"><span><span style="color:#f92672">[</span>Unknown<span style="color:#f92672">]</span>:BankOfMobile
+</span></span><span style="display:flex;"><span>您的组织名称是什么?
+</span></span><span style="display:flex;"><span><span style="color:#f92672">[</span>Unknown<span style="color:#f92672">]</span>:Inc
+</span></span><span style="display:flex;"><span>您所在的城市或区域名称是什么?
+</span></span><span style="display:flex;"><span><span style="color:#f92672">[</span>Unknown<span style="color:#f92672">]</span>:BeiJing
+</span></span><span style="display:flex;"><span>您所在的省/市/自治区名称是什么?
+</span></span><span style="display:flex;"><span><span style="color:#f92672">[</span>Unknown<span style="color:#f92672">]</span>:BeiJing
+</span></span><span style="display:flex;"><span>该单位的双字母国家/地区代码是什么?
+</span></span><span style="display:flex;"><span><span style="color:#f92672">[</span>Unknown<span style="color:#f92672">]</span>:CN
+</span></span><span style="display:flex;"><span>CN<span style="color:#f92672">=</span>liu.weihua,OU<span style="color:#f92672">=</span>BankOfMobile,O<span style="color:#f92672">=</span>Inc,L<span style="color:#f92672">=</span>BeiJing,ST<span style="color:#f92672">=</span>BeiJing,C<span style="color:#f92672">=</span>CN是否正确?
+</span></span><span style="display:flex;"><span><span style="color:#f92672">[</span>否<span style="color:#f92672">]</span>:是
+</span></span></code></pre></div><ol start="3">
+<li>生成用户证书请求文件，并写入keystore</li>
+</ol>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-shell" data-lang="shell"><span style="display:flex;"><span><span style="color:#f92672">[</span>root@localcert<span style="color:#f92672">]</span><span style="color:#75715e"># keytool-certreq-aliasbank_server-sigalgMD5withRSA -filebank_server.csr-keypass123456-storepass123456 -keystoreserver_keystore</span>
+</span></span></code></pre></div><ol start="4">
+<li>根据用户请求文件、ca证书和ca私钥生成用户证书</li>
+</ol>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-shell" data-lang="shell"><span style="display:flex;"><span><span style="color:#f92672">[</span>root@localcert<span style="color:#f92672">]</span><span style="color:#75715e"># Usingconfigurationfrom/etc/pki/tls/openssl.cnf</span>
+</span></span><span style="display:flex;"><span>Enterpassphraseforca.key:
+</span></span><span style="display:flex;"><span>Checkthattherequestmatchesthesignature
+</span></span><span style="display:flex;"><span>Signatureok
+</span></span><span style="display:flex;"><span>CertificateDetails:
+</span></span><span style="display:flex;"><span>SerialNumber:1099511627780<span style="color:#f92672">(</span>0x10000000004<span style="color:#f92672">)</span>
+</span></span><span style="display:flex;"><span>Validity
+</span></span><span style="display:flex;"><span>NotBefore:Jun1802:20:182015GMT
+</span></span><span style="display:flex;"><span>NotAfter:Jun1702:20:182016GMT
+</span></span><span style="display:flex;"><span>Subject:
+</span></span><span style="display:flex;"><span>countryName<span style="color:#f92672">=</span>CN
+</span></span><span style="display:flex;"><span>stateOrProvinceName<span style="color:#f92672">=</span>BeiJing
+</span></span><span style="display:flex;"><span>organizationName<span style="color:#f92672">=</span>Inc
+</span></span><span style="display:flex;"><span>organizationalUnitName<span style="color:#f92672">=</span>BankOfMobile
+</span></span><span style="display:flex;"><span>commonName<span style="color:#f92672">=</span>liu.weihua
+</span></span><span style="display:flex;"><span>X509v3extensions:
+</span></span><span style="display:flex;"><span>X509v3BasicConstraints:
+</span></span><span style="display:flex;"><span>CA:FALSE
+</span></span><span style="display:flex;"><span>NetscapeComment:
+</span></span><span style="display:flex;"><span>OpenSSLGeneratedCertificate
+</span></span><span style="display:flex;"><span>X509v3SubjectKeyIdentifier:
+</span></span><span style="display:flex;"><span>63:16:6B:28:FA:A8:88:40:86:CF:7C:4D:CD:4C:AB:09:55:19:49:B4
+</span></span><span style="display:flex;"><span>X509v3AuthorityKeyIdentifier:
+</span></span><span style="display:flex;"><span>keyid:4A:7F:36:58:9C:37:C0:0B:65:81:FE:F5:78:F9:A3:CE:9A:99:AD:12
+</span></span><span style="display:flex;"><span>CertificateistobecertifieduntilJun1702:20:182016GMT<span style="color:#f92672">(</span>365days<span style="color:#f92672">)</span>
+</span></span><span style="display:flex;"><span>Signthecertificate?<span style="color:#f92672">[</span>y/n<span style="color:#f92672">]</span>:y
+</span></span><span style="display:flex;"><span>1outof1certificaterequestscertified,commit?<span style="color:#f92672">[</span>y/n<span style="color:#f92672">]</span>y
+</span></span><span style="display:flex;"><span>Writeoutdatabasewith1newentries
+</span></span><span style="display:flex;"><span>DataBaseUpdated
+</span></span></code></pre></div><ol start="5">
+<li>把ca证书写入keystore文件，别名设置为my_ca_root</li>
+</ol>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-shell" data-lang="shell"><span style="display:flex;"><span><span style="color:#f92672">[</span>root@localcert<span style="color:#f92672">]</span><span style="color:#75715e"># keytool-import-v-trustcacerts-aliasmy_ca_root-fileca.crt</span>
+</span></span><span style="display:flex;"><span>    -storepass123456-keystoreserver_keystore
+</span></span><span style="display:flex;"><span>所有者:EMAILADDRESS<span style="color:#f92672">=</span>liu.weihua@rytong.com,CN<span style="color:#f92672">=</span>BankOfCA,OU<span style="color:#f92672">=</span>Inc,O<span style="color:#f92672">=</span>BankOfMobile,L
+</span></span><span style="display:flex;"><span>    <span style="color:#f92672">=</span>BeiJing,ST<span style="color:#f92672">=</span>BeiJing,C<span style="color:#f92672">=</span>CN
+</span></span><span style="display:flex;"><span>发布者:EMAILADDRESS<span style="color:#f92672">=</span>liu.weihua@rytong.com,CN<span style="color:#f92672">=</span>BankOfCA,OU<span style="color:#f92672">=</span>Inc,O<span style="color:#f92672">=</span>BankOfMobile,L
+</span></span><span style="display:flex;"><span>    <span style="color:#f92672">=</span>BeiJing,ST<span style="color:#f92672">=</span>BeiJing,C<span style="color:#f92672">=</span>CN
+</span></span><span style="display:flex;"><span>序列号:b06c467d0d1ff815
+</span></span><span style="display:flex;"><span>有效期开始日期:ThuJun1810:17:01CST2015,截止日期:SatJul1810:17
+</span></span><span style="display:flex;"><span>    :01CST2015
+</span></span><span style="display:flex;"><span>证书指纹:
+</span></span><span style="display:flex;"><span>MD5:B8:ED:67:09:68:2A:7C:E0:FF:57:18:C9:2B:6D:C7:2A
+</span></span><span style="display:flex;"><span>SHA1:18:64:40:BA:88:92:FC:8D:4D:19:17:87:19:A2:4B:E0:D3:CA:FD:46
+</span></span><span style="display:flex;"><span>SHA256:AF:A6:FA:80:15:FD:BC:8F:6C:44:F6:C1:06:41:46:57:32:F1:36:77:72:13:E1
+</span></span><span style="display:flex;"><span>    :37:1B:B3:D4:8B:AD:3F:2D:7E
+</span></span><span style="display:flex;"><span>签名算法名称:SHA1withRSA
+</span></span><span style="display:flex;"><span>版本:3
+</span></span><span style="display:flex;"><span>扩展:
+</span></span><span style="display:flex;"><span><span style="color:#75715e">#1:ObjectId:2.5.29.35Criticality=false</span>
+</span></span><span style="display:flex;"><span>AuthorityKeyIdentifier<span style="color:#f92672">[</span>
+</span></span><span style="display:flex;"><span>KeyIdentifier<span style="color:#f92672">[</span>
+</span></span><span style="display:flex;"><span>0000:4A7F36589C37C00B6581FEF578F9A3CEJ.6X.7..e...x...
+</span></span><span style="display:flex;"><span>0010:9A99AD12....
+</span></span><span style="display:flex;"><span><span style="color:#f92672">]</span>
+</span></span><span style="display:flex;"><span><span style="color:#f92672">]</span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">#2:ObjectId:2.5.29.19Criticality=false</span>
+</span></span><span style="display:flex;"><span>BasicConstraints:<span style="color:#f92672">[</span>
+</span></span><span style="display:flex;"><span>CA:true
+</span></span><span style="display:flex;"><span>PathLen:2147483647
+</span></span><span style="display:flex;"><span><span style="color:#f92672">]</span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">#3:ObjectId:2.5.29.14Criticality=false</span>
+</span></span><span style="display:flex;"><span>SubjectKeyIdentifier<span style="color:#f92672">[</span>
+</span></span><span style="display:flex;"><span>KeyIdentifier<span style="color:#f92672">[</span>
+</span></span><span style="display:flex;"><span>0000:4A7F36589C37C00B6581FEF578F9A3CEJ.6X.7..e...x...
+</span></span><span style="display:flex;"><span>0010:9A99AD12....
+</span></span><span style="display:flex;"><span><span style="color:#f92672">]</span>
+</span></span><span style="display:flex;"><span><span style="color:#f92672">]</span>
+</span></span><span style="display:flex;"><span>是否信任此证书?<span style="color:#f92672">[</span>否<span style="color:#f92672">]</span>:是
+</span></span><span style="display:flex;"><span>证书已添加到密钥库中
+</span></span><span style="display:flex;"><span><span style="color:#f92672">[</span>正在存储server_keystore<span style="color:#f92672">]</span>
+</span></span></code></pre></div><ol start="6">
+<li>把用户证书写入keystore，别名设置为bank_server</li>
+</ol>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-shell" data-lang="shell"><span style="display:flex;"><span><span style="color:#f92672">[</span>root@localcert<span style="color:#f92672">]</span><span style="color:#75715e">#keytool-import-v-aliasbank_server-filebank_server.crt</span>
+</span></span><span style="display:flex;"><span>    -storepass123456-keystoreserver_keystore
+</span></span><span style="display:flex;"><span>证书回复已安装在密钥库中
+</span></span><span style="display:flex;"><span><span style="color:#f92672">[</span>正在存储server_keystore<span style="color:#f92672">]</span>
+</span></span></code></pre></div><ol start="7">
+<li>查看所有存储在keystore上的证书</li>
+</ol>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-shell" data-lang="shell"><span style="display:flex;"><span><span style="color:#f92672">[</span>root@localcert<span style="color:#f92672">]</span><span style="color:#75715e">#keytool-list-v-keystoreserver_keystore</span>
+</span></span><span style="display:flex;"><span>输入密钥库口令:
+</span></span><span style="display:flex;"><span>密钥库类型:JKS
+</span></span><span style="display:flex;"><span>密钥库提供方:SUN
+</span></span><span style="display:flex;"><span>您的密钥库包含2个条目
+</span></span><span style="display:flex;"><span>别名:my_ca_root
+</span></span><span style="display:flex;"><span>创建日期:2015-6-18
+</span></span><span style="display:flex;"><span>条目类型:trustedCertEntry
+</span></span><span style="display:flex;"><span>所有者:EMAILADDRESS<span style="color:#f92672">=</span>liu.weihua@rytong.com,CN<span style="color:#f92672">=</span>BankOfCA,OU<span style="color:#f92672">=</span>Inc,O<span style="color:#f92672">=</span>BankOfMobile,L
+</span></span><span style="display:flex;"><span>    <span style="color:#f92672">=</span>BeiJing,ST<span style="color:#f92672">=</span>BeiJing,C<span style="color:#f92672">=</span>CN
+</span></span><span style="display:flex;"><span>发布者:EMAILADDRESS<span style="color:#f92672">=</span>liu.weihua@rytong.com,CN<span style="color:#f92672">=</span>BankOfCA,OU<span style="color:#f92672">=</span>Inc,O<span style="color:#f92672">=</span>BankOfMobile,L
+</span></span><span style="display:flex;"><span>    <span style="color:#f92672">=</span>BeiJing,ST<span style="color:#f92672">=</span>BeiJing,C<span style="color:#f92672">=</span>CN
+</span></span><span style="display:flex;"><span>序列号:b06c467d0d1ff815
+</span></span><span style="display:flex;"><span>有效期开始日期:ThuJun1810:17:01CST2015,截止日期:SatJul1810:17
+</span></span><span style="display:flex;"><span>    :01CST2015
+</span></span><span style="display:flex;"><span>证书指纹:
+</span></span><span style="display:flex;"><span>MD5:B8:ED:67:09:68:2A:7C:E0:FF:57:18:C9:2B:6D:C7:2A
+</span></span><span style="display:flex;"><span>SHA1:18:64:40:BA:88:92:FC:8D:4D:19:17:87:19:A2:4B:E0:D3:CA:FD:46
+</span></span><span style="display:flex;"><span>SHA256:AF:A6:FA:80:15:FD:BC:8F:6C:44:F6:C1:06:41:46:57:32:F1:36:77:72:13:E1
+</span></span><span style="display:flex;"><span>    :37:1B:B3:D4:8B:AD:3F:2D:7E
+</span></span><span style="display:flex;"><span>签名算法名称:SHA1withRSA
+</span></span><span style="display:flex;"><span>版本:3
+</span></span><span style="display:flex;"><span>扩展:
+</span></span><span style="display:flex;"><span><span style="color:#75715e">#1:ObjectId:2.5.29.35Criticality=false</span>
+</span></span><span style="display:flex;"><span>AuthorityKeyIdentifier<span style="color:#f92672">[</span>
+</span></span><span style="display:flex;"><span>KeyIdentifier<span style="color:#f92672">[</span>
+</span></span><span style="display:flex;"><span>0000:4A7F36589C37C00B6581FEF578F9A3CEJ.6X.7..e...x...
+</span></span><span style="display:flex;"><span>0010:9A99AD12....
+</span></span><span style="display:flex;"><span><span style="color:#f92672">]</span>
+</span></span><span style="display:flex;"><span><span style="color:#f92672">]</span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">#2:ObjectId:2.5.29.19Criticality=false</span>
+</span></span><span style="display:flex;"><span>BasicConstraints:<span style="color:#f92672">[</span>
+</span></span><span style="display:flex;"><span>CA:true
+</span></span><span style="display:flex;"><span>PathLen:2147483647
+</span></span><span style="display:flex;"><span><span style="color:#f92672">]</span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">#3:ObjectId:2.5.29.14Criticality=false</span>
+</span></span><span style="display:flex;"><span>SubjectKeyIdentifier<span style="color:#f92672">[</span>
+</span></span><span style="display:flex;"><span>KeyIdentifier<span style="color:#f92672">[</span>
+</span></span><span style="display:flex;"><span>0000:4A7F36589C37C00B6581FEF578F9A3CEJ.6X.7..e...x...
+</span></span><span style="display:flex;"><span>0010:9A99AD12....
+</span></span><span style="display:flex;"><span><span style="color:#f92672">]</span>
+</span></span><span style="display:flex;"><span><span style="color:#f92672">]</span>
+</span></span><span style="display:flex;"><span>*******************************************
+</span></span><span style="display:flex;"><span>*******************************************
+</span></span><span style="display:flex;"><span>别名:bank_server
+</span></span><span style="display:flex;"><span>创建日期:2015-6-18
+</span></span><span style="display:flex;"><span>条目类型:PrivateKeyEntry
+</span></span><span style="display:flex;"><span>证书链长度:2
+</span></span><span style="display:flex;"><span>证书<span style="color:#f92672">[</span>1<span style="color:#f92672">]</span>:
+</span></span><span style="display:flex;"><span>所有者:CN<span style="color:#f92672">=</span>liu.weihua,OU<span style="color:#f92672">=</span>BankOfMobile,O<span style="color:#f92672">=</span>Inc,ST<span style="color:#f92672">=</span>BeiJing,C<span style="color:#f92672">=</span>CN
+</span></span><span style="display:flex;"><span>发布者:EMAILADDRESS<span style="color:#f92672">=</span>liu.weihua@rytong.com,CN<span style="color:#f92672">=</span>BankOfCA,OU<span style="color:#f92672">=</span>Inc,O<span style="color:#f92672">=</span>BankOfMobile,L
+</span></span><span style="display:flex;"><span>    <span style="color:#f92672">=</span>BeiJing,ST<span style="color:#f92672">=</span>BeiJing,C<span style="color:#f92672">=</span>CN
+</span></span><span style="display:flex;"><span>序列号:10000000004
+</span></span><span style="display:flex;"><span>有效期开始日期:ThuJun1810:20:18CST2015,截止日期:FriJun1710:20
+</span></span><span style="display:flex;"><span>    :18CST2016
+</span></span><span style="display:flex;"><span>证书指纹:
+</span></span><span style="display:flex;"><span>MD5:A9:D9:89:03:35:DC:B7:D6:8D:16:2F:2E:0D:B2:2C:34
+</span></span><span style="display:flex;"><span>SHA1:F2:40:B5:5F:3D:22:2F:3C:75:89:E7:62:97:A8:03:94:78:DF:47:DD
+</span></span><span style="display:flex;"><span>SHA256:BD:AD:DE:D6:EA:2C:6E:49:82:AC:71:9F:59:D6:07:D0:A9:A9:3D:B4:CB:00:34
+</span></span><span style="display:flex;"><span>    :AA:03:7C:1A:7F:80:8B:F1:F6
+</span></span><span style="display:flex;"><span>签名算法名称:SHA1withRSA
+</span></span><span style="display:flex;"><span>版本:3
+</span></span><span style="display:flex;"><span>扩展:
+</span></span><span style="display:flex;"><span><span style="color:#75715e">#1:ObjectId:2.16.840.1.113730.1.13Criticality=false</span>
+</span></span><span style="display:flex;"><span>0000:161D4F70656E53534C2047656E657261..OpenSSLGenera
+</span></span><span style="display:flex;"><span>0010:746564204365727469666963617465tedCertificate
+</span></span><span style="display:flex;"><span><span style="color:#75715e">#2:ObjectId:2.5.29.35Criticality=false</span>
+</span></span><span style="display:flex;"><span>AuthorityKeyIdentifier<span style="color:#f92672">[</span>
+</span></span><span style="display:flex;"><span>KeyIdentifier<span style="color:#f92672">[</span>
+</span></span><span style="display:flex;"><span>0000:4A7F36589C37C00B6581FEF578F9A3CEJ.6X.7..e...x...
+</span></span><span style="display:flex;"><span>0010:9A99AD12....
+</span></span><span style="display:flex;"><span><span style="color:#f92672">]</span>
+</span></span><span style="display:flex;"><span><span style="color:#f92672">]</span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">#3:ObjectId:2.5.29.19Criticality=false</span>
+</span></span><span style="display:flex;"><span>BasicConstraints:<span style="color:#f92672">[</span>
+</span></span><span style="display:flex;"><span>CA:false
+</span></span><span style="display:flex;"><span>PathLen:undefined
+</span></span><span style="display:flex;"><span><span style="color:#f92672">]</span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">#4:ObjectId:2.5.29.14Criticality=false</span>
+</span></span><span style="display:flex;"><span>SubjectKeyIdentifier<span style="color:#f92672">[</span>
+</span></span><span style="display:flex;"><span>KeyIdentifier<span style="color:#f92672">[</span>
+</span></span><span style="display:flex;"><span>0000:63166B28FAA8884086CF7C4DCD4CAB09c.k<span style="color:#f92672">(</span>...@...M.L..
+</span></span><span style="display:flex;"><span>0010:551949B4U.I.
+</span></span><span style="display:flex;"><span><span style="color:#f92672">]</span>
+</span></span><span style="display:flex;"><span><span style="color:#f92672">]</span>
+</span></span><span style="display:flex;"><span>证书<span style="color:#f92672">[</span>2<span style="color:#f92672">]</span>:
+</span></span><span style="display:flex;"><span>所有者:EMAILADDRESS<span style="color:#f92672">=</span>liu.weihua@rytong.com,CN<span style="color:#f92672">=</span>BankOfCA,OU<span style="color:#f92672">=</span>Inc,O<span style="color:#f92672">=</span>BankOfMobile,L
+</span></span><span style="display:flex;"><span>    <span style="color:#f92672">=</span>BeiJing,ST<span style="color:#f92672">=</span>BeiJing,C<span style="color:#f92672">=</span>CN
+</span></span><span style="display:flex;"><span>发布者:EMAILADDRESS<span style="color:#f92672">=</span>liu.weihua@rytong.com,CN<span style="color:#f92672">=</span>BankOfCA,OU<span style="color:#f92672">=</span>Inc,O<span style="color:#f92672">=</span>BankOfMobile,L
+</span></span><span style="display:flex;"><span>    <span style="color:#f92672">=</span>BeiJing,ST<span style="color:#f92672">=</span>BeiJing,C<span style="color:#f92672">=</span>CN
+</span></span><span style="display:flex;"><span>序列号:b06c467d0d1ff815
+</span></span><span style="display:flex;"><span>有效期开始日期:ThuJun1810:17:01CST2015,截止日期:SatJul1810:17
+</span></span><span style="display:flex;"><span>    :01CST2015
+</span></span><span style="display:flex;"><span>证书指纹:
+</span></span><span style="display:flex;"><span>MD5:B8:ED:67:09:68:2A:7C:E0:FF:57:18:C9:2B:6D:C7:2A
+</span></span><span style="display:flex;"><span>SHA1:18:64:40:BA:88:92:FC:8D:4D:19:17:87:19:A2:4B:E0:D3:CA:FD:46
+</span></span><span style="display:flex;"><span>SHA256:AF:A6:FA:80:15:FD:BC:8F:6C:44:F6:C1:06:41:46:57:32:F1:36:77:72:13:E1
+</span></span><span style="display:flex;"><span>    :37:1B:B3:D4:8B:AD:3F:2D:7E
+</span></span><span style="display:flex;"><span>签名算法名称:SHA1withRSA
+</span></span><span style="display:flex;"><span>版本:3
+</span></span><span style="display:flex;"><span>扩展:
+</span></span><span style="display:flex;"><span><span style="color:#75715e">#1:ObjectId:2.5.29.35Criticality=false</span>
+</span></span><span style="display:flex;"><span>AuthorityKeyIdentifier<span style="color:#f92672">[</span>
+</span></span><span style="display:flex;"><span>KeyIdentifier<span style="color:#f92672">[</span>
+</span></span><span style="display:flex;"><span>0000:4A7F36589C37C00B6581FEF578F9A3CEJ.6X.7..e...x...
+</span></span><span style="display:flex;"><span>0010:9A99AD12....
+</span></span><span style="display:flex;"><span><span style="color:#f92672">]</span>
+</span></span><span style="display:flex;"><span><span style="color:#f92672">]</span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">#2:ObjectId:2.5.29.19Criticality=false</span>
+</span></span><span style="display:flex;"><span>BasicConstraints:<span style="color:#f92672">[</span>
+</span></span><span style="display:flex;"><span>CA:true
+</span></span><span style="display:flex;"><span>PathLen:2147483647
+</span></span><span style="display:flex;"><span><span style="color:#f92672">]</span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">#3:ObjectId:2.5.29.14Criticality=false</span>
+</span></span><span style="display:flex;"><span>SubjectKeyIdentifier<span style="color:#f92672">[</span>
+</span></span><span style="display:flex;"><span>KeyIdentifier<span style="color:#f92672">[</span>
+</span></span><span style="display:flex;"><span>0000:4A7F36589C37C00B6581FEF578F9A3CEJ.6X.7..e...x...
+</span></span><span style="display:flex;"><span>0010:9A99AD12....
+</span></span><span style="display:flex;"><span><span style="color:#f92672">]</span>
+</span></span><span style="display:flex;"><span><span style="color:#f92672">]</span>
+</span></span><span style="display:flex;"><span>*******************************************
+</span></span><span style="display:flex;"><span>*******************************************
+</span></span></code></pre></div><ol start="8">
+<li>生成安卓和IOS客户端所需的CA证书的二进制格式文件</li>
+</ol>
+
+
+  </div>
+
+  <footer class="post-footer">
+    <ul class="post-tags">
+    </ul>
+  </footer><div id="waline"></div>
+<link rel="stylesheet" href="https://unpkg.com/@waline/client@v3/dist/waline.css" />
+
+<script type="module">
+import { init } from 'https://unpkg.com/@waline/client@v3/dist/waline.js';
+
+init({
+  el: '#waline',
+  serverURL: "https://blog.liuweihua.cn:10443/comment",
+  lang: "zh",
+  dark: 'auto',
+  pageview:  false ,
+  locale: {
+    placeholder: '来都来了，说点什么吧...',
+    anonymous: '匿名',
+    sofa: '还没有评论，快来抢沙发吧~',
+  },
+  requiredMeta: ['nick', 'mail'],
+  login: 'disable',
+  wordLimit: 1000,
+  pageSize: 10,
+  imageUploader: false,
+});
+</script>
+
+</article>
+    </main>
+    
+<footer class="footer">
+        <span>&copy; 2026 <a href="http://liuweihua.cn/">生命贵在运动</a></span> · 
+
+    <span>
+        Powered by
+        <a href="https://gohugo.io/" rel="noopener noreferrer" target="_blank">Hugo</a> &
+        <a href="https://github.com/adityatelange/hugo-PaperMod/" rel="noopener" target="_blank">PaperMod</a>
+    </span>
+</footer>
+<a href="#top" id="top-link" class="top-link hidden" aria-label="go to top" title="Go to Top (Alt + G)" accesskey="g">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevrons-up">
+        <polyline points="17 11 12 6 7 11"></polyline>
+        <polyline points="17 18 12 13 7 18"></polyline>
+    </svg>
+</a>
+
+<div class="footer-stats">
+  <div class="footer-stats-line">
+    本博客已稳定运行 <span class="stats-number">173</span>天<span class="stats-number">5</span>小时<span class="stats-number">49</span>分钟
+  </div>
+  <div class="footer-stats-line">
+    发布了 <span class="stats-number">28</span> 篇文章 | 共 <span class="stats-number">46.9K</span> 字
+  </div>
+  <div class="footer-stats-line">
+    <span id="busuanzi_container_site_pv">本站总访问量 <span id="busuanzi_value_site_pv" class="stats-number"></span> 次</span>
+    <span class="stats-separator">|</span>
+    <span id="busuanzi_container_site_uv">总访客数 <span id="busuanzi_value_site_uv" class="stats-number"></span> 人</span>
+  </div>
+</div>
+
+<script async src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script><script>
+(function() {
+  var checkExist = setInterval(function() {
+    var pv = document.getElementById("busuanzi_value_site_pv");
+    if (pv && pv.textContent && pv.textContent.trim() !== "") {
+      clearInterval(checkExist);
+      return;
+    }
+    var containers = document.querySelectorAll('[id^="busuanzi_container"]');
+    containers.forEach(function(el) { el.style.display = "none"; });
+  }, 100);
+  setTimeout(function() { clearInterval(checkExist); }, 5000);
+})();
+</script>
+
+
+<script>
+    let menu = document.getElementById('menu');
+    if (menu) {
+        
+        const scrollPosition = localStorage.getItem("menu-scroll-position");
+        if (scrollPosition) {
+            menu.scrollLeft = parseInt(scrollPosition, 10);
+        }
+        
+        menu.onscroll = function () {
+            localStorage.setItem("menu-scroll-position", menu.scrollLeft);
+        }
+    }
+
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener("click", function (e) {
+            e.preventDefault();
+            var id = this.getAttribute("href").substr(1);
+            if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView({
+                    behavior: "smooth"
+                });
+            } else {
+                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView();
+            }
+            if (id === "top") {
+                history.replaceState(null, null, " ");
+            } else {
+                history.pushState(null, null, `#${id}`);
+            }
+        });
+    });
+
+</script>
+<script>
+    var toplink = document.getElementById("top-link");
+    window.onscroll = function () {
+        const scrollThreshold = window.innerHeight;
+        if (document.body.scrollTop > scrollThreshold || document.documentElement.scrollTop > scrollThreshold) {
+            toplink.classList.remove("hidden");
+        } else {
+            toplink.classList.add("hidden");
+        }
+    };
+
+</script>
+<script>
+    document.getElementById("theme-toggle").addEventListener("click", () => {
+        const html = document.querySelector("html");
+        if (html.dataset.theme === "dark") {
+            html.dataset.theme = 'light';
+            localStorage.setItem("pref-theme", 'light');
+        } else {
+            html.dataset.theme = 'dark';
+            localStorage.setItem("pref-theme", 'dark');
+        }
+    })
+
+</script>
+</body>
+
+</html>

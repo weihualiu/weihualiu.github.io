@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="zh" dir="auto" data-theme="auto">
+
+<head><meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<meta name="robots" content="index, follow">
+<title>IP 数据包经路由转发时，源 IP 和目的 IP 会改变吗？ | 生命贵在运动</title>
+<meta name="keywords" content="数据包">
+<meta name="description" content="
+技术标签：计算机网络 · 路由转发 · ARP · NAT · MAC 地址与 IP 地址的分层职责
+难度：★☆☆☆☆（基础概念，涉及网络分层的核心原理）
+一句话结论：一般的路由转发中，源 IP 和目的 IP 始终不变，变的是 MAC 地址；只有经过 NAT 网关时，源 IP（或目的 IP）才会被改写。">
+<meta name="author" content="">
+<link rel="canonical" href="http://liuweihua.cn/posts/ip-shu-ju-bao-jing-lu-you-zhuan-fa-shi-yuan-ip-he-mu-de-ip-hui-gai-bian-ma/">
+<link crossorigin="anonymous" href="/assets/css/stylesheet.d4ec3ca86b78a7e9905517fa96c1b342728722d020ff4d720743a2a99021ad3e.css" integrity="sha256-1Ow8qGt4p&#43;mQVRf6lsGzQnKHItAg/01yB0OiqZAhrT4=" rel="preload stylesheet" as="style">
+<link rel="icon" href="http://liuweihua.cn/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="http://liuweihua.cn/favicon-16x16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="http://liuweihua.cn/favicon-32x32.png">
+<link rel="apple-touch-icon" href="http://liuweihua.cn/apple-touch-icon.png">
+<link rel="mask-icon" href="http://liuweihua.cn/safari-pinned-tab.svg">
+<meta name="theme-color" content="#2e2e33">
+<meta name="msapplication-TileColor" content="#2e2e33">
+<link rel="alternate" hreflang="zh" href="http://liuweihua.cn/posts/ip-shu-ju-bao-jing-lu-you-zhuan-fa-shi-yuan-ip-he-mu-de-ip-hui-gai-bian-ma/">
+<noscript>
+    <style>
+        #theme-toggle,
+        .top-link {
+            display: none;
+        }
+
+    </style>
+    <style>
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --theme: rgb(29, 30, 32);
+                --entry: rgb(46, 46, 51);
+                --primary: rgb(218, 218, 219);
+                --secondary: rgb(155, 156, 157);
+                --tertiary: rgb(65, 66, 68);
+                --content: rgb(196, 196, 197);
+                --code-block-bg: rgb(46, 46, 51);
+                --code-bg: rgb(55, 56, 62);
+                --border: rgb(51, 51, 51);
+                color-scheme: dark;
+            }
+
+            .list {
+                background: var(--theme);
+            }
+
+            .toc {
+                background: var(--entry);
+            }
+        }
+
+    </style>
+</noscript>
+<script>
+    if (localStorage.getItem("pref-theme") === "dark") {
+        document.querySelector("html").dataset.theme = 'dark';
+    } else if (localStorage.getItem("pref-theme") === "light") {
+       document.querySelector("html").dataset.theme = 'light';
+    } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        document.querySelector("html").dataset.theme = 'dark';
+    } else {
+        document.querySelector("html").dataset.theme = 'light';
+    }
+
+</script><meta property="og:url" content="http://liuweihua.cn/posts/ip-shu-ju-bao-jing-lu-you-zhuan-fa-shi-yuan-ip-he-mu-de-ip-hui-gai-bian-ma/">
+  <meta property="og:site_name" content="生命贵在运动">
+  <meta property="og:title" content="IP 数据包经路由转发时，源 IP 和目的 IP 会改变吗？">
+  <meta property="og:description" content="技术标签：计算机网络 · 路由转发 · ARP · NAT · MAC 地址与 IP 地址的分层职责
+难度：★☆☆☆☆（基础概念，涉及网络分层的核心原理）
+一句话结论：一般的路由转发中，源 IP 和目的 IP 始终不变，变的是 MAC 地址；只有经过 NAT 网关时，源 IP（或目的 IP）才会被改写。">
+  <meta property="og:locale" content="zh_cn">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="posts">
+    <meta property="article:published_time" content="2019-05-25T00:00:00+08:00">
+    <meta property="article:modified_time" content="2019-05-25T00:00:00+08:00">
+    <meta property="article:tag" content="数据包">
+
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="IP 数据包经路由转发时，源 IP 和目的 IP 会改变吗？">
+  <meta name="twitter:description" content="技术标签：计算机网络 · 路由转发 · ARP · NAT · MAC 地址与 IP 地址的分层职责
+难度：★☆☆☆☆（基础概念，涉及网络分层的核心原理）
+一句话结论：一般的路由转发中，源 IP 和目的 IP 始终不变，变的是 MAC 地址；只有经过 NAT 网关时，源 IP（或目的 IP）才会被改写。">
+
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position":  1 ,
+      "name": "Posts",
+      "item": "http://liuweihua.cn/posts/"
+    }, 
+    {
+      "@type": "ListItem",
+      "position":  2 ,
+      "name": "IP 数据包经路由转发时，源 IP 和目的 IP 会改变吗？",
+      "item": "http://liuweihua.cn/posts/ip-shu-ju-bao-jing-lu-you-zhuan-fa-shi-yuan-ip-he-mu-de-ip-hui-gai-bian-ma/"
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "IP 数据包经路由转发时，源 IP 和目的 IP 会改变吗？",
+  "name": "IP 数据包经路由转发时，源 IP 和目的 IP 会改变吗？",
+  "description": " 技术标签：计算机网络 · 路由转发 · ARP · NAT · MAC 地址与 IP 地址的分层职责\n难度：★☆☆☆☆（基础概念，涉及网络分层的核心原理）\n一句话结论：一般的路由转发中，源 IP 和目的 IP 始终不变，变的是 MAC 地址；只有经过 NAT 网关时，源 IP（或目的 IP）才会被改写。\n",
+  "keywords": [
+    "数据包"
+  ],
+  "articleBody": " 技术标签：计算机网络 · 路由转发 · ARP · NAT · MAC 地址与 IP 地址的分层职责\n难度：★☆☆☆☆（基础概念，涉及网络分层的核心原理）\n一句话结论：一般的路由转发中，源 IP 和目的 IP 始终不变，变的是 MAC 地址；只有经过 NAT 网关时，源 IP（或目的 IP）才会被改写。\n一、为什么这个问题值得深入理解 这道题看似简单，却能一次性检验你对三件事的理解：\n你是否真正理解 OSI 七层模型 中\"每一层各司其职\"的含义； 你是否分得清 IP 地址（网络层，端到端） 和 MAC 地址（数据链路层，点到点） 的区别； 你是否知道 NAT 这个\"例外\"打破了端到端 IP 不变的原则。 不少人只记住了\"IP 不变 MAC 变\"这个结论，却解释不了\"为什么家里电脑访问百度，百度看到的源 IP 是路由器的公网 IP\"——根源在于没有理解 NAT。\n二、核心原理：两层地址，两种职责 2.1 IP 地址 vs MAC 地址 对比项 IP 地址 MAC 地址 所在层 网络层（第 3 层） 数据链路层（第 2 层） 作用范围 端到端（源主机 → 目的主机） 点到点（当前节点 → 下一跳节点） 是否会变 转发过程中不变（NAT 除外） 每经过一个路由器都会变 谁来填充 应用层/传输层交给网络层 数据链路层根据下一跳填写 寻址依据 路由表 ARP 缓存表 一句话记忆：IP 地址决定\"最终去哪里\"，MAC 地址决定\"下一跳交给谁\"。\n2.2 为什么 MAC 地址每跳都变 考虑主机 A 要访问主机 B，中间经过路由器 R：\n主机A ────── 路由器R ────── 主机B 段1 段2 在段 1：以太网帧的源 MAC 是 A，目的 MAC 是 R 的接口 MAC；IP 头里源 IP 是 A，目的 IP 是 B。 路由器 R 收到帧后，拆掉二层帧头（MAC 地址丢失），看到 IP 头里的目的 IP 是 B，查路由表决定下一跳。 在段 2：R 重新封装一个新的以太网帧，源 MAC 变成 R 的出接口 MAC，目的 MAC 变成 B 的 MAC；但 IP 头原封不动——源 IP 仍是 A，目的 IP 仍是 B。 关键点：路由器工作在第三层，它只关心 IP 头，转发时会重新封装二层帧头。所以 MAC 地址逐跳改变，IP 地址端到端保持不变。\n2.3 ARP：目的 MAC 是怎么来的 A 一开始只知道 B 的 IP，不知道 B 的 MAC。获取 MAC 靠 ARP 协议（地址解析协议）：\nA 用子网掩码与目标 IP 做\"与\"运算，判断 B 是否与自己同网段。 同网段：A 发 ARP 广播包（源 IP=A，目的 IP=B，目的 MAC=广播 FF:FF:FF:FF:FF:FF）。网内所有机器收到后比对目的 IP，只有 B 应答：\"我的 MAC 是 xx\"。A 把它写入 ARP 缓存。 不同网段：A 发给默认网关（路由器），ARP 请求的是网关的 MAC。路由器返回自己的 MAC。此后 A 发给 B 的帧，目的 MAC 都填网关的 MAC，由网关代为转发。 三、完整转发过程图解 以 A（192.168.1.10）访问 B（10.0.0.20），经过网关 C 为例：\n【主机 A 发送】 IP 头: src=192.168.1.10 dst=10.0.0.20 ← 始终不变 帧头: src=MAC_A dst=MAC_C(网关) ← 每跳变 │ ▼ 【网关 C 查路由表，转发到下一跳 D】 IP 头: src=192.168.1.10 dst=10.0.0.20 ← 不变 帧头: src=MAC_C_out dst=MAC_D ← 变了 │ ▼ 【到达主机 B】 IP 头: src=192.168.1.10 dst=10.0.0.20 帧头: src=MAC_D_out dst=MAC_B 规律总结：\n每一跳，帧头（MAC）都被拆掉重写； IP 头从头到尾不被修改； TTL（生存时间）是 IP 头里唯一每跳递减的字段。 四、唯一的例外：NAT 4.1 为什么需要 NAT 内网私有 IP（如 192.168.x.x、10.x.x.x）不能在公网上路由。当内网主机访问互联网时，网关必须把源 IP 改成自己的公网 IP，这就是 NAT（网络地址转换）。\n4.2 NAT 干了什么 内网主机 A: 192.168.1.10:5000 → 公网服务器 B: 8.8.8.8:80 经过 NAT 网关后： 源 IP: 192.168.1.10 → 203.0.113.5 (网关公网 IP) 源端口: 5000 → 60001 (NAT 映射端口) 目的 IP: 8.8.8.8 → 不变 NAT 网关维护一张映射表 {内网IP:_PORT ↔ 公网IP:PORT}，回包到达时按表还原。所以：\n出站：改源 IP（NAT 网关的公网 IP） 入站：改目的 IP（还原成内网主机 IP） 这正是文章开头那个\"矛盾\"的答案：百度看到的源 IP 是路由器公网 IP，是因为经过了 NAT，而不是普通路由转发。\n五、常见问题解答 Q1：数据包经过路由器后，哪些字段会变，哪些不变？\n会变：源/目的 MAC 地址（每跳重写）、IP 头中的 TTL（减 1）、IP 头校验和（因 TTL 变化而重算）。\n不变：源 IP、目的 IP（NAT 场景除外）、传输层 TCP/UDP 的源端口和目的端口。\nQ2：交换机转发和路由器转发有什么区别？\n交换机工作在数据链路层，根据 MAC 地址转发，不改变 MAC 地址；路由器工作在网络层，根据 IP 地址转发，会重新封装二层帧头（改变 MAC）。\nQ3：为什么需要 ARP，直接用 IP 通信不行吗？\nIP 是逻辑地址，数据在局域网内最终要靠网卡（物理地址 MAC）传递。ARP 负责把\"下一跳的 IP\"解析成\"下一跳的 MAC\"，是网络层与链路层之间的桥梁。\nQ4：NAT 有什么缺点？\n① 破坏了端到端通信的完整性；② 需要维护映射表，有性能和连接数限制；③ 外部主机无法主动访问内网主机（需要端口映射/内网穿透）；④ 增加了协议处理复杂度（如 FTP、SIP 等嵌入 IP 的协议需要 ALG 支持）。\nQ5： traceroute 的工作原理是什么？\n利用 IP 头中的 TTL 字段。逐次把 TTL 设为 1、2、3……，每经过一个路由器 TTL 减 1，减到 0 时路由器丢弃包并回送 ICMP 超时报文，从而逐跳发现路径上的每个路由器。\n六、总结 场景 源 IP 目的 IP 源 MAC 目的 MAC 普通路由转发 不变 不变 每跳变 每跳变 NAT 出站 改为公网 IP 不变 每跳变 每跳变 NAT 入站 不变 改为内网 IP 每跳变 每跳变 记住这句话就够了：IP 管\"端到端\"，MAC 管\"下一跳\"；NAT 是 IP 不变原则的唯一常见例外。\n",
+  "wordCount" : "2226",
+  "inLanguage": "zh",
+  "datePublished": "2019-05-25T00:00:00+08:00",
+  "dateModified": "2019-05-25T00:00:00+08:00",
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "http://liuweihua.cn/posts/ip-shu-ju-bao-jing-lu-you-zhuan-fa-shi-yuan-ip-he-mu-de-ip-hui-gai-bian-ma/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "生命贵在运动",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "http://liuweihua.cn/favicon-32x32.png"
+    }
+  }
+}
+</script>
+</head>
+<body id="top">
+    <header class="header">
+    <nav class="header-nav">
+        <div class="logo">
+            <a href="http://liuweihua.cn/" accesskey="h" title="生命贵在运动 (Alt + H)">生命贵在运动</a>
+            <div class="logo-switches">
+                <button id="theme-toggle" class="theme-toggle" accesskey="t" title="(Alt + T)" aria-label="Toggle theme">
+                    <svg class="moon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                    <svg class="sun" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="5"></circle>
+                        <line x1="12" y1="1" x2="12" y2="3"></line>
+                        <line x1="12" y1="21" x2="12" y2="23"></line>
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                        <line x1="1" y1="12" x2="3" y2="12"></line>
+                        <line x1="21" y1="12" x2="23" y2="12"></line>
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                    </svg>
+                </button>
+            </div>
+        </div>
+        <ul id="menu" class="menu">
+            <li>
+                <a href="http://liuweihua.cn/" title="首页">
+                    <span>首页</span>
+                </a>
+            </li>
+            <li>
+                <a href="http://liuweihua.cn/posts/" title="文章">
+                    <span>文章</span>
+                </a>
+            </li>
+            <li>
+                <a href="http://liuweihua.cn/archives/" title="归档">
+                    <span>归档</span>
+                </a>
+            </li>
+            <li>
+                <a href="http://liuweihua.cn/posts/aboutme/" title="关于我">
+                    <span>关于我</span>
+                </a>
+            </li>
+            <li>
+                <a href="http://192.168.31.20" title="内网">
+                    <span>内网</span>&nbsp;
+                    <svg fill="none" shape-rendering="geometricPrecision" stroke="currentColor" stroke-linecap="round"
+                        stroke-linejoin="round" stroke-width="2.5" viewBox="0 0 24 24" height="12" width="12">
+                        <path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"></path>
+                        <path d="M15 3h6v6"></path>
+                        <path d="M10 14L21 3"></path>
+                    </svg>
+                </a>
+            </li>
+        </ul>
+    </nav>
+</header>
+<main class="main">
+
+<article class="post-single">
+  <header class="post-header">
+    
+    <h1 class="post-title entry-hint-parent">
+      IP 数据包经路由转发时，源 IP 和目的 IP 会改变吗？
+    </h1>
+    <div class="post-meta"><span title='2019-05-25 00:00:00 +0800 CST'>2019-05-25</span>&nbsp;·&nbsp;<span>5 分钟</span>&nbsp;·&nbsp;<span>2226 字</span>&nbsp;·&nbsp;<span id="busuanzi_container_page_pv">阅读<span id="busuanzi_value_page_pv"></span>次</span>
+
+</div>
+  </header> 
+  <div class="post-content md-content"><blockquote>
+<p><strong>技术标签</strong>：计算机网络 · 路由转发 · ARP · NAT · MAC 地址与 IP 地址的分层职责<br>
+<strong>难度</strong>：★☆☆☆☆（基础概念，涉及网络分层的核心原理）<br>
+<strong>一句话结论</strong>：<strong>一般的路由转发中，源 IP 和目的 IP 始终不变，变的是 MAC 地址；只有经过 NAT 网关时，源 IP（或目的 IP）才会被改写。</strong></p>
+</blockquote>
+<hr>
+<h2 id="一为什么这个问题值得深入理解">一、为什么这个问题值得深入理解<a hidden class="anchor" aria-hidden="true" href="#一为什么这个问题值得深入理解">#</a></h2>
+<p>这道题看似简单，却能一次性检验你对三件事的理解：</p>
+<ol>
+<li>你是否真正理解 <strong>OSI 七层模型</strong> 中&quot;每一层各司其职&quot;的含义；</li>
+<li>你是否分得清 <strong>IP 地址（网络层，端到端）</strong> 和 <strong>MAC 地址（数据链路层，点到点）</strong> 的区别；</li>
+<li>你是否知道 <strong>NAT</strong> 这个&quot;例外&quot;打破了端到端 IP 不变的原则。</li>
+</ol>
+<p>不少人只记住了&quot;IP 不变 MAC 变&quot;这个结论，却解释不了&quot;为什么家里电脑访问百度，百度看到的源 IP 是路由器的公网 IP&quot;——根源在于没有理解 NAT。</p>
+<hr>
+<h2 id="二核心原理两层地址两种职责">二、核心原理：两层地址，两种职责<a hidden class="anchor" aria-hidden="true" href="#二核心原理两层地址两种职责">#</a></h2>
+<h3 id="21-ip-地址-vs-mac-地址">2.1 IP 地址 vs MAC 地址<a hidden class="anchor" aria-hidden="true" href="#21-ip-地址-vs-mac-地址">#</a></h3>
+<table>
+  <thead>
+      <tr>
+          <th>对比项</th>
+          <th>IP 地址</th>
+          <th>MAC 地址</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td>所在层</td>
+          <td>网络层（第 3 层）</td>
+          <td>数据链路层（第 2 层）</td>
+      </tr>
+      <tr>
+          <td>作用范围</td>
+          <td><strong>端到端</strong>（源主机 → 目的主机）</td>
+          <td><strong>点到点</strong>（当前节点 → 下一跳节点）</td>
+      </tr>
+      <tr>
+          <td>是否会变</td>
+          <td>转发过程中不变（NAT 除外）</td>
+          <td>每经过一个路由器都会变</td>
+      </tr>
+      <tr>
+          <td>谁来填充</td>
+          <td>应用层/传输层交给网络层</td>
+          <td>数据链路层根据下一跳填写</td>
+      </tr>
+      <tr>
+          <td>寻址依据</td>
+          <td>路由表</td>
+          <td>ARP 缓存表</td>
+      </tr>
+  </tbody>
+</table>
+<p>一句话记忆：<strong>IP 地址决定&quot;最终去哪里&quot;，MAC 地址决定&quot;下一跳交给谁&quot;。</strong></p>
+<h3 id="22-为什么-mac-地址每跳都变">2.2 为什么 MAC 地址每跳都变<a hidden class="anchor" aria-hidden="true" href="#22-为什么-mac-地址每跳都变">#</a></h3>
+<p>考虑主机 A 要访问主机 B，中间经过路由器 R：</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>主机A ────── 路由器R ────── 主机B
+</span></span><span style="display:flex;"><span> 段1              段2
+</span></span></code></pre></div><ul>
+<li>在<strong>段 1</strong>：以太网帧的源 MAC 是 A，目的 MAC 是 R 的接口 MAC；IP 头里源 IP 是 A，目的 IP 是 B。</li>
+<li>路由器 R 收到帧后，<strong>拆掉二层帧头</strong>（MAC 地址丢失），看到 IP 头里的目的 IP 是 B，查路由表决定下一跳。</li>
+<li>在<strong>段 2</strong>：R <strong>重新封装</strong>一个新的以太网帧，源 MAC 变成 R 的出接口 MAC，目的 MAC 变成 B 的 MAC；但 IP 头原封不动——源 IP 仍是 A，目的 IP 仍是 B。</li>
+</ul>
+<blockquote>
+<p><strong>关键点</strong>：路由器工作在第三层，它只关心 IP 头，转发时会重新封装二层帧头。所以 MAC 地址逐跳改变，IP 地址端到端保持不变。</p>
+</blockquote>
+<h3 id="23-arp目的-mac-是怎么来的">2.3 ARP：目的 MAC 是怎么来的<a hidden class="anchor" aria-hidden="true" href="#23-arp目的-mac-是怎么来的">#</a></h3>
+<p>A 一开始只知道 B 的 IP，不知道 B 的 MAC。获取 MAC 靠 <strong>ARP 协议（地址解析协议）</strong>：</p>
+<ol>
+<li>A 用子网掩码与目标 IP 做&quot;与&quot;运算，判断 B 是否与自己同网段。</li>
+<li><strong>同网段</strong>：A 发 ARP 广播包（源 IP=A，目的 IP=B，目的 MAC=广播 <code>FF:FF:FF:FF:FF:FF</code>）。网内所有机器收到后比对目的 IP，只有 B 应答：&quot;我的 MAC 是 xx&quot;。A 把它写入 ARP 缓存。</li>
+<li><strong>不同网段</strong>：A 发给默认网关（路由器），ARP 请求的是<strong>网关的 MAC</strong>。路由器返回自己的 MAC。此后 A 发给 B 的帧，目的 MAC 都填网关的 MAC，由网关代为转发。</li>
+</ol>
+<hr>
+<h2 id="三完整转发过程图解">三、完整转发过程图解<a hidden class="anchor" aria-hidden="true" href="#三完整转发过程图解">#</a></h2>
+<p>以 A（192.168.1.10）访问 B（10.0.0.20），经过网关 C 为例：</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>【主机 A 发送】
+</span></span><span style="display:flex;"><span>   IP 头:   src=192.168.1.10   dst=10.0.0.20      ← 始终不变
+</span></span><span style="display:flex;"><span>   帧头:   src=MAC_A           dst=MAC_C(网关)     ← 每跳变
+</span></span><span style="display:flex;"><span>                    │
+</span></span><span style="display:flex;"><span>                    ▼
+</span></span><span style="display:flex;"><span>【网关 C 查路由表，转发到下一跳 D】
+</span></span><span style="display:flex;"><span>   IP 头:   src=192.168.1.10   dst=10.0.0.20      ← 不变
+</span></span><span style="display:flex;"><span>   帧头:   src=MAC_C_out       dst=MAC_D          ← 变了
+</span></span><span style="display:flex;"><span>                    │
+</span></span><span style="display:flex;"><span>                    ▼
+</span></span><span style="display:flex;"><span>【到达主机 B】
+</span></span><span style="display:flex;"><span>   IP 头:   src=192.168.1.10   dst=10.0.0.20
+</span></span><span style="display:flex;"><span>   帧头:   src=MAC_D_out       dst=MAC_B
+</span></span></code></pre></div><p><strong>规律总结</strong>：</p>
+<ul>
+<li>每一跳，帧头（MAC）都被拆掉重写；</li>
+<li>IP 头从头到尾不被修改；</li>
+<li>TTL（生存时间）是 IP 头里唯一每跳递减的字段。</li>
+</ul>
+<hr>
+<h2 id="四唯一的例外nat">四、唯一的例外：NAT<a hidden class="anchor" aria-hidden="true" href="#四唯一的例外nat">#</a></h2>
+<h3 id="41-为什么需要-nat">4.1 为什么需要 NAT<a hidden class="anchor" aria-hidden="true" href="#41-为什么需要-nat">#</a></h3>
+<p>内网私有 IP（如 <code>192.168.x.x</code>、<code>10.x.x.x</code>）不能在公网上路由。当内网主机访问互联网时，网关必须把源 IP 改成自己的公网 IP，这就是 <strong>NAT（网络地址转换）</strong>。</p>
+<h3 id="42-nat-干了什么">4.2 NAT 干了什么<a hidden class="anchor" aria-hidden="true" href="#42-nat-干了什么">#</a></h3>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>内网主机 A: 192.168.1.10:5000  →  公网服务器 B: 8.8.8.8:80
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>经过 NAT 网关后：
+</span></span><span style="display:flex;"><span>  源 IP:   192.168.1.10  →  203.0.113.5 (网关公网 IP)
+</span></span><span style="display:flex;"><span>  源端口:  5000          →  60001 (NAT 映射端口)
+</span></span><span style="display:flex;"><span>  目的 IP: 8.8.8.8       →  不变
+</span></span></code></pre></div><p>NAT 网关维护一张映射表 <code>{内网IP:_PORT ↔ 公网IP:PORT}</code>，回包到达时按表还原。所以：</p>
+<ul>
+<li><strong>出站</strong>：改源 IP（NAT 网关的公网 IP）</li>
+<li><strong>入站</strong>：改目的 IP（还原成内网主机 IP）</li>
+</ul>
+<blockquote>
+<p>这正是文章开头那个&quot;矛盾&quot;的答案：百度看到的源 IP 是路由器公网 IP，是因为经过了 NAT，而不是普通路由转发。</p>
+</blockquote>
+<hr>
+<h2 id="五常见问题解答">五、常见问题解答<a hidden class="anchor" aria-hidden="true" href="#五常见问题解答">#</a></h2>
+<p><strong>Q1：数据包经过路由器后，哪些字段会变，哪些不变？</strong></p>
+<blockquote>
+<p><strong>会变</strong>：源/目的 MAC 地址（每跳重写）、IP 头中的 TTL（减 1）、IP 头校验和（因 TTL 变化而重算）。<br>
+<strong>不变</strong>：源 IP、目的 IP（NAT 场景除外）、传输层 TCP/UDP 的源端口和目的端口。</p>
+</blockquote>
+<p><strong>Q2：交换机转发和路由器转发有什么区别？</strong></p>
+<blockquote>
+<p>交换机工作在<strong>数据链路层</strong>，根据 MAC 地址转发，不改变 MAC 地址；路由器工作在<strong>网络层</strong>，根据 IP 地址转发，会重新封装二层帧头（改变 MAC）。</p>
+</blockquote>
+<p><strong>Q3：为什么需要 ARP，直接用 IP 通信不行吗？</strong></p>
+<blockquote>
+<p>IP 是逻辑地址，数据在局域网内最终要靠网卡（物理地址 MAC）传递。ARP 负责把&quot;下一跳的 IP&quot;解析成&quot;下一跳的 MAC&quot;，是网络层与链路层之间的桥梁。</p>
+</blockquote>
+<p><strong>Q4：NAT 有什么缺点？</strong></p>
+<blockquote>
+<p>① 破坏了端到端通信的完整性；② 需要维护映射表，有性能和连接数限制；③ 外部主机无法主动访问内网主机（需要端口映射/内网穿透）；④ 增加了协议处理复杂度（如 FTP、SIP 等嵌入 IP 的协议需要 ALG 支持）。</p>
+</blockquote>
+<p><strong>Q5： traceroute 的工作原理是什么？</strong></p>
+<blockquote>
+<p>利用 IP 头中的 TTL 字段。逐次把 TTL 设为 1、2、3……，每经过一个路由器 TTL 减 1，减到 0 时路由器丢弃包并回送 ICMP 超时报文，从而逐跳发现路径上的每个路由器。</p>
+</blockquote>
+<hr>
+<h2 id="六总结">六、总结<a hidden class="anchor" aria-hidden="true" href="#六总结">#</a></h2>
+<table>
+  <thead>
+      <tr>
+          <th>场景</th>
+          <th>源 IP</th>
+          <th>目的 IP</th>
+          <th>源 MAC</th>
+          <th>目的 MAC</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td>普通路由转发</td>
+          <td>不变</td>
+          <td>不变</td>
+          <td>每跳变</td>
+          <td>每跳变</td>
+      </tr>
+      <tr>
+          <td>NAT 出站</td>
+          <td>改为公网 IP</td>
+          <td>不变</td>
+          <td>每跳变</td>
+          <td>每跳变</td>
+      </tr>
+      <tr>
+          <td>NAT 入站</td>
+          <td>不变</td>
+          <td>改为内网 IP</td>
+          <td>每跳变</td>
+          <td>每跳变</td>
+      </tr>
+  </tbody>
+</table>
+<p>记住这句话就够了：<strong>IP 管&quot;端到端&quot;，MAC 管&quot;下一跳&quot;；NAT 是 IP 不变原则的唯一常见例外。</strong></p>
+
+
+  </div>
+
+  <footer class="post-footer">
+    <ul class="post-tags">
+      <li><a href="http://liuweihua.cn/tags/%E6%95%B0%E6%8D%AE%E5%8C%85/">数据包</a></li>
+    </ul>
+  </footer><div id="waline"></div>
+<link rel="stylesheet" href="https://unpkg.com/@waline/client@v3/dist/waline.css" />
+
+<script type="module">
+import { init } from 'https://unpkg.com/@waline/client@v3/dist/waline.js';
+
+init({
+  el: '#waline',
+  serverURL: "https://blog.liuweihua.cn:10443/comment",
+  lang: "zh",
+  dark: 'auto',
+  pageview:  false ,
+  locale: {
+    placeholder: '来都来了，说点什么吧...',
+    anonymous: '匿名',
+    sofa: '还没有评论，快来抢沙发吧~',
+  },
+  requiredMeta: ['nick', 'mail'],
+  login: 'disable',
+  wordLimit: 1000,
+  pageSize: 10,
+  imageUploader: false,
+});
+</script>
+
+</article>
+    </main>
+    
+<footer class="footer">
+        <span>&copy; 2026 <a href="http://liuweihua.cn/">生命贵在运动</a></span> · 
+
+    <span>
+        Powered by
+        <a href="https://gohugo.io/" rel="noopener noreferrer" target="_blank">Hugo</a> &
+        <a href="https://github.com/adityatelange/hugo-PaperMod/" rel="noopener" target="_blank">PaperMod</a>
+    </span>
+</footer>
+<a href="#top" id="top-link" class="top-link hidden" aria-label="go to top" title="Go to Top (Alt + G)" accesskey="g">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevrons-up">
+        <polyline points="17 11 12 6 7 11"></polyline>
+        <polyline points="17 18 12 13 7 18"></polyline>
+    </svg>
+</a>
+
+<div class="footer-stats">
+  <div class="footer-stats-line">
+    本博客已稳定运行 <span class="stats-number">173</span>天<span class="stats-number">5</span>小时<span class="stats-number">49</span>分钟
+  </div>
+  <div class="footer-stats-line">
+    发布了 <span class="stats-number">28</span> 篇文章 | 共 <span class="stats-number">46.9K</span> 字
+  </div>
+  <div class="footer-stats-line">
+    <span id="busuanzi_container_site_pv">本站总访问量 <span id="busuanzi_value_site_pv" class="stats-number"></span> 次</span>
+    <span class="stats-separator">|</span>
+    <span id="busuanzi_container_site_uv">总访客数 <span id="busuanzi_value_site_uv" class="stats-number"></span> 人</span>
+  </div>
+</div>
+
+<script async src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script><script>
+(function() {
+  var checkExist = setInterval(function() {
+    var pv = document.getElementById("busuanzi_value_site_pv");
+    if (pv && pv.textContent && pv.textContent.trim() !== "") {
+      clearInterval(checkExist);
+      return;
+    }
+    var containers = document.querySelectorAll('[id^="busuanzi_container"]');
+    containers.forEach(function(el) { el.style.display = "none"; });
+  }, 100);
+  setTimeout(function() { clearInterval(checkExist); }, 5000);
+})();
+</script>
+
+
+<script>
+    let menu = document.getElementById('menu');
+    if (menu) {
+        
+        const scrollPosition = localStorage.getItem("menu-scroll-position");
+        if (scrollPosition) {
+            menu.scrollLeft = parseInt(scrollPosition, 10);
+        }
+        
+        menu.onscroll = function () {
+            localStorage.setItem("menu-scroll-position", menu.scrollLeft);
+        }
+    }
+
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener("click", function (e) {
+            e.preventDefault();
+            var id = this.getAttribute("href").substr(1);
+            if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView({
+                    behavior: "smooth"
+                });
+            } else {
+                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView();
+            }
+            if (id === "top") {
+                history.replaceState(null, null, " ");
+            } else {
+                history.pushState(null, null, `#${id}`);
+            }
+        });
+    });
+
+</script>
+<script>
+    var toplink = document.getElementById("top-link");
+    window.onscroll = function () {
+        const scrollThreshold = window.innerHeight;
+        if (document.body.scrollTop > scrollThreshold || document.documentElement.scrollTop > scrollThreshold) {
+            toplink.classList.remove("hidden");
+        } else {
+            toplink.classList.add("hidden");
+        }
+    };
+
+</script>
+<script>
+    document.getElementById("theme-toggle").addEventListener("click", () => {
+        const html = document.querySelector("html");
+        if (html.dataset.theme === "dark") {
+            html.dataset.theme = 'light';
+            localStorage.setItem("pref-theme", 'light');
+        } else {
+            html.dataset.theme = 'dark';
+            localStorage.setItem("pref-theme", 'dark');
+        }
+    })
+
+</script>
+</body>
+
+</html>

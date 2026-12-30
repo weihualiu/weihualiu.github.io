@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="zh" dir="auto" data-theme="auto">
+
+<head><meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<meta name="robots" content="index, follow">
+<title>POSIX 线程锁：互斥锁、条件变量与读写锁 | 生命贵在运动</title>
+<meta name="keywords" content="并发编程, POSIX">
+<meta name="description" content="
+技术标签：并发编程 · POSIX 线程 · 互斥锁 · 条件变量 · 读写锁 · 惊群
+难度：★★★★☆
+一句话结论：互斥锁保证互斥访问，条件变量解决&quot;等待某条件成立&quot;的睡眠/唤醒（必须配合互斥锁，且用 while 判断防虚假唤醒），读写锁允许多个读并发、写独占。">
+<meta name="author" content="">
+<link rel="canonical" href="http://liuweihua.cn/posts/posix-xian-cheng-suo-hu-chi-suo-tiao-jian-bian-liang-yu-du-xie-suo/">
+<link crossorigin="anonymous" href="/assets/css/stylesheet.d4ec3ca86b78a7e9905517fa96c1b342728722d020ff4d720743a2a99021ad3e.css" integrity="sha256-1Ow8qGt4p&#43;mQVRf6lsGzQnKHItAg/01yB0OiqZAhrT4=" rel="preload stylesheet" as="style">
+<link rel="icon" href="http://liuweihua.cn/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="http://liuweihua.cn/favicon-16x16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="http://liuweihua.cn/favicon-32x32.png">
+<link rel="apple-touch-icon" href="http://liuweihua.cn/apple-touch-icon.png">
+<link rel="mask-icon" href="http://liuweihua.cn/safari-pinned-tab.svg">
+<meta name="theme-color" content="#2e2e33">
+<meta name="msapplication-TileColor" content="#2e2e33">
+<link rel="alternate" hreflang="zh" href="http://liuweihua.cn/posts/posix-xian-cheng-suo-hu-chi-suo-tiao-jian-bian-liang-yu-du-xie-suo/">
+<noscript>
+    <style>
+        #theme-toggle,
+        .top-link {
+            display: none;
+        }
+
+    </style>
+    <style>
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --theme: rgb(29, 30, 32);
+                --entry: rgb(46, 46, 51);
+                --primary: rgb(218, 218, 219);
+                --secondary: rgb(155, 156, 157);
+                --tertiary: rgb(65, 66, 68);
+                --content: rgb(196, 196, 197);
+                --code-block-bg: rgb(46, 46, 51);
+                --code-bg: rgb(55, 56, 62);
+                --border: rgb(51, 51, 51);
+                color-scheme: dark;
+            }
+
+            .list {
+                background: var(--theme);
+            }
+
+            .toc {
+                background: var(--entry);
+            }
+        }
+
+    </style>
+</noscript>
+<script>
+    if (localStorage.getItem("pref-theme") === "dark") {
+        document.querySelector("html").dataset.theme = 'dark';
+    } else if (localStorage.getItem("pref-theme") === "light") {
+       document.querySelector("html").dataset.theme = 'light';
+    } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        document.querySelector("html").dataset.theme = 'dark';
+    } else {
+        document.querySelector("html").dataset.theme = 'light';
+    }
+
+</script><meta property="og:url" content="http://liuweihua.cn/posts/posix-xian-cheng-suo-hu-chi-suo-tiao-jian-bian-liang-yu-du-xie-suo/">
+  <meta property="og:site_name" content="生命贵在运动">
+  <meta property="og:title" content="POSIX 线程锁：互斥锁、条件变量与读写锁">
+  <meta property="og:description" content="技术标签：并发编程 · POSIX 线程 · 互斥锁 · 条件变量 · 读写锁 · 惊群 难度：★★★★☆ 一句话结论：互斥锁保证互斥访问，条件变量解决&#34;等待某条件成立&#34;的睡眠/唤醒（必须配合互斥锁，且用 while 判断防虚假唤醒），读写锁允许多个读并发、写独占。">
+  <meta property="og:locale" content="zh_cn">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="posts">
+    <meta property="article:published_time" content="2024-06-08T00:00:00+08:00">
+    <meta property="article:modified_time" content="2024-06-08T00:00:00+08:00">
+    <meta property="article:tag" content="并发编程">
+    <meta property="article:tag" content="POSIX">
+
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="POSIX 线程锁：互斥锁、条件变量与读写锁">
+  <meta name="twitter:description" content="技术标签：并发编程 · POSIX 线程 · 互斥锁 · 条件变量 · 读写锁 · 惊群 难度：★★★★☆ 一句话结论：互斥锁保证互斥访问，条件变量解决&#34;等待某条件成立&#34;的睡眠/唤醒（必须配合互斥锁，且用 while 判断防虚假唤醒），读写锁允许多个读并发、写独占。">
+
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position":  1 ,
+      "name": "Posts",
+      "item": "http://liuweihua.cn/posts/"
+    }, 
+    {
+      "@type": "ListItem",
+      "position":  2 ,
+      "name": "POSIX 线程锁：互斥锁、条件变量与读写锁",
+      "item": "http://liuweihua.cn/posts/posix-xian-cheng-suo-hu-chi-suo-tiao-jian-bian-liang-yu-du-xie-suo/"
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "POSIX 线程锁：互斥锁、条件变量与读写锁",
+  "name": "POSIX 线程锁：互斥锁、条件变量与读写锁",
+  "description": " 技术标签：并发编程 · POSIX 线程 · 互斥锁 · 条件变量 · 读写锁 · 惊群 难度：★★★★☆ 一句话结论：互斥锁保证互斥访问，条件变量解决\u0026quot;等待某条件成立\u0026quot;的睡眠/唤醒（必须配合互斥锁，且用 while 判断防虚假唤醒），读写锁允许多个读并发、写独占。\n",
+  "keywords": [
+    "并发编程", "POSIX"
+  ],
+  "articleBody": " 技术标签：并发编程 · POSIX 线程 · 互斥锁 · 条件变量 · 读写锁 · 惊群 难度：★★★★☆ 一句话结论：互斥锁保证互斥访问，条件变量解决\"等待某条件成立\"的睡眠/唤醒（必须配合互斥锁，且用 while 判断防虚假唤醒），读写锁允许多个读并发、写独占。\n一、三种锁的定位 锁 类型 作用 互斥锁 pthread_mutex_t 独占 保证同一时刻只有一个线程访问临界区 条件变量 pthread_cond_t 等待/通知 线程等待某条件成立，被唤醒后继续 读写锁 pthread_rwlock_t 读写分离 多个读并发，写独占 二、互斥锁（Mutex） 2.1 基本函数 pthread_mutex_t mutex; pthread_mutex_init(\u0026mutex, NULL); // 初始化（attr=NULL 默认属性） pthread_mutex_lock(\u0026mutex); // 加锁（阻塞） pthread_mutex_trylock(\u0026mutex); // 尝试加锁，锁占用返回 EBUSY 不阻塞 pthread_mutex_unlock(\u0026mutex); // 解锁 pthread_mutex_destroy(\u0026mutex); // 销毁 静态初始化：pthread_mutex_t m = PTHREAD_MUTEX_INITIALIZER;\n2.2 保护临界区 pthread_mutex_lock(\u0026mutex); // ---- 临界区：访问共享资源 ---- shared_counter++; // ---- 临界区结束 ---- pthread_mutex_unlock(\u0026mutex); 要点：加锁和解锁必须成对，任何提前 return 或异常路径都要解锁（C++ 中用 RAII 的 std::lock_guard 自动管理）。\n三、条件变量（Condition Variable）—— 最容易出错 3.1 为什么需要条件变量 互斥锁只能解决\"互斥\"，但解决不了\"等待\"。比如消费者线程要等队列非空才能取数据——用互斥锁只能忙等（反复加锁检查），浪费 CPU。条件变量让线程在条件不满足时睡眠，条件满足时被唤醒。\n3.2 核心函数 int pthread_cond_wait(pthread_cond_t *cond, pthread_mutex_t *mutex); int pthread_cond_timedwait(pthread_cond_t *cond, pthread_mutex_t *mutex, const struct timespec *abstime); // 带超时 int pthread_cond_signal(pthread_cond_t *cond); // 唤醒一个等待线程 int pthread_cond_broadcast(pthread_cond_t *cond); // 唤醒所有等待线程 3.3 pthread_cond_wait 的原子操作 pthread_cond_wait 做三件事，且是原子的：\n解锁 mutex（进入等待前自动释放）； 阻塞等待条件变量被 signal； 被唤醒后重新加锁 mutex，然后函数返回。 这就是为什么它必须和互斥锁配合——mutex 保护\"条件\"的检查，避免多个线程同时检查导致竞态（Race Condition）。\n// 等待方 pthread_mutex_lock(\u0026mutex); while (x \u003c= y) { // 必须用 while！ pthread_cond_wait(\u0026cond, \u0026mutex); } /* 操作 x 和 y */ pthread_mutex_unlock(\u0026mutex); // 通知方 pthread_mutex_lock(\u0026mutex); /* 修改 x 和 y */ if (x \u003e y) pthread_cond_broadcast(\u0026cond); pthread_mutex_unlock(\u0026mutex); 3.4 为什么必须用 while 而不是 if 两个原因：\n虚假唤醒（spurious wakeup）：POSIX 允许线程在没有 signal 的情况下被唤醒，用 while 重新检查条件可防止误执行； 惊群后条件被占用：broadcast 唤醒多个线程，但只有一个线程能抢到资源，其他线程醒来后发现条件又不满足了，用 while 会重新睡眠。 经典结论：永远在 while 循环中等待条件变量。\n3.5 signal vs broadcast pthread_cond_signal：唤醒一个等待线程，通常不会惊群； pthread_cond_broadcast：唤醒所有等待线程，但只有一个能抢到互斥锁，其他线程醒来后阻塞在 mutex 上（不是条件变量上了），继续竞争。 在多处理器上 signal 也可能唤醒多个线程，线程池场景用 broadcast 后需要每个线程用 while 重新判断是否有任务。\n四、读写锁（Reader-Writer Lock） 4.1 基本函数 pthread_rwlock_t rwlock; pthread_rwlock_init(\u0026rwlock, NULL); pthread_rwlock_rdlock(\u0026rwlock); // 读锁（共享）：多个读者可同时持有 pthread_rwlock_wrlock(\u0026rwlock); // 写锁（独占）：等待所有读锁释放 pthread_rwlock_unlock(\u0026rwlock); // 解锁（读锁写锁都用这个） pthread_rwlock_destroy(\u0026rwlock); 4.2 读写锁的规则 场景 是否允许 多个读者同时读 允许（并发） 读者与写者 互斥 多个写者 互斥 适用场景：读多写少（如配置缓存、读写分离的数据结构）。相比互斥锁，读并发能显著提升性能。\n注意：写锁要等所有读锁释放；如果读者源源不断，写者可能饥饿（starvation）。一些实现的读写锁提供写优先策略缓解。\n五、三种锁的选择 场景 推荐 简单互斥访问 互斥锁 等待某条件成立（生产者消费者） 互斥锁 + 条件变量 读多写少 读写锁 六、C++ 中的现代替代 现代 C++ 用标准库封装，避免手动管理锁：\n#include #include #include std::mutex mtx; std::lock_guard\u003cstd::mutex\u003e lock(mtx); // RAII 自动加锁解锁 std::condition_variable cv; cv.wait(lock, []{ return condition; }); // 内部已处理虚假唤醒 std::shared_mutex sm; // C++17 读写锁 std::shared_lock\u003cstd::shared_mutex\u003e rlock(sm); // 读锁 std::unique_lock\u003cstd::shared_mutex\u003e wlock(sm); // 写锁 cv.wait(lock, pred) 等价于 while(!pred) cv.wait(lock);，更安全简洁。\n七、常见问题解答 Q1：条件变量为什么必须配合互斥锁？\n互斥锁保护\"条件\"的检查，避免多个线程同时检查造成竞态。条件变量本身不提供互斥，只是等待/通知机制。\nQ2：pthread_cond_wait 内部做了什么？\n原子地：释放 mutex → 阻塞等待 → 被唤醒后重新获取 mutex 再返回。\nQ3：为什么等待条件要用 while 而不是 if？\n防止虚假唤醒，以及 broadcast 唤醒多线程后条件被其他线程占用（醒来后条件可能又不满足）。while 会重新检查。\nQ4：signal 和 broadcast 的区别？\nsignal 唤醒一个等待线程；broadcast 唤醒所有等待线程，但它们仍需竞争互斥锁。\nQ5：读写锁的优势和缺点？\n优势：多个读者可并发，读多写少时性能好；缺点：写者可能饥饿（读者不断时写锁等待）。\nQ6：trylock 和 lock 的区别？\nlock 阻塞等待直到获得锁；trylock 立即返回，锁被占用时返回 EBUSY 不阻塞，可用于避免死锁或实现轮询。\nQ7：什么是惊群现象？\nbroadcast 唤醒多个线程，但只有一个能获得资源，其他线程白醒一次又要重新等待，造成资源浪费。signal 只唤醒一个可缓解。\n八、总结 互斥锁：保证互斥，lock/unlock 成对； 条件变量：等待+通知，必须配合互斥锁，用 while 判断防虚假唤醒； 读写锁：读并发、写独占，适合读多写少； C++ 优先用 lock_guard、condition_variable、shared_mutex。 ",
+  "wordCount" : "2028",
+  "inLanguage": "zh",
+  "datePublished": "2024-06-08T00:00:00+08:00",
+  "dateModified": "2024-06-08T00:00:00+08:00",
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "http://liuweihua.cn/posts/posix-xian-cheng-suo-hu-chi-suo-tiao-jian-bian-liang-yu-du-xie-suo/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "生命贵在运动",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "http://liuweihua.cn/favicon-32x32.png"
+    }
+  }
+}
+</script>
+</head>
+<body id="top">
+    <header class="header">
+    <nav class="header-nav">
+        <div class="logo">
+            <a href="http://liuweihua.cn/" accesskey="h" title="生命贵在运动 (Alt + H)">生命贵在运动</a>
+            <div class="logo-switches">
+                <button id="theme-toggle" class="theme-toggle" accesskey="t" title="(Alt + T)" aria-label="Toggle theme">
+                    <svg class="moon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                    <svg class="sun" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="5"></circle>
+                        <line x1="12" y1="1" x2="12" y2="3"></line>
+                        <line x1="12" y1="21" x2="12" y2="23"></line>
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                        <line x1="1" y1="12" x2="3" y2="12"></line>
+                        <line x1="21" y1="12" x2="23" y2="12"></line>
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                    </svg>
+                </button>
+            </div>
+        </div>
+        <ul id="menu" class="menu">
+            <li>
+                <a href="http://liuweihua.cn/" title="首页">
+                    <span>首页</span>
+                </a>
+            </li>
+            <li>
+                <a href="http://liuweihua.cn/posts/" title="文章">
+                    <span>文章</span>
+                </a>
+            </li>
+            <li>
+                <a href="http://liuweihua.cn/archives/" title="归档">
+                    <span>归档</span>
+                </a>
+            </li>
+            <li>
+                <a href="http://liuweihua.cn/posts/aboutme/" title="关于我">
+                    <span>关于我</span>
+                </a>
+            </li>
+            <li>
+                <a href="http://192.168.31.20" title="内网">
+                    <span>内网</span>&nbsp;
+                    <svg fill="none" shape-rendering="geometricPrecision" stroke="currentColor" stroke-linecap="round"
+                        stroke-linejoin="round" stroke-width="2.5" viewBox="0 0 24 24" height="12" width="12">
+                        <path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"></path>
+                        <path d="M15 3h6v6"></path>
+                        <path d="M10 14L21 3"></path>
+                    </svg>
+                </a>
+            </li>
+        </ul>
+    </nav>
+</header>
+<main class="main">
+
+<article class="post-single">
+  <header class="post-header">
+    
+    <h1 class="post-title entry-hint-parent">
+      POSIX 线程锁：互斥锁、条件变量与读写锁
+    </h1>
+    <div class="post-meta"><span title='2024-06-08 00:00:00 +0800 CST'>2024-06-08</span>&nbsp;·&nbsp;<span>5 分钟</span>&nbsp;·&nbsp;<span>2028 字</span>&nbsp;·&nbsp;<span id="busuanzi_container_page_pv">阅读<span id="busuanzi_value_page_pv"></span>次</span>
+
+</div>
+  </header> 
+  <div class="post-content md-content"><blockquote>
+<p><strong>技术标签</strong>：并发编程 · POSIX 线程 · 互斥锁 · 条件变量 · 读写锁 · 惊群
+<strong>难度</strong>：★★★★☆
+<strong>一句话结论</strong>：<strong>互斥锁保证互斥访问，条件变量解决&quot;等待某条件成立&quot;的睡眠/唤醒（必须配合互斥锁，且用 while 判断防虚假唤醒），读写锁允许多个读并发、写独占。</strong></p>
+</blockquote>
+<hr>
+<h2 id="一三种锁的定位">一、三种锁的定位<a hidden class="anchor" aria-hidden="true" href="#一三种锁的定位">#</a></h2>
+<table>
+  <thead>
+      <tr>
+          <th>锁</th>
+          <th>类型</th>
+          <th>作用</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td>互斥锁 <code>pthread_mutex_t</code></td>
+          <td>独占</td>
+          <td>保证同一时刻只有一个线程访问临界区</td>
+      </tr>
+      <tr>
+          <td>条件变量 <code>pthread_cond_t</code></td>
+          <td>等待/通知</td>
+          <td>线程等待某条件成立，被唤醒后继续</td>
+      </tr>
+      <tr>
+          <td>读写锁 <code>pthread_rwlock_t</code></td>
+          <td>读写分离</td>
+          <td>多个读并发，写独占</td>
+      </tr>
+  </tbody>
+</table>
+<hr>
+<h2 id="二互斥锁mutex">二、互斥锁（Mutex）<a hidden class="anchor" aria-hidden="true" href="#二互斥锁mutex">#</a></h2>
+<h3 id="21-基本函数">2.1 基本函数<a hidden class="anchor" aria-hidden="true" href="#21-基本函数">#</a></h3>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-c" data-lang="c"><span style="display:flex;"><span><span style="color:#66d9ef">pthread_mutex_t</span> mutex;
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#a6e22e">pthread_mutex_init</span>(<span style="color:#f92672">&amp;</span>mutex, NULL);     <span style="color:#75715e">// 初始化（attr=NULL 默认属性）
+</span></span></span><span style="display:flex;"><span><span style="color:#a6e22e">pthread_mutex_lock</span>(<span style="color:#f92672">&amp;</span>mutex);           <span style="color:#75715e">// 加锁（阻塞）
+</span></span></span><span style="display:flex;"><span><span style="color:#a6e22e">pthread_mutex_trylock</span>(<span style="color:#f92672">&amp;</span>mutex);        <span style="color:#75715e">// 尝试加锁，锁占用返回 EBUSY 不阻塞
+</span></span></span><span style="display:flex;"><span><span style="color:#a6e22e">pthread_mutex_unlock</span>(<span style="color:#f92672">&amp;</span>mutex);         <span style="color:#75715e">// 解锁
+</span></span></span><span style="display:flex;"><span><span style="color:#a6e22e">pthread_mutex_destroy</span>(<span style="color:#f92672">&amp;</span>mutex);        <span style="color:#75715e">// 销毁
+</span></span></span></code></pre></div><p>静态初始化：<code>pthread_mutex_t m = PTHREAD_MUTEX_INITIALIZER;</code></p>
+<h3 id="22-保护临界区">2.2 保护临界区<a hidden class="anchor" aria-hidden="true" href="#22-保护临界区">#</a></h3>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-c" data-lang="c"><span style="display:flex;"><span><span style="color:#a6e22e">pthread_mutex_lock</span>(<span style="color:#f92672">&amp;</span>mutex);
+</span></span><span style="display:flex;"><span><span style="color:#75715e">// ---- 临界区：访问共享资源 ----
+</span></span></span><span style="display:flex;"><span>shared_counter<span style="color:#f92672">++</span>;
+</span></span><span style="display:flex;"><span><span style="color:#75715e">// ---- 临界区结束 ----
+</span></span></span><span style="display:flex;"><span><span style="color:#a6e22e">pthread_mutex_unlock</span>(<span style="color:#f92672">&amp;</span>mutex);
+</span></span></code></pre></div><p><strong>要点</strong>：加锁和解锁必须成对，任何提前 return 或异常路径都要解锁（C++ 中用 RAII 的 <code>std::lock_guard</code> 自动管理）。</p>
+<hr>
+<h2 id="三条件变量condition-variable-最容易出错">三、条件变量（Condition Variable）—— 最容易出错<a hidden class="anchor" aria-hidden="true" href="#三条件变量condition-variable-最容易出错">#</a></h2>
+<h3 id="31-为什么需要条件变量">3.1 为什么需要条件变量<a hidden class="anchor" aria-hidden="true" href="#31-为什么需要条件变量">#</a></h3>
+<p>互斥锁只能解决&quot;互斥&quot;，但解决不了&quot;等待&quot;。比如消费者线程要等队列非空才能取数据——用互斥锁只能忙等（反复加锁检查），浪费 CPU。条件变量让线程在条件不满足时<strong>睡眠</strong>，条件满足时被<strong>唤醒</strong>。</p>
+<h3 id="32-核心函数">3.2 核心函数<a hidden class="anchor" aria-hidden="true" href="#32-核心函数">#</a></h3>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-c" data-lang="c"><span style="display:flex;"><span><span style="color:#66d9ef">int</span> <span style="color:#a6e22e">pthread_cond_wait</span>(<span style="color:#66d9ef">pthread_cond_t</span> <span style="color:#f92672">*</span>cond, <span style="color:#66d9ef">pthread_mutex_t</span> <span style="color:#f92672">*</span>mutex);
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">int</span> <span style="color:#a6e22e">pthread_cond_timedwait</span>(<span style="color:#66d9ef">pthread_cond_t</span> <span style="color:#f92672">*</span>cond, <span style="color:#66d9ef">pthread_mutex_t</span> <span style="color:#f92672">*</span>mutex,
+</span></span><span style="display:flex;"><span>                           <span style="color:#66d9ef">const</span> <span style="color:#66d9ef">struct</span> timespec <span style="color:#f92672">*</span>abstime);  <span style="color:#75715e">// 带超时
+</span></span></span><span style="display:flex;"><span><span style="color:#66d9ef">int</span> <span style="color:#a6e22e">pthread_cond_signal</span>(<span style="color:#66d9ef">pthread_cond_t</span> <span style="color:#f92672">*</span>cond);      <span style="color:#75715e">// 唤醒一个等待线程
+</span></span></span><span style="display:flex;"><span><span style="color:#66d9ef">int</span> <span style="color:#a6e22e">pthread_cond_broadcast</span>(<span style="color:#66d9ef">pthread_cond_t</span> <span style="color:#f92672">*</span>cond);   <span style="color:#75715e">// 唤醒所有等待线程
+</span></span></span></code></pre></div><h3 id="33-pthread_cond_wait-的原子操作">3.3 pthread_cond_wait 的原子操作<a hidden class="anchor" aria-hidden="true" href="#33-pthread_cond_wait-的原子操作">#</a></h3>
+<p><code>pthread_cond_wait</code> 做三件事，且是<strong>原子</strong>的：</p>
+<ol>
+<li><strong>解锁 mutex</strong>（进入等待前自动释放）；</li>
+<li><strong>阻塞等待</strong>条件变量被 signal；</li>
+<li><strong>被唤醒后重新加锁 mutex</strong>，然后函数返回。</li>
+</ol>
+<p>这就是为什么它必须和互斥锁配合——mutex 保护&quot;条件&quot;的检查，避免多个线程同时检查导致竞态（Race Condition）。</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-c" data-lang="c"><span style="display:flex;"><span><span style="color:#75715e">// 等待方
+</span></span></span><span style="display:flex;"><span><span style="color:#a6e22e">pthread_mutex_lock</span>(<span style="color:#f92672">&amp;</span>mutex);
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">while</span> (x <span style="color:#f92672">&lt;=</span> y) {                       <span style="color:#75715e">// 必须用 while！
+</span></span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">pthread_cond_wait</span>(<span style="color:#f92672">&amp;</span>cond, <span style="color:#f92672">&amp;</span>mutex);
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span><span style="color:#75715e">/* 操作 x 和 y */</span>
+</span></span><span style="display:flex;"><span><span style="color:#a6e22e">pthread_mutex_unlock</span>(<span style="color:#f92672">&amp;</span>mutex);
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">// 通知方
+</span></span></span><span style="display:flex;"><span><span style="color:#a6e22e">pthread_mutex_lock</span>(<span style="color:#f92672">&amp;</span>mutex);
+</span></span><span style="display:flex;"><span><span style="color:#75715e">/* 修改 x 和 y */</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">if</span> (x <span style="color:#f92672">&gt;</span> y)
+</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">pthread_cond_broadcast</span>(<span style="color:#f92672">&amp;</span>cond);
+</span></span><span style="display:flex;"><span><span style="color:#a6e22e">pthread_mutex_unlock</span>(<span style="color:#f92672">&amp;</span>mutex);
+</span></span></code></pre></div><h3 id="34-为什么必须用-while-而不是-if">3.4 为什么必须用 while 而不是 if<a hidden class="anchor" aria-hidden="true" href="#34-为什么必须用-while-而不是-if">#</a></h3>
+<p>两个原因：</p>
+<ol>
+<li><strong>虚假唤醒（spurious wakeup）</strong>：POSIX 允许线程在没有 signal 的情况下被唤醒，用 while 重新检查条件可防止误执行；</li>
+<li><strong>惊群后条件被占用</strong>：<code>broadcast</code> 唤醒多个线程，但只有一个线程能抢到资源，其他线程醒来后发现条件又不满足了，用 while 会重新睡眠。</li>
+</ol>
+<blockquote>
+<p>经典结论：<strong>永远在 while 循环中等待条件变量。</strong></p>
+</blockquote>
+<h3 id="35-signal-vs-broadcast">3.5 signal vs broadcast<a hidden class="anchor" aria-hidden="true" href="#35-signal-vs-broadcast">#</a></h3>
+<ul>
+<li><code>pthread_cond_signal</code>：唤醒<strong>一个</strong>等待线程，通常不会惊群；</li>
+<li><code>pthread_cond_broadcast</code>：唤醒<strong>所有</strong>等待线程，但只有一个能抢到互斥锁，其他线程醒来后阻塞在 mutex 上（不是条件变量上了），继续竞争。</li>
+</ul>
+<p>在多处理器上 signal 也可能唤醒多个线程，线程池场景用 broadcast 后需要每个线程用 while 重新判断是否有任务。</p>
+<hr>
+<h2 id="四读写锁reader-writer-lock">四、读写锁（Reader-Writer Lock）<a hidden class="anchor" aria-hidden="true" href="#四读写锁reader-writer-lock">#</a></h2>
+<h3 id="41-基本函数">4.1 基本函数<a hidden class="anchor" aria-hidden="true" href="#41-基本函数">#</a></h3>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-c" data-lang="c"><span style="display:flex;"><span><span style="color:#66d9ef">pthread_rwlock_t</span> rwlock;
+</span></span><span style="display:flex;"><span><span style="color:#a6e22e">pthread_rwlock_init</span>(<span style="color:#f92672">&amp;</span>rwlock, NULL);
+</span></span><span style="display:flex;"><span><span style="color:#a6e22e">pthread_rwlock_rdlock</span>(<span style="color:#f92672">&amp;</span>rwlock);     <span style="color:#75715e">// 读锁（共享）：多个读者可同时持有
+</span></span></span><span style="display:flex;"><span><span style="color:#a6e22e">pthread_rwlock_wrlock</span>(<span style="color:#f92672">&amp;</span>rwlock);     <span style="color:#75715e">// 写锁（独占）：等待所有读锁释放
+</span></span></span><span style="display:flex;"><span><span style="color:#a6e22e">pthread_rwlock_unlock</span>(<span style="color:#f92672">&amp;</span>rwlock);     <span style="color:#75715e">// 解锁（读锁写锁都用这个）
+</span></span></span><span style="display:flex;"><span><span style="color:#a6e22e">pthread_rwlock_destroy</span>(<span style="color:#f92672">&amp;</span>rwlock);
+</span></span></code></pre></div><h3 id="42-读写锁的规则">4.2 读写锁的规则<a hidden class="anchor" aria-hidden="true" href="#42-读写锁的规则">#</a></h3>
+<table>
+  <thead>
+      <tr>
+          <th>场景</th>
+          <th>是否允许</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td>多个读者同时读</td>
+          <td>允许（并发）</td>
+      </tr>
+      <tr>
+          <td>读者与写者</td>
+          <td>互斥</td>
+      </tr>
+      <tr>
+          <td>多个写者</td>
+          <td>互斥</td>
+      </tr>
+  </tbody>
+</table>
+<p><strong>适用场景</strong>：读多写少（如配置缓存、读写分离的数据结构）。相比互斥锁，读并发能显著提升性能。</p>
+<p><strong>注意</strong>：写锁要等所有读锁释放；如果读者源源不断，写者可能<strong>饥饿</strong>（starvation）。一些实现的读写锁提供写优先策略缓解。</p>
+<hr>
+<h2 id="五三种锁的选择">五、三种锁的选择<a hidden class="anchor" aria-hidden="true" href="#五三种锁的选择">#</a></h2>
+<table>
+  <thead>
+      <tr>
+          <th>场景</th>
+          <th>推荐</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td>简单互斥访问</td>
+          <td>互斥锁</td>
+      </tr>
+      <tr>
+          <td>等待某条件成立（生产者消费者）</td>
+          <td>互斥锁 + 条件变量</td>
+      </tr>
+      <tr>
+          <td>读多写少</td>
+          <td>读写锁</td>
+      </tr>
+  </tbody>
+</table>
+<hr>
+<h2 id="六c-中的现代替代">六、C++ 中的现代替代<a hidden class="anchor" aria-hidden="true" href="#六c-中的现代替代">#</a></h2>
+<p>现代 C++ 用标准库封装，避免手动管理锁：</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-cpp" data-lang="cpp"><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&lt;mutex&gt;</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&lt;condition_variable&gt;</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&lt;shared_mutex&gt;</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>std<span style="color:#f92672">::</span>mutex mtx;
+</span></span><span style="display:flex;"><span>std<span style="color:#f92672">::</span>lock_guard<span style="color:#f92672">&lt;</span>std<span style="color:#f92672">::</span>mutex<span style="color:#f92672">&gt;</span> lock(mtx);   <span style="color:#75715e">// RAII 自动加锁解锁
+</span></span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>std<span style="color:#f92672">::</span>condition_variable cv;
+</span></span><span style="display:flex;"><span>cv.wait(lock, []{ <span style="color:#66d9ef">return</span> condition; });  <span style="color:#75715e">// 内部已处理虚假唤醒
+</span></span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>std<span style="color:#f92672">::</span>shared_mutex sm;                     <span style="color:#75715e">// C++17 读写锁
+</span></span></span><span style="display:flex;"><span>std<span style="color:#f92672">::</span>shared_lock<span style="color:#f92672">&lt;</span>std<span style="color:#f92672">::</span>shared_mutex<span style="color:#f92672">&gt;</span> rlock(sm);   <span style="color:#75715e">// 读锁
+</span></span></span><span style="display:flex;"><span>std<span style="color:#f92672">::</span>unique_lock<span style="color:#f92672">&lt;</span>std<span style="color:#f92672">::</span>shared_mutex<span style="color:#f92672">&gt;</span> wlock(sm);   <span style="color:#75715e">// 写锁
+</span></span></span></code></pre></div><p><code>cv.wait(lock, pred)</code> 等价于 <code>while(!pred) cv.wait(lock);</code>，更安全简洁。</p>
+<hr>
+<h2 id="七常见问题解答">七、常见问题解答<a hidden class="anchor" aria-hidden="true" href="#七常见问题解答">#</a></h2>
+<p><strong>Q1：条件变量为什么必须配合互斥锁？</strong></p>
+<blockquote>
+<p>互斥锁保护&quot;条件&quot;的检查，避免多个线程同时检查造成竞态。条件变量本身不提供互斥，只是等待/通知机制。</p>
+</blockquote>
+<p><strong>Q2：pthread_cond_wait 内部做了什么？</strong></p>
+<blockquote>
+<p>原子地：释放 mutex → 阻塞等待 → 被唤醒后重新获取 mutex 再返回。</p>
+</blockquote>
+<p><strong>Q3：为什么等待条件要用 while 而不是 if？</strong></p>
+<blockquote>
+<p>防止虚假唤醒，以及 broadcast 唤醒多线程后条件被其他线程占用（醒来后条件可能又不满足）。while 会重新检查。</p>
+</blockquote>
+<p><strong>Q4：signal 和 broadcast 的区别？</strong></p>
+<blockquote>
+<p>signal 唤醒一个等待线程；broadcast 唤醒所有等待线程，但它们仍需竞争互斥锁。</p>
+</blockquote>
+<p><strong>Q5：读写锁的优势和缺点？</strong></p>
+<blockquote>
+<p>优势：多个读者可并发，读多写少时性能好；缺点：写者可能饥饿（读者不断时写锁等待）。</p>
+</blockquote>
+<p><strong>Q6：trylock 和 lock 的区别？</strong></p>
+<blockquote>
+<p>lock 阻塞等待直到获得锁；trylock 立即返回，锁被占用时返回 EBUSY 不阻塞，可用于避免死锁或实现轮询。</p>
+</blockquote>
+<p><strong>Q7：什么是惊群现象？</strong></p>
+<blockquote>
+<p>broadcast 唤醒多个线程，但只有一个能获得资源，其他线程白醒一次又要重新等待，造成资源浪费。signal 只唤醒一个可缓解。</p>
+</blockquote>
+<hr>
+<h2 id="八总结">八、总结<a hidden class="anchor" aria-hidden="true" href="#八总结">#</a></h2>
+<ul>
+<li>互斥锁：保证互斥，<code>lock/unlock</code> 成对；</li>
+<li>条件变量：等待+通知，必须配合互斥锁，<strong>用 while 判断</strong>防虚假唤醒；</li>
+<li>读写锁：读并发、写独占，适合读多写少；</li>
+<li>C++ 优先用 <code>lock_guard</code>、<code>condition_variable</code>、<code>shared_mutex</code>。</li>
+</ul>
+
+
+  </div>
+
+  <footer class="post-footer">
+    <ul class="post-tags">
+      <li><a href="http://liuweihua.cn/tags/%E5%B9%B6%E5%8F%91%E7%BC%96%E7%A8%8B/">并发编程</a></li>
+      <li><a href="http://liuweihua.cn/tags/posix/">POSIX</a></li>
+    </ul>
+  </footer><div id="waline"></div>
+<link rel="stylesheet" href="https://unpkg.com/@waline/client@v3/dist/waline.css" />
+
+<script type="module">
+import { init } from 'https://unpkg.com/@waline/client@v3/dist/waline.js';
+
+init({
+  el: '#waline',
+  serverURL: "https://blog.liuweihua.cn:10443/comment",
+  lang: "zh",
+  dark: 'auto',
+  pageview:  false ,
+  locale: {
+    placeholder: '来都来了，说点什么吧...',
+    anonymous: '匿名',
+    sofa: '还没有评论，快来抢沙发吧~',
+  },
+  requiredMeta: ['nick', 'mail'],
+  login: 'disable',
+  wordLimit: 1000,
+  pageSize: 10,
+  imageUploader: false,
+});
+</script>
+
+</article>
+    </main>
+    
+<footer class="footer">
+        <span>&copy; 2026 <a href="http://liuweihua.cn/">生命贵在运动</a></span> · 
+
+    <span>
+        Powered by
+        <a href="https://gohugo.io/" rel="noopener noreferrer" target="_blank">Hugo</a> &
+        <a href="https://github.com/adityatelange/hugo-PaperMod/" rel="noopener" target="_blank">PaperMod</a>
+    </span>
+</footer>
+<a href="#top" id="top-link" class="top-link hidden" aria-label="go to top" title="Go to Top (Alt + G)" accesskey="g">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevrons-up">
+        <polyline points="17 11 12 6 7 11"></polyline>
+        <polyline points="17 18 12 13 7 18"></polyline>
+    </svg>
+</a>
+
+<div class="footer-stats">
+  <div class="footer-stats-line">
+    本博客已稳定运行 <span class="stats-number">173</span>天<span class="stats-number">5</span>小时<span class="stats-number">49</span>分钟
+  </div>
+  <div class="footer-stats-line">
+    发布了 <span class="stats-number">28</span> 篇文章 | 共 <span class="stats-number">46.9K</span> 字
+  </div>
+  <div class="footer-stats-line">
+    <span id="busuanzi_container_site_pv">本站总访问量 <span id="busuanzi_value_site_pv" class="stats-number"></span> 次</span>
+    <span class="stats-separator">|</span>
+    <span id="busuanzi_container_site_uv">总访客数 <span id="busuanzi_value_site_uv" class="stats-number"></span> 人</span>
+  </div>
+</div>
+
+<script async src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script><script>
+(function() {
+  var checkExist = setInterval(function() {
+    var pv = document.getElementById("busuanzi_value_site_pv");
+    if (pv && pv.textContent && pv.textContent.trim() !== "") {
+      clearInterval(checkExist);
+      return;
+    }
+    var containers = document.querySelectorAll('[id^="busuanzi_container"]');
+    containers.forEach(function(el) { el.style.display = "none"; });
+  }, 100);
+  setTimeout(function() { clearInterval(checkExist); }, 5000);
+})();
+</script>
+
+
+<script>
+    let menu = document.getElementById('menu');
+    if (menu) {
+        
+        const scrollPosition = localStorage.getItem("menu-scroll-position");
+        if (scrollPosition) {
+            menu.scrollLeft = parseInt(scrollPosition, 10);
+        }
+        
+        menu.onscroll = function () {
+            localStorage.setItem("menu-scroll-position", menu.scrollLeft);
+        }
+    }
+
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener("click", function (e) {
+            e.preventDefault();
+            var id = this.getAttribute("href").substr(1);
+            if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView({
+                    behavior: "smooth"
+                });
+            } else {
+                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView();
+            }
+            if (id === "top") {
+                history.replaceState(null, null, " ");
+            } else {
+                history.pushState(null, null, `#${id}`);
+            }
+        });
+    });
+
+</script>
+<script>
+    var toplink = document.getElementById("top-link");
+    window.onscroll = function () {
+        const scrollThreshold = window.innerHeight;
+        if (document.body.scrollTop > scrollThreshold || document.documentElement.scrollTop > scrollThreshold) {
+            toplink.classList.remove("hidden");
+        } else {
+            toplink.classList.add("hidden");
+        }
+    };
+
+</script>
+<script>
+    document.getElementById("theme-toggle").addEventListener("click", () => {
+        const html = document.querySelector("html");
+        if (html.dataset.theme === "dark") {
+            html.dataset.theme = 'light';
+            localStorage.setItem("pref-theme", 'light');
+        } else {
+            html.dataset.theme = 'dark';
+            localStorage.setItem("pref-theme", 'dark');
+        }
+    })
+
+</script>
+</body>
+
+</html>

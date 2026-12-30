@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="zh" dir="auto" data-theme="auto">
+
+<head><meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<meta name="robots" content="index, follow">
+<title>Oracle 锁机制与 V$LOCK 深度解析 | 生命贵在运动</title>
+<meta name="keywords" content="Oracle">
+<meta name="description" content="
+技术标签：数据库 · 事务与锁 · 并发控制 · 锁排查 · 死锁
+难度：★★★☆☆
+一句话结论：Oracle 的 DML 锁主要是 TM（表级锁）和 TX（事务/行级锁）；排查锁问题用 VLOCK → VSESSION → V$SESSION_WAIT 三步定位，杀锁要用 alter system kill session 而不是 OS 的 kill。">
+<meta name="author" content="">
+<link rel="canonical" href="http://liuweihua.cn/posts/oracle-suo-ji-zhi-yu-v-lock-shen-du-jie-xi/">
+<link crossorigin="anonymous" href="/assets/css/stylesheet.d4ec3ca86b78a7e9905517fa96c1b342728722d020ff4d720743a2a99021ad3e.css" integrity="sha256-1Ow8qGt4p&#43;mQVRf6lsGzQnKHItAg/01yB0OiqZAhrT4=" rel="preload stylesheet" as="style">
+<link rel="icon" href="http://liuweihua.cn/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="http://liuweihua.cn/favicon-16x16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="http://liuweihua.cn/favicon-32x32.png">
+<link rel="apple-touch-icon" href="http://liuweihua.cn/apple-touch-icon.png">
+<link rel="mask-icon" href="http://liuweihua.cn/safari-pinned-tab.svg">
+<meta name="theme-color" content="#2e2e33">
+<meta name="msapplication-TileColor" content="#2e2e33">
+<link rel="alternate" hreflang="zh" href="http://liuweihua.cn/posts/oracle-suo-ji-zhi-yu-v-lock-shen-du-jie-xi/">
+<noscript>
+    <style>
+        #theme-toggle,
+        .top-link {
+            display: none;
+        }
+
+    </style>
+    <style>
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --theme: rgb(29, 30, 32);
+                --entry: rgb(46, 46, 51);
+                --primary: rgb(218, 218, 219);
+                --secondary: rgb(155, 156, 157);
+                --tertiary: rgb(65, 66, 68);
+                --content: rgb(196, 196, 197);
+                --code-block-bg: rgb(46, 46, 51);
+                --code-bg: rgb(55, 56, 62);
+                --border: rgb(51, 51, 51);
+                color-scheme: dark;
+            }
+
+            .list {
+                background: var(--theme);
+            }
+
+            .toc {
+                background: var(--entry);
+            }
+        }
+
+    </style>
+</noscript>
+<script>
+    if (localStorage.getItem("pref-theme") === "dark") {
+        document.querySelector("html").dataset.theme = 'dark';
+    } else if (localStorage.getItem("pref-theme") === "light") {
+       document.querySelector("html").dataset.theme = 'light';
+    } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        document.querySelector("html").dataset.theme = 'dark';
+    } else {
+        document.querySelector("html").dataset.theme = 'light';
+    }
+
+</script><meta property="og:url" content="http://liuweihua.cn/posts/oracle-suo-ji-zhi-yu-v-lock-shen-du-jie-xi/">
+  <meta property="og:site_name" content="生命贵在运动">
+  <meta property="og:title" content="Oracle 锁机制与 V$LOCK 深度解析">
+  <meta property="og:description" content="技术标签：数据库 · 事务与锁 · 并发控制 · 锁排查 · 死锁
+难度：★★★☆☆
+一句话结论：Oracle 的 DML 锁主要是 TM（表级锁）和 TX（事务/行级锁）；排查锁问题用 VLOCK → VSESSION → V$SESSION_WAIT 三步定位，杀锁要用 alter system kill session 而不是 OS 的 kill。">
+  <meta property="og:locale" content="zh_cn">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="posts">
+    <meta property="article:published_time" content="2013-05-16T00:00:00+08:00">
+    <meta property="article:modified_time" content="2013-05-16T00:00:00+08:00">
+    <meta property="article:tag" content="Oracle">
+
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Oracle 锁机制与 V$LOCK 深度解析">
+  <meta name="twitter:description" content="技术标签：数据库 · 事务与锁 · 并发控制 · 锁排查 · 死锁
+难度：★★★☆☆
+一句话结论：Oracle 的 DML 锁主要是 TM（表级锁）和 TX（事务/行级锁）；排查锁问题用 VLOCK → VSESSION → V$SESSION_WAIT 三步定位，杀锁要用 alter system kill session 而不是 OS 的 kill。">
+
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position":  1 ,
+      "name": "Posts",
+      "item": "http://liuweihua.cn/posts/"
+    }, 
+    {
+      "@type": "ListItem",
+      "position":  2 ,
+      "name": "Oracle 锁机制与 V$LOCK 深度解析",
+      "item": "http://liuweihua.cn/posts/oracle-suo-ji-zhi-yu-v-lock-shen-du-jie-xi/"
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Oracle 锁机制与 V$LOCK 深度解析",
+  "name": "Oracle 锁机制与 V$LOCK 深度解析",
+  "description": " 技术标签：数据库 · 事务与锁 · 并发控制 · 锁排查 · 死锁\n难度：★★★☆☆\n一句话结论：Oracle 的 DML 锁主要是 TM（表级锁）和 TX（事务/行级锁）；排查锁问题用 VLOCK → VSESSION → V$SESSION_WAIT 三步定位，杀锁要用 alter system kill session 而不是 OS 的 kill。\n",
+  "keywords": [
+    "Oracle"
+  ],
+  "articleBody": " 技术标签：数据库 · 事务与锁 · 并发控制 · 锁排查 · 死锁\n难度：★★★☆☆\n一句话结论：Oracle 的 DML 锁主要是 TM（表级锁）和 TX（事务/行级锁）；排查锁问题用 VLOCK → VSESSION → V$SESSION_WAIT 三步定位，杀锁要用 alter system kill session 而不是 OS 的 kill。\n一、为什么要懂锁 锁是数据库并发控制的基石。理解锁机制，需要搞清楚以下几个问题：\n是否理解事务的 ACID，尤其是隔离性与并发； 是否知道行锁、表锁的区别和加锁时机； 遇到线上\"卡住、超时\"时，是否能定位并解决锁等待。 这类问题偏实战，能答上来的人往往有真实运维经验，很加分。\n二、Oracle 锁的两大类 Oracle 中与 DML 相关的锁主要是两种：\n锁类型 名称 作用 粒度 TM 锁 表级锁（Table Manager） 保护表结构，防止 DML 与 DDL 冲突 表级 TX 锁 事务锁/行级锁（Transaction） 保护被修改的数据行 行级 2.1 TM 锁（表级锁） 当执行 DML（INSERT/UPDATE/DELETE）时，Oracle 自动在表上申请 TM 锁。作用是防止在你操作表的同时，别人执行 DDL（如 ALTER TABLE、DROP TABLE）。\nTM 锁有多种模式，用 0~6 表示，数字越大锁级别越高：\n模式 名称 说明 典型 SQL 0 none 无 — 1 NULL 空 — 2 SS (Row-S) 行级共享锁 SELECT ... FOR UPDATE 3 SX (Row-X) 行级排它锁 INSERT/UPDATE/DELETE 4 S (Share) 共享锁 CREATE INDEX 5 SSX (S/Row-X) 共享行级排它锁 LOCK TABLE ... IN SHARE ROW EXCLUSIVE MODE 6 X (Exclusive) 排它锁 ALTER TABLE、DROP TABLE、TRUNCATE 兼容规律：locked_mode 为 2、3、4 时不影响 DML（增删改查），但会阻止 DDL（此时 DDL 会报 ORA-00054: resource busy）。模式 6 是排它锁，最严格。\n2.2 TX 锁（行级锁/事务锁） 每个修改数据的事务都会获得一个 TX 锁，直到事务 COMMIT 或 ROLLBACK 才释放； 当多个会话修改同一行数据时，第一个会话加锁，其他会话等待； TX 锁是行级的，所以不同会话修改不同行不会互相阻塞——这是高并发的基础。 TX 锁竞争的两种情况：\nTX-6 竞争：多个会话修改同一行（mode 6，排它），需从应用逻辑避免热点行； TX-4 竞争：块的 ITL（感兴趣事务列表）槽位不足，需增大对象的 INITRANS 参数。 三、V$LOCK 视图：锁排查的核心工具 V$LOCK 列出当前系统中所有锁和未完成的锁请求。常用列：\n列 含义 SID 持有/请求锁的会话 ID TYPE 锁类型（TM、TX、ST、UL 等） LMODE 会话持有的锁模式（0~6） REQUEST 会话请求的锁模式（\u003e0 表示正在等待） ID1, ID2 锁对象标识（TM 时 ID1 是 object_id；TX 时指向回滚段和事务槽） 判断锁等待的关键：REQUEST \u003e 0 表示该会话正在等待某个锁；LMODE = 0 且 REQUEST \u003e 0 是典型的\"被阻塞\"状态。\n3.1 锁排查三步法 当发现会话卡住时：\n-- 第 1 步：用 V$LOCK 找出谁在持锁、谁在等锁 SELECT sid, type, lmode, request, id1, id2 FROM v$lock WHERE request \u003e 0; -- 正在等待锁的会话 -- 第 2 步：用 V$SESSION 找出会话执行的 SQL SELECT sid, serial#, username, machine, status, sql_id FROM v$session WHERE sid IN (被阻塞的sid, 持锁的sid); -- 第 3 步：用 V$SESSION_WAIT 找出等待原因 SELECT sid, event, wait_time, seconds_in_wait FROM v$session_wait WHERE sid = 被阻塞的sid; 3.2 定位阻塞者与受害者 -- 找出阻塞关系：谁(blocking_session)阻塞了谁(sid) SELECT sid, serial#, username, blocking_session, event, sql_id FROM v$session WHERE blocking_session IS NOT NULL; 3.3 查出被锁对象 -- 通过 V$LOCKED_OBJECT 找到被锁的表 SELECT o.owner, o.object_name, l.session_id, l.locked_mode FROM v$locked_object l, dba_objects o WHERE l.object_id = o.object_id; 3.4 杀掉异常锁 -- 正确的做法：在数据库层面杀会话 ALTER SYSTEM KILL SESSION 'sid,serial#'; -- 如果一时杀不掉，可配合 OS 层（谨慎） -- 先查出对应的 OS 进程 SELECT p.spid, s.sid, s.serial# FROM v$process p, v$session s WHERE p.addr = s.paddr AND s.sid = \u0026sid; -- 然后在操作系统 kill -9 spid（但应优先用 ALTER SYSTEM） 重要：不要直接用 OS 的 kill 杀用户进程！一个用户进程可能产生多个锁，杀 OS 进程不一定能彻底清除锁状态，且可能导致事务状态不一致。应优先用 ALTER SYSTEM KILL SESSION。\n四、死锁（Deadlock） 当两个会话互相持有对方需要的锁时，形成死锁。Oracle 会自动检测死锁，选择一个会话回滚（ORA-00060: deadlock detected），释放锁。\n常见死锁场景：\n两个事务以不同顺序更新相同的多行（如事务 A 先更新行1再行2，事务 B 先更新行2再行1）； 预防方法：所有事务按相同顺序访问资源。 五、锁与隔离级别（补充） 隔离级别 脏读 不可重复读 幻读 READ UNCOMMITTED 可能 可能 可能 READ COMMITTED（Oracle 默认） 否 可能 可能 REPEATABLE READ 否 否 可能 SERIALIZABLE 否 否 否 Oracle 默认隔离级别是 READ COMMITTED，通过 MVCC（多版本并发控制）/ undo 一致性读实现读不阻塞写、写不阻塞读，这也是 Oracle 高并发能力强的关键。\n六、常见问题解答 Q1：Oracle 的 TM 锁和 TX 锁有什么区别？\nTM 是表级锁，DML 操作自动申请，防止 DDL 与 DML 冲突；TX 是行级事务锁，锁定被修改的具体行，事务结束才释放。先申请 TM 再申请 TX，通过先检查 TM 兼容性提高效率。\nQ2：如何排查数据库锁等待？\n三步：① V$LOCK 找 request\u003e0 的等待会话和持锁会话；② V$SESSION 查会话信息和 SQL；③ V$SESSION_WAIT 查等待事件。也可用 blocking_session 直接找阻塞者。\nQ3：为什么不能用 OS 的 kill 杀数据库会话？\n一个用户进程可能产生多个锁，杀 OS 进程无法保证事务和锁状态正确清理，可能造成数据不一致。应使用 ALTER SYSTEM KILL SESSION 'sid,serial#'。\nQ4：locked_mode 2、3、4 有什么区别？\n2（SS，行级共享）由 SELECT FOR UPDATE 产生；3（SX，行级排它）由 INSERT/UPDATE/DELETE 产生；4（S，共享）由 CREATE INDEX 产生。它们都不影响 DML，但阻止 DDL。\nQ5：什么是死锁，如何避免？\n两个事务互相持有对方需要的锁。Oracle 自动检测并回滚其中一个（ORA-00060）。避免方法：所有事务按相同顺序访问资源，缩短事务时间。\nQ6：Oracle 默认隔离级别是什么？\nREAD COMMITTED，通过 MVCC/undo 实现一致性读，读不阻塞写。\n七、总结 DML 锁：TM（表级）+ TX（行级）； 排查三步：VLOCK → VSESSION → V$SESSION_WAIT； 杀锁用 ALTER SYSTEM KILL SESSION，别用 OS kill； 死锁按相同顺序访问资源来预防； Oracle 默认 READ COMMITTED，靠 MVCC 实现高并发。 ",
+  "wordCount" : "2287",
+  "inLanguage": "zh",
+  "datePublished": "2013-05-16T00:00:00+08:00",
+  "dateModified": "2013-05-16T00:00:00+08:00",
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "http://liuweihua.cn/posts/oracle-suo-ji-zhi-yu-v-lock-shen-du-jie-xi/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "生命贵在运动",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "http://liuweihua.cn/favicon-32x32.png"
+    }
+  }
+}
+</script>
+</head>
+<body id="top">
+    <header class="header">
+    <nav class="header-nav">
+        <div class="logo">
+            <a href="http://liuweihua.cn/" accesskey="h" title="生命贵在运动 (Alt + H)">生命贵在运动</a>
+            <div class="logo-switches">
+                <button id="theme-toggle" class="theme-toggle" accesskey="t" title="(Alt + T)" aria-label="Toggle theme">
+                    <svg class="moon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                    <svg class="sun" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="5"></circle>
+                        <line x1="12" y1="1" x2="12" y2="3"></line>
+                        <line x1="12" y1="21" x2="12" y2="23"></line>
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                        <line x1="1" y1="12" x2="3" y2="12"></line>
+                        <line x1="21" y1="12" x2="23" y2="12"></line>
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                    </svg>
+                </button>
+            </div>
+        </div>
+        <ul id="menu" class="menu">
+            <li>
+                <a href="http://liuweihua.cn/" title="首页">
+                    <span>首页</span>
+                </a>
+            </li>
+            <li>
+                <a href="http://liuweihua.cn/posts/" title="文章">
+                    <span>文章</span>
+                </a>
+            </li>
+            <li>
+                <a href="http://liuweihua.cn/archives/" title="归档">
+                    <span>归档</span>
+                </a>
+            </li>
+            <li>
+                <a href="http://liuweihua.cn/posts/aboutme/" title="关于我">
+                    <span>关于我</span>
+                </a>
+            </li>
+            <li>
+                <a href="http://192.168.31.20" title="内网">
+                    <span>内网</span>&nbsp;
+                    <svg fill="none" shape-rendering="geometricPrecision" stroke="currentColor" stroke-linecap="round"
+                        stroke-linejoin="round" stroke-width="2.5" viewBox="0 0 24 24" height="12" width="12">
+                        <path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"></path>
+                        <path d="M15 3h6v6"></path>
+                        <path d="M10 14L21 3"></path>
+                    </svg>
+                </a>
+            </li>
+        </ul>
+    </nav>
+</header>
+<main class="main">
+
+<article class="post-single">
+  <header class="post-header">
+    
+    <h1 class="post-title entry-hint-parent">
+      Oracle 锁机制与 V$LOCK 深度解析
+    </h1>
+    <div class="post-meta"><span title='2013-05-16 00:00:00 +0800 CST'>2013-05-16</span>&nbsp;·&nbsp;<span>5 分钟</span>&nbsp;·&nbsp;<span>2287 字</span>&nbsp;·&nbsp;<span id="busuanzi_container_page_pv">阅读<span id="busuanzi_value_page_pv"></span>次</span>
+
+</div>
+  </header> 
+  <div class="post-content md-content"><blockquote>
+<p><strong>技术标签</strong>：数据库 · 事务与锁 · 并发控制 · 锁排查 · 死锁<br>
+<strong>难度</strong>：★★★☆☆<br>
+<strong>一句话结论</strong>：<strong>Oracle 的 DML 锁主要是 TM（表级锁）和 TX（事务/行级锁）；排查锁问题用 VLOCK → VSESSION → V$SESSION_WAIT 三步定位，杀锁要用 <code>alter system kill session</code> 而不是 OS 的 kill。</strong></p>
+</blockquote>
+<hr>
+<h2 id="一为什么要懂锁">一、为什么要懂锁<a hidden class="anchor" aria-hidden="true" href="#一为什么要懂锁">#</a></h2>
+<p>锁是数据库并发控制的基石。理解锁机制，需要搞清楚以下几个问题：</p>
+<ol>
+<li>是否理解<strong>事务的 ACID</strong>，尤其是隔离性与并发；</li>
+<li>是否知道<strong>行锁、表锁</strong>的区别和加锁时机；</li>
+<li>遇到线上&quot;卡住、超时&quot;时，是否能<strong>定位并解决锁等待</strong>。</li>
+</ol>
+<p>这类问题偏实战，能答上来的人往往有真实运维经验，很加分。</p>
+<hr>
+<h2 id="二oracle-锁的两大类">二、Oracle 锁的两大类<a hidden class="anchor" aria-hidden="true" href="#二oracle-锁的两大类">#</a></h2>
+<p>Oracle 中与 DML 相关的锁主要是两种：</p>
+<table>
+  <thead>
+      <tr>
+          <th>锁类型</th>
+          <th>名称</th>
+          <th>作用</th>
+          <th>粒度</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td><strong>TM 锁</strong></td>
+          <td>表级锁（Table Manager）</td>
+          <td>保护表结构，防止 DML 与 DDL 冲突</td>
+          <td>表级</td>
+      </tr>
+      <tr>
+          <td><strong>TX 锁</strong></td>
+          <td>事务锁/行级锁（Transaction）</td>
+          <td>保护被修改的数据行</td>
+          <td>行级</td>
+      </tr>
+  </tbody>
+</table>
+<h3 id="21-tm-锁表级锁">2.1 TM 锁（表级锁）<a hidden class="anchor" aria-hidden="true" href="#21-tm-锁表级锁">#</a></h3>
+<p>当执行 DML（INSERT/UPDATE/DELETE）时，Oracle 自动在表上申请 TM 锁。作用是<strong>防止在你操作表的同时，别人执行 DDL（如 ALTER TABLE、DROP TABLE）</strong>。</p>
+<p>TM 锁有多种模式，用 0~6 表示，数字越大锁级别越高：</p>
+<table>
+  <thead>
+      <tr>
+          <th>模式</th>
+          <th>名称</th>
+          <th>说明</th>
+          <th>典型 SQL</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td>0</td>
+          <td>none</td>
+          <td>无</td>
+          <td>—</td>
+      </tr>
+      <tr>
+          <td>1</td>
+          <td>NULL</td>
+          <td>空</td>
+          <td>—</td>
+      </tr>
+      <tr>
+          <td>2</td>
+          <td>SS (Row-S)</td>
+          <td>行级共享锁</td>
+          <td><code>SELECT ... FOR UPDATE</code></td>
+      </tr>
+      <tr>
+          <td>3</td>
+          <td>SX (Row-X)</td>
+          <td>行级排它锁</td>
+          <td><code>INSERT/UPDATE/DELETE</code></td>
+      </tr>
+      <tr>
+          <td>4</td>
+          <td>S (Share)</td>
+          <td>共享锁</td>
+          <td><code>CREATE INDEX</code></td>
+      </tr>
+      <tr>
+          <td>5</td>
+          <td>SSX (S/Row-X)</td>
+          <td>共享行级排它锁</td>
+          <td><code>LOCK TABLE ... IN SHARE ROW EXCLUSIVE MODE</code></td>
+      </tr>
+      <tr>
+          <td>6</td>
+          <td>X (Exclusive)</td>
+          <td>排它锁</td>
+          <td><code>ALTER TABLE</code>、<code>DROP TABLE</code>、<code>TRUNCATE</code></td>
+      </tr>
+  </tbody>
+</table>
+<p><strong>兼容规律</strong>：<code>locked_mode</code> 为 2、3、4 时<strong>不影响 DML</strong>（增删改查），但会阻止 DDL（此时 DDL 会报 <code>ORA-00054: resource busy</code>）。模式 6 是排它锁，最严格。</p>
+<h3 id="22-tx-锁行级锁事务锁">2.2 TX 锁（行级锁/事务锁）<a hidden class="anchor" aria-hidden="true" href="#22-tx-锁行级锁事务锁">#</a></h3>
+<ul>
+<li>每个修改数据的事务都会获得一个 TX 锁，直到事务 <code>COMMIT</code> 或 <code>ROLLBACK</code> 才释放；</li>
+<li>当多个会话修改<strong>同一行</strong>数据时，第一个会话加锁，其他会话<strong>等待</strong>；</li>
+<li>TX 锁是行级的，所以不同会话修改不同行不会互相阻塞——这是高并发的基础。</li>
+</ul>
+<p><strong>TX 锁竞争的两种情况</strong>：</p>
+<ul>
+<li><strong>TX-6 竞争</strong>：多个会话修改同一行（mode 6，排它），需从应用逻辑避免热点行；</li>
+<li><strong>TX-4 竞争</strong>：块的 ITL（感兴趣事务列表）槽位不足，需增大对象的 <code>INITRANS</code> 参数。</li>
+</ul>
+<hr>
+<h2 id="三vlock-视图锁排查的核心工具">三、V$LOCK 视图：锁排查的核心工具<a hidden class="anchor" aria-hidden="true" href="#三vlock-视图锁排查的核心工具">#</a></h2>
+<p><code>V$LOCK</code> 列出当前系统中所有锁和未完成的锁请求。常用列：</p>
+<table>
+  <thead>
+      <tr>
+          <th>列</th>
+          <th>含义</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td><code>SID</code></td>
+          <td>持有/请求锁的会话 ID</td>
+      </tr>
+      <tr>
+          <td><code>TYPE</code></td>
+          <td>锁类型（TM、TX、ST、UL 等）</td>
+      </tr>
+      <tr>
+          <td><code>LMODE</code></td>
+          <td>会话持有的锁模式（0~6）</td>
+      </tr>
+      <tr>
+          <td><code>REQUEST</code></td>
+          <td>会话请求的锁模式（&gt;0 表示正在等待）</td>
+      </tr>
+      <tr>
+          <td><code>ID1</code>, <code>ID2</code></td>
+          <td>锁对象标识（TM 时 ID1 是 object_id；TX 时指向回滚段和事务槽）</td>
+      </tr>
+  </tbody>
+</table>
+<p><strong>判断锁等待的关键</strong>：<code>REQUEST &gt; 0</code> 表示该会话正在等待某个锁；<code>LMODE = 0 且 REQUEST &gt; 0</code> 是典型的&quot;被阻塞&quot;状态。</p>
+<h3 id="31-锁排查三步法">3.1 锁排查三步法<a hidden class="anchor" aria-hidden="true" href="#31-锁排查三步法">#</a></h3>
+<p>当发现会话卡住时：</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-sql" data-lang="sql"><span style="display:flex;"><span><span style="color:#75715e">-- 第 1 步：用 V$LOCK 找出谁在持锁、谁在等锁
+</span></span></span><span style="display:flex;"><span><span style="color:#66d9ef">SELECT</span> sid, <span style="color:#66d9ef">type</span>, lmode, request, id1, id2
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">FROM</span> v$lock
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">WHERE</span> request <span style="color:#f92672">&gt;</span> <span style="color:#ae81ff">0</span>;   <span style="color:#75715e">-- 正在等待锁的会话
+</span></span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">-- 第 2 步：用 V$SESSION 找出会话执行的 SQL
+</span></span></span><span style="display:flex;"><span><span style="color:#66d9ef">SELECT</span> sid, serial<span style="color:#f92672">#</span>, username, machine, status, sql_id
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">FROM</span> v$session
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">WHERE</span> sid <span style="color:#66d9ef">IN</span> (<span style="color:#960050;background-color:#1e0010">被阻塞的</span>sid, <span style="color:#960050;background-color:#1e0010">持锁的</span>sid);
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">-- 第 3 步：用 V$SESSION_WAIT 找出等待原因
+</span></span></span><span style="display:flex;"><span><span style="color:#66d9ef">SELECT</span> sid, event, wait_time, seconds_in_wait
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">FROM</span> v$session_wait
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">WHERE</span> sid <span style="color:#f92672">=</span> <span style="color:#960050;background-color:#1e0010">被阻塞的</span>sid;
+</span></span></code></pre></div><h3 id="32-定位阻塞者与受害者">3.2 定位阻塞者与受害者<a hidden class="anchor" aria-hidden="true" href="#32-定位阻塞者与受害者">#</a></h3>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-sql" data-lang="sql"><span style="display:flex;"><span><span style="color:#75715e">-- 找出阻塞关系：谁(blocking_session)阻塞了谁(sid)
+</span></span></span><span style="display:flex;"><span><span style="color:#66d9ef">SELECT</span> sid, serial<span style="color:#f92672">#</span>, username, blocking_session, event, sql_id
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">FROM</span> v$session
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">WHERE</span> blocking_session <span style="color:#66d9ef">IS</span> <span style="color:#66d9ef">NOT</span> <span style="color:#66d9ef">NULL</span>;
+</span></span></code></pre></div><h3 id="33-查出被锁对象">3.3 查出被锁对象<a hidden class="anchor" aria-hidden="true" href="#33-查出被锁对象">#</a></h3>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-sql" data-lang="sql"><span style="display:flex;"><span><span style="color:#75715e">-- 通过 V$LOCKED_OBJECT 找到被锁的表
+</span></span></span><span style="display:flex;"><span><span style="color:#66d9ef">SELECT</span> o.<span style="color:#66d9ef">owner</span>, o.object_name, l.session_id, l.locked_mode
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">FROM</span> v$locked_object l, dba_objects o
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">WHERE</span> l.object_id <span style="color:#f92672">=</span> o.object_id;
+</span></span></code></pre></div><h3 id="34-杀掉异常锁">3.4 杀掉异常锁<a hidden class="anchor" aria-hidden="true" href="#34-杀掉异常锁">#</a></h3>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-sql" data-lang="sql"><span style="display:flex;"><span><span style="color:#75715e">-- 正确的做法：在数据库层面杀会话
+</span></span></span><span style="display:flex;"><span><span style="color:#66d9ef">ALTER</span> <span style="color:#66d9ef">SYSTEM</span> KILL <span style="color:#66d9ef">SESSION</span> <span style="color:#e6db74">&#39;sid,serial#&#39;</span>;
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">-- 如果一时杀不掉，可配合 OS 层（谨慎）
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">-- 先查出对应的 OS 进程
+</span></span></span><span style="display:flex;"><span><span style="color:#66d9ef">SELECT</span> p.spid, s.sid, s.serial<span style="color:#f92672">#</span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">FROM</span> v$process p, v$session s
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">WHERE</span> p.addr <span style="color:#f92672">=</span> s.paddr <span style="color:#66d9ef">AND</span> s.sid <span style="color:#f92672">=</span> <span style="color:#f92672">&amp;</span>sid;
+</span></span><span style="display:flex;"><span><span style="color:#75715e">-- 然后在操作系统 kill -9 spid（但应优先用 ALTER SYSTEM）
+</span></span></span></code></pre></div><blockquote>
+<p><strong>重要</strong>：不要直接用 OS 的 <code>kill</code> 杀用户进程！一个用户进程可能产生多个锁，杀 OS 进程不一定能彻底清除锁状态，且可能导致事务状态不一致。<strong>应优先用 <code>ALTER SYSTEM KILL SESSION</code></strong>。</p>
+</blockquote>
+<hr>
+<h2 id="四死锁deadlock">四、死锁（Deadlock）<a hidden class="anchor" aria-hidden="true" href="#四死锁deadlock">#</a></h2>
+<p>当两个会话互相持有对方需要的锁时，形成死锁。Oracle 会自动检测死锁，选择一个会话回滚（<code>ORA-00060: deadlock detected</code>），释放锁。</p>
+<p>常见死锁场景：</p>
+<ul>
+<li>两个事务以<strong>不同顺序</strong>更新相同的多行（如事务 A 先更新行1再行2，事务 B 先更新行2再行1）；</li>
+<li><strong>预防方法</strong>：所有事务按<strong>相同顺序</strong>访问资源。</li>
+</ul>
+<hr>
+<h2 id="五锁与隔离级别补充">五、锁与隔离级别（补充）<a hidden class="anchor" aria-hidden="true" href="#五锁与隔离级别补充">#</a></h2>
+<table>
+  <thead>
+      <tr>
+          <th>隔离级别</th>
+          <th>脏读</th>
+          <th>不可重复读</th>
+          <th>幻读</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td>READ UNCOMMITTED</td>
+          <td>可能</td>
+          <td>可能</td>
+          <td>可能</td>
+      </tr>
+      <tr>
+          <td>READ COMMITTED（Oracle 默认）</td>
+          <td>否</td>
+          <td>可能</td>
+          <td>可能</td>
+      </tr>
+      <tr>
+          <td>REPEATABLE READ</td>
+          <td>否</td>
+          <td>否</td>
+          <td>可能</td>
+      </tr>
+      <tr>
+          <td>SERIALIZABLE</td>
+          <td>否</td>
+          <td>否</td>
+          <td>否</td>
+      </tr>
+  </tbody>
+</table>
+<p>Oracle 默认隔离级别是 <strong>READ COMMITTED</strong>，通过 <strong>MVCC（多版本并发控制）/ undo 一致性读</strong>实现读不阻塞写、写不阻塞读，这也是 Oracle 高并发能力强的关键。</p>
+<hr>
+<h2 id="六常见问题解答">六、常见问题解答<a hidden class="anchor" aria-hidden="true" href="#六常见问题解答">#</a></h2>
+<p><strong>Q1：Oracle 的 TM 锁和 TX 锁有什么区别？</strong></p>
+<blockquote>
+<p>TM 是表级锁，DML 操作自动申请，防止 DDL 与 DML 冲突；TX 是行级事务锁，锁定被修改的具体行，事务结束才释放。先申请 TM 再申请 TX，通过先检查 TM 兼容性提高效率。</p>
+</blockquote>
+<p><strong>Q2：如何排查数据库锁等待？</strong></p>
+<blockquote>
+<p>三步：① <code>V$LOCK</code> 找 request&gt;0 的等待会话和持锁会话；② <code>V$SESSION</code> 查会话信息和 SQL；③ <code>V$SESSION_WAIT</code> 查等待事件。也可用 <code>blocking_session</code> 直接找阻塞者。</p>
+</blockquote>
+<p><strong>Q3：为什么不能用 OS 的 kill 杀数据库会话？</strong></p>
+<blockquote>
+<p>一个用户进程可能产生多个锁，杀 OS 进程无法保证事务和锁状态正确清理，可能造成数据不一致。应使用 <code>ALTER SYSTEM KILL SESSION 'sid,serial#'</code>。</p>
+</blockquote>
+<p><strong>Q4：locked_mode 2、3、4 有什么区别？</strong></p>
+<blockquote>
+<p>2（SS，行级共享）由 <code>SELECT FOR UPDATE</code> 产生；3（SX，行级排它）由 INSERT/UPDATE/DELETE 产生；4（S，共享）由 CREATE INDEX 产生。它们都不影响 DML，但阻止 DDL。</p>
+</blockquote>
+<p><strong>Q5：什么是死锁，如何避免？</strong></p>
+<blockquote>
+<p>两个事务互相持有对方需要的锁。Oracle 自动检测并回滚其中一个（ORA-00060）。避免方法：所有事务按相同顺序访问资源，缩短事务时间。</p>
+</blockquote>
+<p><strong>Q6：Oracle 默认隔离级别是什么？</strong></p>
+<blockquote>
+<p>READ COMMITTED，通过 MVCC/undo 实现一致性读，读不阻塞写。</p>
+</blockquote>
+<hr>
+<h2 id="七总结">七、总结<a hidden class="anchor" aria-hidden="true" href="#七总结">#</a></h2>
+<ul>
+<li>DML 锁：<strong>TM（表级）+ TX（行级）</strong>；</li>
+<li>排查三步：<strong>VLOCK → VSESSION → V$SESSION_WAIT</strong>；</li>
+<li>杀锁用 <code>ALTER SYSTEM KILL SESSION</code>，别用 OS kill；</li>
+<li>死锁按相同顺序访问资源来预防；</li>
+<li>Oracle 默认 READ COMMITTED，靠 MVCC 实现高并发。</li>
+</ul>
+
+
+  </div>
+
+  <footer class="post-footer">
+    <ul class="post-tags">
+      <li><a href="http://liuweihua.cn/tags/oracle/">Oracle</a></li>
+    </ul>
+  </footer><div id="waline"></div>
+<link rel="stylesheet" href="https://unpkg.com/@waline/client@v3/dist/waline.css" />
+
+<script type="module">
+import { init } from 'https://unpkg.com/@waline/client@v3/dist/waline.js';
+
+init({
+  el: '#waline',
+  serverURL: "https://blog.liuweihua.cn:10443/comment",
+  lang: "zh",
+  dark: 'auto',
+  pageview:  false ,
+  locale: {
+    placeholder: '来都来了，说点什么吧...',
+    anonymous: '匿名',
+    sofa: '还没有评论，快来抢沙发吧~',
+  },
+  requiredMeta: ['nick', 'mail'],
+  login: 'disable',
+  wordLimit: 1000,
+  pageSize: 10,
+  imageUploader: false,
+});
+</script>
+
+</article>
+    </main>
+    
+<footer class="footer">
+        <span>&copy; 2026 <a href="http://liuweihua.cn/">生命贵在运动</a></span> · 
+
+    <span>
+        Powered by
+        <a href="https://gohugo.io/" rel="noopener noreferrer" target="_blank">Hugo</a> &
+        <a href="https://github.com/adityatelange/hugo-PaperMod/" rel="noopener" target="_blank">PaperMod</a>
+    </span>
+</footer>
+<a href="#top" id="top-link" class="top-link hidden" aria-label="go to top" title="Go to Top (Alt + G)" accesskey="g">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevrons-up">
+        <polyline points="17 11 12 6 7 11"></polyline>
+        <polyline points="17 18 12 13 7 18"></polyline>
+    </svg>
+</a>
+
+<div class="footer-stats">
+  <div class="footer-stats-line">
+    本博客已稳定运行 <span class="stats-number">173</span>天<span class="stats-number">5</span>小时<span class="stats-number">49</span>分钟
+  </div>
+  <div class="footer-stats-line">
+    发布了 <span class="stats-number">28</span> 篇文章 | 共 <span class="stats-number">46.9K</span> 字
+  </div>
+  <div class="footer-stats-line">
+    <span id="busuanzi_container_site_pv">本站总访问量 <span id="busuanzi_value_site_pv" class="stats-number"></span> 次</span>
+    <span class="stats-separator">|</span>
+    <span id="busuanzi_container_site_uv">总访客数 <span id="busuanzi_value_site_uv" class="stats-number"></span> 人</span>
+  </div>
+</div>
+
+<script async src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script><script>
+(function() {
+  var checkExist = setInterval(function() {
+    var pv = document.getElementById("busuanzi_value_site_pv");
+    if (pv && pv.textContent && pv.textContent.trim() !== "") {
+      clearInterval(checkExist);
+      return;
+    }
+    var containers = document.querySelectorAll('[id^="busuanzi_container"]');
+    containers.forEach(function(el) { el.style.display = "none"; });
+  }, 100);
+  setTimeout(function() { clearInterval(checkExist); }, 5000);
+})();
+</script>
+
+
+<script>
+    let menu = document.getElementById('menu');
+    if (menu) {
+        
+        const scrollPosition = localStorage.getItem("menu-scroll-position");
+        if (scrollPosition) {
+            menu.scrollLeft = parseInt(scrollPosition, 10);
+        }
+        
+        menu.onscroll = function () {
+            localStorage.setItem("menu-scroll-position", menu.scrollLeft);
+        }
+    }
+
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener("click", function (e) {
+            e.preventDefault();
+            var id = this.getAttribute("href").substr(1);
+            if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView({
+                    behavior: "smooth"
+                });
+            } else {
+                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView();
+            }
+            if (id === "top") {
+                history.replaceState(null, null, " ");
+            } else {
+                history.pushState(null, null, `#${id}`);
+            }
+        });
+    });
+
+</script>
+<script>
+    var toplink = document.getElementById("top-link");
+    window.onscroll = function () {
+        const scrollThreshold = window.innerHeight;
+        if (document.body.scrollTop > scrollThreshold || document.documentElement.scrollTop > scrollThreshold) {
+            toplink.classList.remove("hidden");
+        } else {
+            toplink.classList.add("hidden");
+        }
+    };
+
+</script>
+<script>
+    document.getElementById("theme-toggle").addEventListener("click", () => {
+        const html = document.querySelector("html");
+        if (html.dataset.theme === "dark") {
+            html.dataset.theme = 'light';
+            localStorage.setItem("pref-theme", 'light');
+        } else {
+            html.dataset.theme = 'dark';
+            localStorage.setItem("pref-theme", 'dark');
+        }
+    })
+
+</script>
+</body>
+
+</html>

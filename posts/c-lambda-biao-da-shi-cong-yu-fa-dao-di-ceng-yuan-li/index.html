@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="zh" dir="auto" data-theme="auto">
+
+<head><meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<meta name="robots" content="index, follow">
+<title>C&#43;&#43; Lambda 表达式：从语法到底层原理 | 生命贵在运动</title>
+<meta name="keywords" content="C&#43;&#43;, Lambda">
+<meta name="description" content="
+技术标签：C&#43;&#43;11 · Lambda · 捕获列表 · 闭包 · 仿函数 · mutable
+难度：★★★☆☆
+一句话结论：Lambda 是编译器生成的匿名类（仿函数）对象，通过捕获列表访问外部变量；捕获分值和引用两种方式，是 STL 算法和多线程回调的利器。">
+<meta name="author" content="">
+<link rel="canonical" href="http://liuweihua.cn/posts/c-lambda-biao-da-shi-cong-yu-fa-dao-di-ceng-yuan-li/">
+<link crossorigin="anonymous" href="/assets/css/stylesheet.d4ec3ca86b78a7e9905517fa96c1b342728722d020ff4d720743a2a99021ad3e.css" integrity="sha256-1Ow8qGt4p&#43;mQVRf6lsGzQnKHItAg/01yB0OiqZAhrT4=" rel="preload stylesheet" as="style">
+<link rel="icon" href="http://liuweihua.cn/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="http://liuweihua.cn/favicon-16x16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="http://liuweihua.cn/favicon-32x32.png">
+<link rel="apple-touch-icon" href="http://liuweihua.cn/apple-touch-icon.png">
+<link rel="mask-icon" href="http://liuweihua.cn/safari-pinned-tab.svg">
+<meta name="theme-color" content="#2e2e33">
+<meta name="msapplication-TileColor" content="#2e2e33">
+<link rel="alternate" hreflang="zh" href="http://liuweihua.cn/posts/c-lambda-biao-da-shi-cong-yu-fa-dao-di-ceng-yuan-li/">
+<noscript>
+    <style>
+        #theme-toggle,
+        .top-link {
+            display: none;
+        }
+
+    </style>
+    <style>
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --theme: rgb(29, 30, 32);
+                --entry: rgb(46, 46, 51);
+                --primary: rgb(218, 218, 219);
+                --secondary: rgb(155, 156, 157);
+                --tertiary: rgb(65, 66, 68);
+                --content: rgb(196, 196, 197);
+                --code-block-bg: rgb(46, 46, 51);
+                --code-bg: rgb(55, 56, 62);
+                --border: rgb(51, 51, 51);
+                color-scheme: dark;
+            }
+
+            .list {
+                background: var(--theme);
+            }
+
+            .toc {
+                background: var(--entry);
+            }
+        }
+
+    </style>
+</noscript>
+<script>
+    if (localStorage.getItem("pref-theme") === "dark") {
+        document.querySelector("html").dataset.theme = 'dark';
+    } else if (localStorage.getItem("pref-theme") === "light") {
+       document.querySelector("html").dataset.theme = 'light';
+    } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        document.querySelector("html").dataset.theme = 'dark';
+    } else {
+        document.querySelector("html").dataset.theme = 'light';
+    }
+
+</script><meta property="og:url" content="http://liuweihua.cn/posts/c-lambda-biao-da-shi-cong-yu-fa-dao-di-ceng-yuan-li/">
+  <meta property="og:site_name" content="生命贵在运动">
+  <meta property="og:title" content="C&#43;&#43; Lambda 表达式：从语法到底层原理">
+  <meta property="og:description" content="技术标签：C&#43;&#43;11 · Lambda · 捕获列表 · 闭包 · 仿函数 · mutable 难度：★★★☆☆ 一句话结论：Lambda 是编译器生成的匿名类（仿函数）对象，通过捕获列表访问外部变量；捕获分值和引用两种方式，是 STL 算法和多线程回调的利器。">
+  <meta property="og:locale" content="zh_cn">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="posts">
+    <meta property="article:published_time" content="2024-06-08T00:00:00+08:00">
+    <meta property="article:modified_time" content="2024-06-08T00:00:00+08:00">
+    <meta property="article:tag" content="C&#43;&#43;">
+    <meta property="article:tag" content="Lambda">
+
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="C&#43;&#43; Lambda 表达式：从语法到底层原理">
+  <meta name="twitter:description" content="技术标签：C&#43;&#43;11 · Lambda · 捕获列表 · 闭包 · 仿函数 · mutable 难度：★★★☆☆ 一句话结论：Lambda 是编译器生成的匿名类（仿函数）对象，通过捕获列表访问外部变量；捕获分值和引用两种方式，是 STL 算法和多线程回调的利器。">
+
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position":  1 ,
+      "name": "Posts",
+      "item": "http://liuweihua.cn/posts/"
+    }, 
+    {
+      "@type": "ListItem",
+      "position":  2 ,
+      "name": "C++ Lambda 表达式：从语法到底层原理",
+      "item": "http://liuweihua.cn/posts/c-lambda-biao-da-shi-cong-yu-fa-dao-di-ceng-yuan-li/"
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "C++ Lambda 表达式：从语法到底层原理",
+  "name": "C\u002b\u002b Lambda 表达式：从语法到底层原理",
+  "description": " 技术标签：C++11 · Lambda · 捕获列表 · 闭包 · 仿函数 · mutable 难度：★★★☆☆ 一句话结论：Lambda 是编译器生成的匿名类（仿函数）对象，通过捕获列表访问外部变量；捕获分值和引用两种方式，是 STL 算法和多线程回调的利器。\n",
+  "keywords": [
+    "C++", "Lambda"
+  ],
+  "articleBody": " 技术标签：C++11 · Lambda · 捕获列表 · 闭包 · 仿函数 · mutable 难度：★★★☆☆ 一句话结论：Lambda 是编译器生成的匿名类（仿函数）对象，通过捕获列表访问外部变量；捕获分值和引用两种方式，是 STL 算法和多线程回调的利器。\n一、为什么需要 Lambda 在没有 Lambda 的年代，给 std::sort 传一个自定义比较规则，要么定义全局函数，要么写仿函数类（函数对象），代码割裂、不直观。\nLambda 允许在需要函数的地方就地定义一个短小的匿名函数，让代码更紧凑、可读性更好。\nstd::vector\u003cint\u003e v = {3, 1, 4, 1, 5}; std::sort(v.begin(), v.end(), [](int a, int b) { return a \u003e b; }); // 降序 二、完整语法 [捕获列表] (参数列表) mutable -\u003e 返回类型 { 函数体 } 六个部分：\n捕获列表 [...]：Lambda 的引出符，指明能访问哪些外部变量（可省略？不能，[] 必须写）； 参数列表 (...)：与普通函数参数一致，无参时可省略整个 ()； mutable：默认 Lambda 的 operator() 是 const，加 mutable 可在函数体内修改按值捕获的变量副本； 异常说明 throw()：C++11 已弃用，不推荐； 返回类型 -\u003e type：可省略，编译器自动推导； 函数体 {...}：实际逻辑。 三、捕获列表（核心） Lambda 与普通函数最大的区别就是能\"捕获\"上下文变量。\n写法 含义 [] 不捕获任何变量 [var] 按值捕获 var [\u0026var] 按引用捕获 var [=] 按值捕获所有外部变量（含 this） [\u0026] 按引用捕获所有外部变量（含 this） [this] 按值捕获当前 this 指针 [=, \u0026a] 默认按值，但 a 按引用 [\u0026, a] 默认按引用，但 a 按值 3.1 按值 vs 按引用 int x = 10; auto f1 = [x] { return x; }; // 按值：捕获时的副本（x=10） auto f2 = [\u0026x] { x = 20; }; // 按引用：修改原变量 x = 30; // f1() 返回 10（捕获时的值）；f2() 会把 x 改成 20 关键点：按值捕获发生在 Lambda 定义时，不是调用时。所以定义后修改外部变量，按值捕获的副本不变。\n3.2 mutable 的作用 int n = 0; // 错误：默认 operator() 是 const，不能修改按值捕获的副本 // auto f = [n] { n++; }; // 正确：加 mutable auto f = [n]() mutable { n++; return n; }; f(); // 返回 1（修改的是副本，外部 n 仍是 0） 3.3 捕获 this class A { int val = 42; public: auto getLambda() { // 捕获 this，才能在 Lambda 中访问成员变量 return [this] { return val; }; } }; 悬空引用陷阱：如果 Lambda 的生命周期超过对象，捕获的 this 会悬空（对象已析构）。这是 C++ 中 Lambda 导致的经典 bug。\n四、底层原理：Lambda 就是仿函数 编译器会把 Lambda 表达式生成一个匿名类，并创建该类的对象。捕获的变量成为这个类的成员变量。\n// 源代码 int x = 10; auto f = [x](int a) { return a + x; }; // 编译器大致翻译成 class __LambdaType { private: int x; // 按值捕获的变量成为成员 public: __LambdaType(int _x) : x(_x) {} int operator()(int a) const { return a + x; } // 重载调用运算符 }; auto f = __LambdaType(10); 结论：Lambda 本质是函数对象（仿函数），重载了 operator()。这就是为什么：\n按值捕获的变量是成员副本 → 需要 mutable 才能改； 按引用捕获的成员是引用 → 能改外部变量； Lambda 可以有状态（捕获的变量），而普通函数不能。 五、Lambda vs 函数指针 vs std::function // 无捕获的 Lambda 可转成函数指针 int (*fp)(int, int) = [](int a, int b) { return a + b; }; // 任意可调用对象可存入 std::function std::function\u003cint(int, int)\u003e f = [](int a, int b) { return a + b; }; 方式 能否捕获状态 性能 函数指针 不能 高（间接调用，可能无法内联） Lambda 能 高（编译器可内联） std::function 能 略低（类型擦除，可能有堆分配） 六、典型应用场景 6.1 STL 算法 std::vector\u003cint\u003e v{1, 2, 3, 4, 5}; // 找第一个大于 3 的元素 auto it = std::find_if(v.begin(), v.end(), [](int n) { return n \u003e 3; }); // 按个位排序 std::sort(v.begin(), v.end(), [](int a, int b) { return a % 10 \u003c b % 10; }); 6.2 多线程 std::thread t([\u0026] { // 在线程中执行，捕获引用访问共享数据（注意加锁） std::cout \u003c\u003c \"hello from thread\\n\"; }); t.join(); 6.3 回调函数 using Callback = std::function\u003cvoid(int)\u003e; void registerCallback(Callback cb) { /* 存储并在事件发生时调用 */ } registerCallback([](int code) { std::cout \u003c\u003c \"event: \" \u003c\u003c code; }); 七、常见坑 按值捕获的时机：定义时捕获，不是调用时读取； 捕获 this 的悬空：Lambda 异步执行时对象可能已析构，用 weak_ptr 或值捕获成员； 引用捕获局部变量的悬空：Lambda 逃逸出作用域后引用失效； 默认捕获 [=]/[\u0026] 的风险：C++20 起 [=] 捕获 this 被弃用，建议显式捕获， clearer \u0026 safer。 八、常见问题解答 Q1：Lambda 表达式的底层原理是什么？\n编译器生成一个匿名类（仿函数），重载 operator()，捕获的变量成为类的成员变量。Lambda 对象就是该类的实例。\nQ2：值捕获和引用捕获的区别？\n值捕获在定义时拷贝一份副本，修改副本需 mutable 且不影响外部；引用捕获直接引用外部变量，修改会影响外部，但要注意生命周期。\nQ3：mutable 在 Lambda 中的作用？\n默认 Lambda 的 operator() 是 const，不能修改按值捕获的副本。加 mutable 后可修改副本（注意不影响外部变量）。\nQ4：Lambda 能转换成函数指针吗？\n无捕获的 Lambda 可以隐式转换为函数指针；有捕获的不行（因为它有状态）。\nQ5：为什么按值捕获后修改外部变量，Lambda 里读到的还是旧值？\n按值捕获发生在 Lambda 定义时，捕获的是当时的副本，之后外部变量变化不影响副本。\nQ6：捕获 this 有什么风险？\n如果 Lambda 的生命周期超过对象（如异步回调），this 会悬空，访问成员导致未定义行为。应用 shared_ptr/weak_ptr 管理。\nQ7：Lambda 和仿函数的区别？\n本质相同，Lambda 是编译器自动生成的仿函数语法糖。手写仿函数可复用、可有多个实例状态，Lambda 更简洁适合就地使用。\n九、总结 语法：[捕获](参数) mutable -\u003e 返回类型 { 函数体 }； 捕获：值 [x] / 引用 [\u0026x] / 全部 [=] [\u0026] / this； 底层：编译器生成匿名类 + operator()，捕获变量成为成员； 场景：STL 算法、多线程、回调； 坑：捕获时机、this 悬空、引用生命周期。 ",
+  "wordCount" : "2099",
+  "inLanguage": "zh",
+  "datePublished": "2024-06-08T00:00:00+08:00",
+  "dateModified": "2024-06-08T00:00:00+08:00",
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "http://liuweihua.cn/posts/c-lambda-biao-da-shi-cong-yu-fa-dao-di-ceng-yuan-li/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "生命贵在运动",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "http://liuweihua.cn/favicon-32x32.png"
+    }
+  }
+}
+</script>
+</head>
+<body id="top">
+    <header class="header">
+    <nav class="header-nav">
+        <div class="logo">
+            <a href="http://liuweihua.cn/" accesskey="h" title="生命贵在运动 (Alt + H)">生命贵在运动</a>
+            <div class="logo-switches">
+                <button id="theme-toggle" class="theme-toggle" accesskey="t" title="(Alt + T)" aria-label="Toggle theme">
+                    <svg class="moon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                    <svg class="sun" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="5"></circle>
+                        <line x1="12" y1="1" x2="12" y2="3"></line>
+                        <line x1="12" y1="21" x2="12" y2="23"></line>
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                        <line x1="1" y1="12" x2="3" y2="12"></line>
+                        <line x1="21" y1="12" x2="23" y2="12"></line>
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                    </svg>
+                </button>
+            </div>
+        </div>
+        <ul id="menu" class="menu">
+            <li>
+                <a href="http://liuweihua.cn/" title="首页">
+                    <span>首页</span>
+                </a>
+            </li>
+            <li>
+                <a href="http://liuweihua.cn/posts/" title="文章">
+                    <span>文章</span>
+                </a>
+            </li>
+            <li>
+                <a href="http://liuweihua.cn/archives/" title="归档">
+                    <span>归档</span>
+                </a>
+            </li>
+            <li>
+                <a href="http://liuweihua.cn/posts/aboutme/" title="关于我">
+                    <span>关于我</span>
+                </a>
+            </li>
+            <li>
+                <a href="http://192.168.31.20" title="内网">
+                    <span>内网</span>&nbsp;
+                    <svg fill="none" shape-rendering="geometricPrecision" stroke="currentColor" stroke-linecap="round"
+                        stroke-linejoin="round" stroke-width="2.5" viewBox="0 0 24 24" height="12" width="12">
+                        <path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"></path>
+                        <path d="M15 3h6v6"></path>
+                        <path d="M10 14L21 3"></path>
+                    </svg>
+                </a>
+            </li>
+        </ul>
+    </nav>
+</header>
+<main class="main">
+
+<article class="post-single">
+  <header class="post-header">
+    
+    <h1 class="post-title entry-hint-parent">
+      C&#43;&#43; Lambda 表达式：从语法到底层原理
+    </h1>
+    <div class="post-meta"><span title='2024-06-08 00:00:00 +0800 CST'>2024-06-08</span>&nbsp;·&nbsp;<span>5 分钟</span>&nbsp;·&nbsp;<span>2099 字</span>&nbsp;·&nbsp;<span id="busuanzi_container_page_pv">阅读<span id="busuanzi_value_page_pv"></span>次</span>
+
+</div>
+  </header> 
+  <div class="post-content md-content"><blockquote>
+<p><strong>技术标签</strong>：C++11 · Lambda · 捕获列表 · 闭包 · 仿函数 · mutable
+<strong>难度</strong>：★★★☆☆
+<strong>一句话结论</strong>：<strong>Lambda 是编译器生成的匿名类（仿函数）对象，通过捕获列表访问外部变量；捕获分值和引用两种方式，是 STL 算法和多线程回调的利器。</strong></p>
+</blockquote>
+<hr>
+<h2 id="一为什么需要-lambda">一、为什么需要 Lambda<a hidden class="anchor" aria-hidden="true" href="#一为什么需要-lambda">#</a></h2>
+<p>在没有 Lambda 的年代，给 <code>std::sort</code> 传一个自定义比较规则，要么定义全局函数，要么写仿函数类（函数对象），代码割裂、不直观。</p>
+<p>Lambda 允许<strong>在需要函数的地方就地定义一个短小的匿名函数</strong>，让代码更紧凑、可读性更好。</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-cpp" data-lang="cpp"><span style="display:flex;"><span>std<span style="color:#f92672">::</span>vector<span style="color:#f92672">&lt;</span><span style="color:#66d9ef">int</span><span style="color:#f92672">&gt;</span> v <span style="color:#f92672">=</span> {<span style="color:#ae81ff">3</span>, <span style="color:#ae81ff">1</span>, <span style="color:#ae81ff">4</span>, <span style="color:#ae81ff">1</span>, <span style="color:#ae81ff">5</span>};
+</span></span><span style="display:flex;"><span>std<span style="color:#f92672">::</span>sort(v.begin(), v.end(), [](<span style="color:#66d9ef">int</span> a, <span style="color:#66d9ef">int</span> b) { <span style="color:#66d9ef">return</span> a <span style="color:#f92672">&gt;</span> b; });  <span style="color:#75715e">// 降序
+</span></span></span></code></pre></div><hr>
+<h2 id="二完整语法">二、完整语法<a hidden class="anchor" aria-hidden="true" href="#二完整语法">#</a></h2>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-cpp" data-lang="cpp"><span style="display:flex;"><span>[<span style="color:#960050;background-color:#1e0010">捕获列表</span>] (<span style="color:#960050;background-color:#1e0010">参数列表</span>) <span style="color:#66d9ef">mutable</span> <span style="color:#f92672">-&gt;</span> <span style="color:#960050;background-color:#1e0010">返回类型</span> { <span style="color:#960050;background-color:#1e0010">函数体</span> }
+</span></span></code></pre></div><p>六个部分：</p>
+<ol>
+<li><strong>捕获列表 <code>[...]</code></strong>：Lambda 的引出符，指明能访问哪些外部变量（可省略？不能，<code>[]</code> 必须写）；</li>
+<li><strong>参数列表 <code>(...)</code></strong>：与普通函数参数一致，无参时可省略整个 <code>()</code>；</li>
+<li><strong>mutable</strong>：默认 Lambda 的 <code>operator()</code> 是 const，加 mutable 可在函数体内修改按值捕获的变量副本；</li>
+<li><strong>异常说明 <code>throw()</code></strong>：C++11 已弃用，不推荐；</li>
+<li><strong>返回类型 <code>-&gt; type</code></strong>：可省略，编译器自动推导；</li>
+<li><strong>函数体 <code>{...}</code></strong>：实际逻辑。</li>
+</ol>
+<hr>
+<h2 id="三捕获列表核心">三、捕获列表（核心）<a hidden class="anchor" aria-hidden="true" href="#三捕获列表核心">#</a></h2>
+<p>Lambda 与普通函数最大的区别就是能&quot;捕获&quot;上下文变量。</p>
+<table>
+  <thead>
+      <tr>
+          <th>写法</th>
+          <th>含义</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td><code>[]</code></td>
+          <td>不捕获任何变量</td>
+      </tr>
+      <tr>
+          <td><code>[var]</code></td>
+          <td>按值捕获 var</td>
+      </tr>
+      <tr>
+          <td><code>[&amp;var]</code></td>
+          <td>按引用捕获 var</td>
+      </tr>
+      <tr>
+          <td><code>[=]</code></td>
+          <td>按值捕获所有外部变量（含 this）</td>
+      </tr>
+      <tr>
+          <td><code>[&amp;]</code></td>
+          <td>按引用捕获所有外部变量（含 this）</td>
+      </tr>
+      <tr>
+          <td><code>[this]</code></td>
+          <td>按值捕获当前 this 指针</td>
+      </tr>
+      <tr>
+          <td><code>[=, &amp;a]</code></td>
+          <td>默认按值，但 a 按引用</td>
+      </tr>
+      <tr>
+          <td><code>[&amp;, a]</code></td>
+          <td>默认按引用，但 a 按值</td>
+      </tr>
+  </tbody>
+</table>
+<h3 id="31-按值-vs-按引用">3.1 按值 vs 按引用<a hidden class="anchor" aria-hidden="true" href="#31-按值-vs-按引用">#</a></h3>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-cpp" data-lang="cpp"><span style="display:flex;"><span><span style="color:#66d9ef">int</span> x <span style="color:#f92672">=</span> <span style="color:#ae81ff">10</span>;
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">auto</span> f1 <span style="color:#f92672">=</span> [x] { <span style="color:#66d9ef">return</span> x; };     <span style="color:#75715e">// 按值：捕获时的副本（x=10）
+</span></span></span><span style="display:flex;"><span><span style="color:#66d9ef">auto</span> f2 <span style="color:#f92672">=</span> [<span style="color:#f92672">&amp;</span>x] { x <span style="color:#f92672">=</span> <span style="color:#ae81ff">20</span>; };      <span style="color:#75715e">// 按引用：修改原变量
+</span></span></span><span style="display:flex;"><span>x <span style="color:#f92672">=</span> <span style="color:#ae81ff">30</span>;
+</span></span><span style="display:flex;"><span><span style="color:#75715e">// f1() 返回 10（捕获时的值）；f2() 会把 x 改成 20
+</span></span></span></code></pre></div><p><strong>关键点</strong>：按值捕获发生在 <strong>Lambda 定义时</strong>，不是调用时。所以定义后修改外部变量，按值捕获的副本不变。</p>
+<h3 id="32-mutable-的作用">3.2 mutable 的作用<a hidden class="anchor" aria-hidden="true" href="#32-mutable-的作用">#</a></h3>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-cpp" data-lang="cpp"><span style="display:flex;"><span><span style="color:#66d9ef">int</span> n <span style="color:#f92672">=</span> <span style="color:#ae81ff">0</span>;
+</span></span><span style="display:flex;"><span><span style="color:#75715e">// 错误：默认 operator() 是 const，不能修改按值捕获的副本
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">// auto f = [n] { n++; };
+</span></span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">// 正确：加 mutable
+</span></span></span><span style="display:flex;"><span><span style="color:#66d9ef">auto</span> f <span style="color:#f92672">=</span> [n]() <span style="color:#66d9ef">mutable</span> { n<span style="color:#f92672">++</span>; <span style="color:#66d9ef">return</span> n; };
+</span></span><span style="display:flex;"><span>f();  <span style="color:#75715e">// 返回 1（修改的是副本，外部 n 仍是 0）
+</span></span></span></code></pre></div><h3 id="33-捕获-this">3.3 捕获 this<a hidden class="anchor" aria-hidden="true" href="#33-捕获-this">#</a></h3>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-cpp" data-lang="cpp"><span style="display:flex;"><span><span style="color:#66d9ef">class</span> <span style="color:#a6e22e">A</span> {
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">int</span> val <span style="color:#f92672">=</span> <span style="color:#ae81ff">42</span>;
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">public</span><span style="color:#f92672">:</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">auto</span> getLambda() {
+</span></span><span style="display:flex;"><span>        <span style="color:#75715e">// 捕获 this，才能在 Lambda 中访问成员变量
+</span></span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">return</span> [<span style="color:#66d9ef">this</span>] { <span style="color:#66d9ef">return</span> val; };
+</span></span><span style="display:flex;"><span>    }
+</span></span><span style="display:flex;"><span>};
+</span></span></code></pre></div><p><strong>悬空引用陷阱</strong>：如果 Lambda 的生命周期超过对象，捕获的 this 会悬空（对象已析构）。这是 C++ 中 Lambda 导致的经典 bug。</p>
+<hr>
+<h2 id="四底层原理lambda-就是仿函数">四、底层原理：Lambda 就是仿函数<a hidden class="anchor" aria-hidden="true" href="#四底层原理lambda-就是仿函数">#</a></h2>
+<p>编译器会把 Lambda 表达式生成一个<strong>匿名类</strong>，并创建该类的对象。捕获的变量成为这个类的<strong>成员变量</strong>。</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-cpp" data-lang="cpp"><span style="display:flex;"><span><span style="color:#75715e">// 源代码
+</span></span></span><span style="display:flex;"><span><span style="color:#66d9ef">int</span> x <span style="color:#f92672">=</span> <span style="color:#ae81ff">10</span>;
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">auto</span> f <span style="color:#f92672">=</span> [x](<span style="color:#66d9ef">int</span> a) { <span style="color:#66d9ef">return</span> a <span style="color:#f92672">+</span> x; };
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">// 编译器大致翻译成
+</span></span></span><span style="display:flex;"><span><span style="color:#66d9ef">class</span> <span style="color:#a6e22e">__LambdaType</span> {
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">private</span><span style="color:#f92672">:</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">int</span> x;   <span style="color:#75715e">// 按值捕获的变量成为成员
+</span></span></span><span style="display:flex;"><span><span style="color:#66d9ef">public</span><span style="color:#f92672">:</span>
+</span></span><span style="display:flex;"><span>    __LambdaType(<span style="color:#66d9ef">int</span> _x) <span style="color:#f92672">:</span> x(_x) {}
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">int</span> <span style="color:#a6e22e">operator</span>()(<span style="color:#66d9ef">int</span> a) <span style="color:#66d9ef">const</span> { <span style="color:#66d9ef">return</span> a <span style="color:#f92672">+</span> x; }  <span style="color:#75715e">// 重载调用运算符
+</span></span></span><span style="display:flex;"><span>};
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">auto</span> f <span style="color:#f92672">=</span> __LambdaType(<span style="color:#ae81ff">10</span>);
+</span></span></code></pre></div><p><strong>结论</strong>：Lambda 本质是<strong>函数对象（仿函数）</strong>，重载了 <code>operator()</code>。这就是为什么：</p>
+<ul>
+<li>按值捕获的变量是成员副本 → 需要 mutable 才能改；</li>
+<li>按引用捕获的成员是引用 → 能改外部变量；</li>
+<li>Lambda 可以有状态（捕获的变量），而普通函数不能。</li>
+</ul>
+<hr>
+<h2 id="五lambda-vs-函数指针-vs-stdfunction">五、Lambda vs 函数指针 vs std::function<a hidden class="anchor" aria-hidden="true" href="#五lambda-vs-函数指针-vs-stdfunction">#</a></h2>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-cpp" data-lang="cpp"><span style="display:flex;"><span><span style="color:#75715e">// 无捕获的 Lambda 可转成函数指针
+</span></span></span><span style="display:flex;"><span><span style="color:#66d9ef">int</span> (<span style="color:#f92672">*</span>fp)(<span style="color:#66d9ef">int</span>, <span style="color:#66d9ef">int</span>) <span style="color:#f92672">=</span> [](<span style="color:#66d9ef">int</span> a, <span style="color:#66d9ef">int</span> b) { <span style="color:#66d9ef">return</span> a <span style="color:#f92672">+</span> b; };
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">// 任意可调用对象可存入 std::function
+</span></span></span><span style="display:flex;"><span>std<span style="color:#f92672">::</span>function<span style="color:#f92672">&lt;</span><span style="color:#66d9ef">int</span>(<span style="color:#66d9ef">int</span>, <span style="color:#66d9ef">int</span>)<span style="color:#f92672">&gt;</span> f <span style="color:#f92672">=</span> [](<span style="color:#66d9ef">int</span> a, <span style="color:#66d9ef">int</span> b) { <span style="color:#66d9ef">return</span> a <span style="color:#f92672">+</span> b; };
+</span></span></code></pre></div><table>
+  <thead>
+      <tr>
+          <th>方式</th>
+          <th>能否捕获状态</th>
+          <th>性能</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td>函数指针</td>
+          <td>不能</td>
+          <td>高（间接调用，可能无法内联）</td>
+      </tr>
+      <tr>
+          <td>Lambda</td>
+          <td>能</td>
+          <td>高（编译器可内联）</td>
+      </tr>
+      <tr>
+          <td>std::function</td>
+          <td>能</td>
+          <td>略低（类型擦除，可能有堆分配）</td>
+      </tr>
+  </tbody>
+</table>
+<hr>
+<h2 id="六典型应用场景">六、典型应用场景<a hidden class="anchor" aria-hidden="true" href="#六典型应用场景">#</a></h2>
+<h3 id="61-stl-算法">6.1 STL 算法<a hidden class="anchor" aria-hidden="true" href="#61-stl-算法">#</a></h3>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-cpp" data-lang="cpp"><span style="display:flex;"><span>std<span style="color:#f92672">::</span>vector<span style="color:#f92672">&lt;</span><span style="color:#66d9ef">int</span><span style="color:#f92672">&gt;</span> v{<span style="color:#ae81ff">1</span>, <span style="color:#ae81ff">2</span>, <span style="color:#ae81ff">3</span>, <span style="color:#ae81ff">4</span>, <span style="color:#ae81ff">5</span>};
+</span></span><span style="display:flex;"><span><span style="color:#75715e">// 找第一个大于 3 的元素
+</span></span></span><span style="display:flex;"><span><span style="color:#66d9ef">auto</span> it <span style="color:#f92672">=</span> std<span style="color:#f92672">::</span>find_if(v.begin(), v.end(), [](<span style="color:#66d9ef">int</span> n) { <span style="color:#66d9ef">return</span> n <span style="color:#f92672">&gt;</span> <span style="color:#ae81ff">3</span>; });
+</span></span><span style="display:flex;"><span><span style="color:#75715e">// 按个位排序
+</span></span></span><span style="display:flex;"><span>std<span style="color:#f92672">::</span>sort(v.begin(), v.end(), [](<span style="color:#66d9ef">int</span> a, <span style="color:#66d9ef">int</span> b) { <span style="color:#66d9ef">return</span> a <span style="color:#f92672">%</span> <span style="color:#ae81ff">10</span> <span style="color:#f92672">&lt;</span> b <span style="color:#f92672">%</span> <span style="color:#ae81ff">10</span>; });
+</span></span></code></pre></div><h3 id="62-多线程">6.2 多线程<a hidden class="anchor" aria-hidden="true" href="#62-多线程">#</a></h3>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-cpp" data-lang="cpp"><span style="display:flex;"><span>std<span style="color:#f92672">::</span><span style="color:#66d9ef">thread</span> t([<span style="color:#f92672">&amp;</span>] {
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// 在线程中执行，捕获引用访问共享数据（注意加锁）
+</span></span></span><span style="display:flex;"><span>    std<span style="color:#f92672">::</span>cout <span style="color:#f92672">&lt;&lt;</span> <span style="color:#e6db74">&#34;hello from thread</span><span style="color:#ae81ff">\n</span><span style="color:#e6db74">&#34;</span>;
+</span></span><span style="display:flex;"><span>});
+</span></span><span style="display:flex;"><span>t.join();
+</span></span></code></pre></div><h3 id="63-回调函数">6.3 回调函数<a hidden class="anchor" aria-hidden="true" href="#63-回调函数">#</a></h3>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-cpp" data-lang="cpp"><span style="display:flex;"><span><span style="color:#66d9ef">using</span> Callback <span style="color:#f92672">=</span> std<span style="color:#f92672">::</span>function<span style="color:#f92672">&lt;</span><span style="color:#66d9ef">void</span>(<span style="color:#66d9ef">int</span>)<span style="color:#f92672">&gt;</span>;
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">void</span> <span style="color:#a6e22e">registerCallback</span>(Callback cb) { <span style="color:#75715e">/* 存储并在事件发生时调用 */</span> }
+</span></span><span style="display:flex;"><span>registerCallback([](<span style="color:#66d9ef">int</span> code) { std<span style="color:#f92672">::</span>cout <span style="color:#f92672">&lt;&lt;</span> <span style="color:#e6db74">&#34;event: &#34;</span> <span style="color:#f92672">&lt;&lt;</span> code; });
+</span></span></code></pre></div><hr>
+<h2 id="七常见坑">七、常见坑<a hidden class="anchor" aria-hidden="true" href="#七常见坑">#</a></h2>
+<ol>
+<li><strong>按值捕获的时机</strong>：定义时捕获，不是调用时读取；</li>
+<li><strong>捕获 this 的悬空</strong>：Lambda 异步执行时对象可能已析构，用 <code>weak_ptr</code> 或值捕获成员；</li>
+<li><strong>引用捕获局部变量的悬空</strong>：Lambda 逃逸出作用域后引用失效；</li>
+<li><strong>默认捕获 <code>[=]</code>/<code>[&amp;]</code> 的风险</strong>：C++20 起 <code>[=]</code> 捕获 this 被弃用，建议显式捕获， clearer &amp; safer。</li>
+</ol>
+<hr>
+<h2 id="八常见问题解答">八、常见问题解答<a hidden class="anchor" aria-hidden="true" href="#八常见问题解答">#</a></h2>
+<p><strong>Q1：Lambda 表达式的底层原理是什么？</strong></p>
+<blockquote>
+<p>编译器生成一个匿名类（仿函数），重载 <code>operator()</code>，捕获的变量成为类的成员变量。Lambda 对象就是该类的实例。</p>
+</blockquote>
+<p><strong>Q2：值捕获和引用捕获的区别？</strong></p>
+<blockquote>
+<p>值捕获在定义时拷贝一份副本，修改副本需 mutable 且不影响外部；引用捕获直接引用外部变量，修改会影响外部，但要注意生命周期。</p>
+</blockquote>
+<p><strong>Q3：mutable 在 Lambda 中的作用？</strong></p>
+<blockquote>
+<p>默认 Lambda 的 operator() 是 const，不能修改按值捕获的副本。加 mutable 后可修改副本（注意不影响外部变量）。</p>
+</blockquote>
+<p><strong>Q4：Lambda 能转换成函数指针吗？</strong></p>
+<blockquote>
+<p>无捕获的 Lambda 可以隐式转换为函数指针；有捕获的不行（因为它有状态）。</p>
+</blockquote>
+<p><strong>Q5：为什么按值捕获后修改外部变量，Lambda 里读到的还是旧值？</strong></p>
+<blockquote>
+<p>按值捕获发生在 Lambda 定义时，捕获的是当时的副本，之后外部变量变化不影响副本。</p>
+</blockquote>
+<p><strong>Q6：捕获 this 有什么风险？</strong></p>
+<blockquote>
+<p>如果 Lambda 的生命周期超过对象（如异步回调），this 会悬空，访问成员导致未定义行为。应用 shared_ptr/weak_ptr 管理。</p>
+</blockquote>
+<p><strong>Q7：Lambda 和仿函数的区别？</strong></p>
+<blockquote>
+<p>本质相同，Lambda 是编译器自动生成的仿函数语法糖。手写仿函数可复用、可有多个实例状态，Lambda 更简洁适合就地使用。</p>
+</blockquote>
+<hr>
+<h2 id="九总结">九、总结<a hidden class="anchor" aria-hidden="true" href="#九总结">#</a></h2>
+<ul>
+<li>语法：<code>[捕获](参数) mutable -&gt; 返回类型 { 函数体 }</code>；</li>
+<li>捕获：值 <code>[x]</code> / 引用 <code>[&amp;x]</code> / 全部 <code>[=]</code> <code>[&amp;]</code> / this；</li>
+<li>底层：编译器生成匿名类 + <code>operator()</code>，捕获变量成为成员；</li>
+<li>场景：STL 算法、多线程、回调；</li>
+<li>坑：捕获时机、this 悬空、引用生命周期。</li>
+</ul>
+
+
+  </div>
+
+  <footer class="post-footer">
+    <ul class="post-tags">
+      <li><a href="http://liuweihua.cn/tags/c&#43;&#43;/">C&#43;&#43;</a></li>
+      <li><a href="http://liuweihua.cn/tags/lambda/">Lambda</a></li>
+    </ul>
+  </footer><div id="waline"></div>
+<link rel="stylesheet" href="https://unpkg.com/@waline/client@v3/dist/waline.css" />
+
+<script type="module">
+import { init } from 'https://unpkg.com/@waline/client@v3/dist/waline.js';
+
+init({
+  el: '#waline',
+  serverURL: "https://blog.liuweihua.cn:10443/comment",
+  lang: "zh",
+  dark: 'auto',
+  pageview:  false ,
+  locale: {
+    placeholder: '来都来了，说点什么吧...',
+    anonymous: '匿名',
+    sofa: '还没有评论，快来抢沙发吧~',
+  },
+  requiredMeta: ['nick', 'mail'],
+  login: 'disable',
+  wordLimit: 1000,
+  pageSize: 10,
+  imageUploader: false,
+});
+</script>
+
+</article>
+    </main>
+    
+<footer class="footer">
+        <span>&copy; 2026 <a href="http://liuweihua.cn/">生命贵在运动</a></span> · 
+
+    <span>
+        Powered by
+        <a href="https://gohugo.io/" rel="noopener noreferrer" target="_blank">Hugo</a> &
+        <a href="https://github.com/adityatelange/hugo-PaperMod/" rel="noopener" target="_blank">PaperMod</a>
+    </span>
+</footer>
+<a href="#top" id="top-link" class="top-link hidden" aria-label="go to top" title="Go to Top (Alt + G)" accesskey="g">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevrons-up">
+        <polyline points="17 11 12 6 7 11"></polyline>
+        <polyline points="17 18 12 13 7 18"></polyline>
+    </svg>
+</a>
+
+<div class="footer-stats">
+  <div class="footer-stats-line">
+    本博客已稳定运行 <span class="stats-number">173</span>天<span class="stats-number">5</span>小时<span class="stats-number">49</span>分钟
+  </div>
+  <div class="footer-stats-line">
+    发布了 <span class="stats-number">28</span> 篇文章 | 共 <span class="stats-number">46.9K</span> 字
+  </div>
+  <div class="footer-stats-line">
+    <span id="busuanzi_container_site_pv">本站总访问量 <span id="busuanzi_value_site_pv" class="stats-number"></span> 次</span>
+    <span class="stats-separator">|</span>
+    <span id="busuanzi_container_site_uv">总访客数 <span id="busuanzi_value_site_uv" class="stats-number"></span> 人</span>
+  </div>
+</div>
+
+<script async src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script><script>
+(function() {
+  var checkExist = setInterval(function() {
+    var pv = document.getElementById("busuanzi_value_site_pv");
+    if (pv && pv.textContent && pv.textContent.trim() !== "") {
+      clearInterval(checkExist);
+      return;
+    }
+    var containers = document.querySelectorAll('[id^="busuanzi_container"]');
+    containers.forEach(function(el) { el.style.display = "none"; });
+  }, 100);
+  setTimeout(function() { clearInterval(checkExist); }, 5000);
+})();
+</script>
+
+
+<script>
+    let menu = document.getElementById('menu');
+    if (menu) {
+        
+        const scrollPosition = localStorage.getItem("menu-scroll-position");
+        if (scrollPosition) {
+            menu.scrollLeft = parseInt(scrollPosition, 10);
+        }
+        
+        menu.onscroll = function () {
+            localStorage.setItem("menu-scroll-position", menu.scrollLeft);
+        }
+    }
+
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener("click", function (e) {
+            e.preventDefault();
+            var id = this.getAttribute("href").substr(1);
+            if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView({
+                    behavior: "smooth"
+                });
+            } else {
+                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView();
+            }
+            if (id === "top") {
+                history.replaceState(null, null, " ");
+            } else {
+                history.pushState(null, null, `#${id}`);
+            }
+        });
+    });
+
+</script>
+<script>
+    var toplink = document.getElementById("top-link");
+    window.onscroll = function () {
+        const scrollThreshold = window.innerHeight;
+        if (document.body.scrollTop > scrollThreshold || document.documentElement.scrollTop > scrollThreshold) {
+            toplink.classList.remove("hidden");
+        } else {
+            toplink.classList.add("hidden");
+        }
+    };
+
+</script>
+<script>
+    document.getElementById("theme-toggle").addEventListener("click", () => {
+        const html = document.querySelector("html");
+        if (html.dataset.theme === "dark") {
+            html.dataset.theme = 'light';
+            localStorage.setItem("pref-theme", 'light');
+        } else {
+            html.dataset.theme = 'dark';
+            localStorage.setItem("pref-theme", 'dark');
+        }
+    })
+
+</script>
+</body>
+
+</html>

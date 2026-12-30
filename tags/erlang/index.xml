@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+  <channel>
+    <title>Erlang on 生命贵在运动</title>
+    <link>http://liuweihua.cn/tags/erlang/</link>
+    <description>Recent content in Erlang on 生命贵在运动</description>
+    <generator>Hugo</generator>
+    <language>zh-cn</language>
+    <lastBuildDate>Thu, 13 Aug 2015 00:00:00 +0800</lastBuildDate>
+    <atom:link href="http://liuweihua.cn/tags/erlang/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Yaws Mobile Https</title>
+      <link>http://liuweihua.cn/posts/yaws-mobile-https/</link>
+      <pubDate>Thu, 13 Aug 2015 00:00:00 +0800</pubDate>
+      <guid>http://liuweihua.cn/posts/yaws-mobile-https/</guid>
+      <description>&lt;h1 id=&#34;需要注意的几点&#34;&gt;需要注意的几点：&lt;/h1&gt;
+&lt;p&gt;ca证书和user证书密码必须一致；&lt;br&gt;
+默认配置的webserver，如果是直接文件路径则必须是get请求（不能是post请求）&lt;br&gt;
+android、ios下载客户端文件前，需要先安装ca公钥证书&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+  <channel>
+    <title>RabbitMQ on 生命贵在运动</title>
+    <link>http://liuweihua.cn/tags/rabbitmq/</link>
+    <description>Recent content in RabbitMQ on 生命贵在运动</description>
+    <generator>Hugo</generator>
+    <language>zh-cn</language>
+    <lastBuildDate>Sat, 08 Oct 2016 00:00:00 +0800</lastBuildDate>
+    <atom:link href="http://liuweihua.cn/tags/rabbitmq/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>RabbitMQ 集群原理与高可用架构</title>
+      <link>http://liuweihua.cn/posts/rabbitmq-ji-qun-yuan-li-yu-gao-ke-yong-jia-gou/</link>
+      <pubDate>Sat, 08 Oct 2016 00:00:00 +0800</pubDate>
+      <guid>http://liuweihua.cn/posts/rabbitmq-ji-qun-yuan-li-yu-gao-ke-yong-jia-gou/</guid>
+      <description>&lt;blockquote&gt;
+&lt;p&gt;&lt;strong&gt;技术标签&lt;/strong&gt;：消息队列 · RabbitMQ · 集群 · 内存/磁盘节点 · 镜像队列 · 高可用
+&lt;strong&gt;难度&lt;/strong&gt;：★★★☆☆
+&lt;strong&gt;一句话结论&lt;/strong&gt;：&lt;strong&gt;RabbitMQ 基于 Erlang 天生易组集群；节点分内存节点和磁盘节点，集群至少要有一个磁盘节点；队列默认情况下只存在于声明它的节点，需镜像队列才能实现高可用。&lt;/strong&gt;&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>RabbitMQ 的 Confirm 机制与可靠性投递</title>
+      <link>http://liuweihua.cn/posts/rabbitmq-de-confirm-ji-zhi-yu-ke-kao-xing-tou-di/</link>
+      <pubDate>Sun, 11 Oct 2015 00:00:00 +0800</pubDate>
+      <guid>http://liuweihua.cn/posts/rabbitmq-de-confirm-ji-zhi-yu-ke-kao-xing-tou-di/</guid>
+      <description>&lt;blockquote&gt;
+&lt;p&gt;&lt;strong&gt;技术标签&lt;/strong&gt;：消息队列 · RabbitMQ · 生产者确认 · 消息可靠性 · 事务 · 性能&lt;br&gt;
+&lt;strong&gt;难度&lt;/strong&gt;：★★★★☆&lt;br&gt;
+&lt;strong&gt;一句话结论&lt;/strong&gt;：&lt;strong&gt;Confirm 是生产者与 Broker 之间的确认机制，保证消息成功投递到队列；它异步、比事务轻量，但无法回滚，需业务层保证幂等去重。&lt;/strong&gt;&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

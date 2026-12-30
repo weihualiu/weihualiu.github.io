@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="zh" dir="auto" data-theme="auto">
+
+<head><meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<meta name="robots" content="index, follow">
+<title>SQL 窗口函数实战：ROW_NUMBER、RANK、DENSE_RANK、LAG 一篇讲透 | 生命贵在运动</title>
+<meta name="keywords" content="SQL">
+<meta name="description" content="
+技术标签：数据库 · SQL · 窗口函数 · 分组排名 · TopN · 去重
+难度：★★★☆☆
+一句话结论：窗口函数 函数() OVER (PARTITION BY ... ORDER BY ...) 在不改变行数的前提下为每行计算出一个&quot;窗口内&quot;的值；ROW_NUMBER 无重复编号，RANK 跳跃排名，DENSE_RANK 连续排名，LAG 取前一行数据。">
+<meta name="author" content="">
+<link rel="canonical" href="http://liuweihua.cn/posts/sql-chuang-kou-han-shu-shi-zhan-row_number-rank-dense_rank-lag-yi-pian-jiang-tou/">
+<link crossorigin="anonymous" href="/assets/css/stylesheet.d4ec3ca86b78a7e9905517fa96c1b342728722d020ff4d720743a2a99021ad3e.css" integrity="sha256-1Ow8qGt4p&#43;mQVRf6lsGzQnKHItAg/01yB0OiqZAhrT4=" rel="preload stylesheet" as="style">
+<link rel="icon" href="http://liuweihua.cn/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="http://liuweihua.cn/favicon-16x16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="http://liuweihua.cn/favicon-32x32.png">
+<link rel="apple-touch-icon" href="http://liuweihua.cn/apple-touch-icon.png">
+<link rel="mask-icon" href="http://liuweihua.cn/safari-pinned-tab.svg">
+<meta name="theme-color" content="#2e2e33">
+<meta name="msapplication-TileColor" content="#2e2e33">
+<link rel="alternate" hreflang="zh" href="http://liuweihua.cn/posts/sql-chuang-kou-han-shu-shi-zhan-row_number-rank-dense_rank-lag-yi-pian-jiang-tou/">
+<noscript>
+    <style>
+        #theme-toggle,
+        .top-link {
+            display: none;
+        }
+
+    </style>
+    <style>
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --theme: rgb(29, 30, 32);
+                --entry: rgb(46, 46, 51);
+                --primary: rgb(218, 218, 219);
+                --secondary: rgb(155, 156, 157);
+                --tertiary: rgb(65, 66, 68);
+                --content: rgb(196, 196, 197);
+                --code-block-bg: rgb(46, 46, 51);
+                --code-bg: rgb(55, 56, 62);
+                --border: rgb(51, 51, 51);
+                color-scheme: dark;
+            }
+
+            .list {
+                background: var(--theme);
+            }
+
+            .toc {
+                background: var(--entry);
+            }
+        }
+
+    </style>
+</noscript>
+<script>
+    if (localStorage.getItem("pref-theme") === "dark") {
+        document.querySelector("html").dataset.theme = 'dark';
+    } else if (localStorage.getItem("pref-theme") === "light") {
+       document.querySelector("html").dataset.theme = 'light';
+    } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        document.querySelector("html").dataset.theme = 'dark';
+    } else {
+        document.querySelector("html").dataset.theme = 'light';
+    }
+
+</script><meta property="og:url" content="http://liuweihua.cn/posts/sql-chuang-kou-han-shu-shi-zhan-row_number-rank-dense_rank-lag-yi-pian-jiang-tou/">
+  <meta property="og:site_name" content="生命贵在运动">
+  <meta property="og:title" content="SQL 窗口函数实战：ROW_NUMBER、RANK、DENSE_RANK、LAG 一篇讲透">
+  <meta property="og:description" content="技术标签：数据库 · SQL · 窗口函数 · 分组排名 · TopN · 去重
+难度：★★★☆☆
+一句话结论：窗口函数 函数() OVER (PARTITION BY ... ORDER BY ...) 在不改变行数的前提下为每行计算出一个&#34;窗口内&#34;的值；ROW_NUMBER 无重复编号，RANK 跳跃排名，DENSE_RANK 连续排名，LAG 取前一行数据。">
+  <meta property="og:locale" content="zh_cn">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="posts">
+    <meta property="article:published_time" content="2013-04-03T00:00:00+08:00">
+    <meta property="article:modified_time" content="2013-04-03T00:00:00+08:00">
+    <meta property="article:tag" content="SQL">
+
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="SQL 窗口函数实战：ROW_NUMBER、RANK、DENSE_RANK、LAG 一篇讲透">
+  <meta name="twitter:description" content="技术标签：数据库 · SQL · 窗口函数 · 分组排名 · TopN · 去重
+难度：★★★☆☆
+一句话结论：窗口函数 函数() OVER (PARTITION BY ... ORDER BY ...) 在不改变行数的前提下为每行计算出一个&#34;窗口内&#34;的值；ROW_NUMBER 无重复编号，RANK 跳跃排名，DENSE_RANK 连续排名，LAG 取前一行数据。">
+
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position":  1 ,
+      "name": "Posts",
+      "item": "http://liuweihua.cn/posts/"
+    }, 
+    {
+      "@type": "ListItem",
+      "position":  2 ,
+      "name": "SQL 窗口函数实战：ROW_NUMBER、RANK、DENSE_RANK、LAG 一篇讲透",
+      "item": "http://liuweihua.cn/posts/sql-chuang-kou-han-shu-shi-zhan-row_number-rank-dense_rank-lag-yi-pian-jiang-tou/"
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "SQL 窗口函数实战：ROW_NUMBER、RANK、DENSE_RANK、LAG 一篇讲透",
+  "name": "SQL 窗口函数实战：ROW_NUMBER、RANK、DENSE_RANK、LAG 一篇讲透",
+  "description": " 技术标签：数据库 · SQL · 窗口函数 · 分组排名 · TopN · 去重\n难度：★★★☆☆\n一句话结论：窗口函数 函数() OVER (PARTITION BY ... ORDER BY ...) 在不改变行数的前提下为每行计算出一个\u0026quot;窗口内\u0026quot;的值；ROW_NUMBER 无重复编号，RANK 跳跃排名，DENSE_RANK 连续排名，LAG 取前一行数据。\n",
+  "keywords": [
+    "SQL"
+  ],
+  "articleBody": " 技术标签：数据库 · SQL · 窗口函数 · 分组排名 · TopN · 去重\n难度：★★★☆☆\n一句话结论：窗口函数 函数() OVER (PARTITION BY ... ORDER BY ...) 在不改变行数的前提下为每行计算出一个\"窗口内\"的值；ROW_NUMBER 无重复编号，RANK 跳跃排名，DENSE_RANK 连续排名，LAG 取前一行数据。\n一、为什么窗口函数值得掌握 窗口函数（分析函数）是 SQL 进阶的标志，广泛用在以下场景：\n它是解决 TopN、分组排名、去重、同比环比等问题的最优解； 很多工作多年的开发仍只会用 GROUP BY 硬凑，写出又长又慢的 SQL； 它考察你对\"分组但不聚合\"这一更高级抽象的理解。 典型场景：\"找出每个部门薪资前三的员工\"、\"找出连续三天登录的用户\"、\"计算每月销售额环比增长\"——这些都离不开窗口函数。\n二、窗口函数基本语法 函数名() OVER ( [PARTITION BY 分组列] -- 可选：把结果集分成多个分区（窗口） [ORDER BY 排序列 [ASC|DESC]] -- 可选：分区内的排序 [ROWS BETWEEN ... AND ...] -- 可选：窗口框架范围 ) 核心理解：\nPARTITION BY 类似于 GROUP BY，但不会把多行合并成一行； ORDER BY 决定窗口内行的处理顺序； 窗口函数会为每一行返回一个计算结果，行数不变。 与 GROUP BY 的本质区别：GROUP BY 聚合后每组只剩一行；窗口函数是\"看着一组的数据，给组内每一行都算一个值\"。\n三、四大常用函数详解 以 Oracle 的 emp 表（员工表，含 deptno 部门号、ename 姓名、sal 薪资）为例。\n3.1 ROW_NUMBER()：连续唯一编号 SELECT deptno, ename, sal, ROW_NUMBER() OVER (PARTITION BY deptno ORDER BY sal DESC) AS rn FROM emp; 按部门分组，组内按薪资降序编号； 编号是连续且唯一的（1,2,3...），即使薪资相同也不会重复； 经典用途：分组取 TopN、去重。 -- 每个部门薪资最高的员工（Top1） SELECT * FROM ( SELECT deptno, ename, sal, ROW_NUMBER() OVER (PARTITION BY deptno ORDER BY sal DESC) rn FROM emp ) WHERE rn = 1; 3.2 RANK()：跳跃排名 SELECT deptno, ename, sal, RANK() OVER (PARTITION BY deptno ORDER BY sal DESC) AS rk FROM emp; 相同值排名相同，但后续排名跳跃； 例：两个并列第 1 名，下一个是第 3 名（1,1,3,4...）。 3.3 DENSE_RANK()：连续排名 SELECT deptno, ename, sal, DENSE_RANK() OVER (PARTITION BY deptno ORDER BY sal DESC) AS drk FROM emp; 相同值排名相同，且后续排名连续不跳跃； 例：两个并列第 1 名，下一个是第 2 名（1,1,2,3...）。 3.4 三者对比 函数 相同值处理 后续排名 结果示例 ROW_NUMBER 编号不同（任意区分） 连续 1,2,3,4 RANK 相同值同排名 跳跃 1,1,3,4 DENSE_RANK 相同值同排名 连续 1,1,2,3 记忆：RANK 像\"比赛排名\"(并列第一后直接第三)，DENSE_RANK 是\"密集排名\"(不跳号)。\n3.5 LAG() / LEAD()：取前一行/后一行 -- LAG(arg1, arg2, arg3)：取当前行\"往前\"第 arg2 行的 arg1 值 -- arg1：要取的表达式；arg2：偏移量（默认1）；arg3：超出范围时的默认值 SELECT deptno, ename, sal, LAG(sal, 1, 0) OVER (PARTITION BY deptno ORDER BY ename) AS prev_sal, sal - LAG(sal, 1, 0) OVER (PARTITION BY deptno ORDER BY ename) AS diff FROM emp; LAG(sal,1,0)：取组内按 ename 排序后前一行的薪资，没有则取 0； LEAD() 与之相反，取后一行，常用于同比环比。 环比增长示例：\nSELECT month, sales, LAG(sales, 1) OVER (ORDER BY month) AS last_month_sales, ROUND((sales - LAG(sales,1) OVER (ORDER BY month)) / LAG(sales,1) OVER (ORDER BY month) * 100, 2) AS growth_pct FROM monthly_sales; 四、窗口框架 ROWS BETWEEN（进阶） -- 计算当前行及前 2 行的移动平均 SELECT sal, AVG(sal) OVER (ORDER BY ename ROWS BETWEEN 2 PRECEDING AND CURRENT ROW) AS moving_avg FROM emp; 常用框架：\nROWS BETWEEN 2 PRECEDING AND CURRENT ROW：前 2 行到当前行； ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW：从第一行到当前行（累计）； ROWS BETWEEN CURRENT ROW AND UNBOUNDED FOLLOWING：当前行到最后一行。 五、与聚合函数结合 聚合函数（SUM、AVG、COUNT、MAX、MIN）加 OVER() 后变成窗口函数：\n-- 每行显示部门总薪资，但行数不变 SELECT deptno, ename, sal, SUM(sal) OVER (PARTITION BY deptno) AS dept_total, ROUND(sal / SUM(sal) OVER (PARTITION BY deptno) * 100, 2) AS pct FROM emp; 这能轻松算出\"每个人薪资占部门总额的比例\"，而 GROUP BY 做不到（会丢失明细行）。\n六、常见问题解答 Q1：ROW_NUMBER、RANK、DENSE_RANK 的区别？\nROW_NUMBER 连续唯一编号；RANK 相同值同排名但后续跳跃（1,1,3）；DENSE_RANK 相同值同排名且后续连续（1,1,2）。\nQ2：如何找出每个部门薪资前三名？\n用 ROW_NUMBER() OVER (PARTITION BY deptno ORDER BY sal DESC) rn，外层 WHERE rn \u003c= 3。若要求并列处理则用 RANK/DENSE_RANK。\nQ3：窗口函数和 GROUP BY 的区别？\nGROUP BY 聚合后每组只返回一行；窗口函数不改变行数，为每一行计算窗口内的值，能同时保留明细和聚合信息。\nQ4：LAG 函数有什么用？\n取分组排序后当前行的前 N 行数据，常用于计算环比、差值、连续性问题（如判断连续登录）。LEAD 取后 N 行。\nQ5：如何去重（保留每组一条）？\nROW_NUMBER() OVER (PARTITION BY 去重键 ORDER BY 排序字段) rn，然后 WHERE rn = 1。这是比 DISTINCT 更灵活的去重方式（可指定保留哪条）。\nQ6：窗口函数会影响性能吗？\n会。窗口函数通常需要排序，大数据量下开销较大。应合理建立 (PARTITION BY 列, ORDER BY 列) 的复合索引，并避免在大结果集上无谓使用。\n七、总结 语法核心：函数名() OVER (PARTITION BY ... ORDER BY ...)； ROW_NUMBER：唯一连续编号（TopN、去重首选）； RANK：跳跃排名；DENSE_RANK：连续排名； LAG/LEAD：取前/后行，做同比环比； 聚合函数 + OVER() 保留明细行的同时算聚合值； 窗口函数不改变行数，这是与 GROUP BY 的本质区别。 ",
+  "wordCount" : "2061",
+  "inLanguage": "zh",
+  "datePublished": "2013-04-03T00:00:00+08:00",
+  "dateModified": "2013-04-03T00:00:00+08:00",
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "http://liuweihua.cn/posts/sql-chuang-kou-han-shu-shi-zhan-row_number-rank-dense_rank-lag-yi-pian-jiang-tou/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "生命贵在运动",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "http://liuweihua.cn/favicon-32x32.png"
+    }
+  }
+}
+</script>
+</head>
+<body id="top">
+    <header class="header">
+    <nav class="header-nav">
+        <div class="logo">
+            <a href="http://liuweihua.cn/" accesskey="h" title="生命贵在运动 (Alt + H)">生命贵在运动</a>
+            <div class="logo-switches">
+                <button id="theme-toggle" class="theme-toggle" accesskey="t" title="(Alt + T)" aria-label="Toggle theme">
+                    <svg class="moon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                    <svg class="sun" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="5"></circle>
+                        <line x1="12" y1="1" x2="12" y2="3"></line>
+                        <line x1="12" y1="21" x2="12" y2="23"></line>
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                        <line x1="1" y1="12" x2="3" y2="12"></line>
+                        <line x1="21" y1="12" x2="23" y2="12"></line>
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                    </svg>
+                </button>
+            </div>
+        </div>
+        <ul id="menu" class="menu">
+            <li>
+                <a href="http://liuweihua.cn/" title="首页">
+                    <span>首页</span>
+                </a>
+            </li>
+            <li>
+                <a href="http://liuweihua.cn/posts/" title="文章">
+                    <span>文章</span>
+                </a>
+            </li>
+            <li>
+                <a href="http://liuweihua.cn/archives/" title="归档">
+                    <span>归档</span>
+                </a>
+            </li>
+            <li>
+                <a href="http://liuweihua.cn/posts/aboutme/" title="关于我">
+                    <span>关于我</span>
+                </a>
+            </li>
+            <li>
+                <a href="http://192.168.31.20" title="内网">
+                    <span>内网</span>&nbsp;
+                    <svg fill="none" shape-rendering="geometricPrecision" stroke="currentColor" stroke-linecap="round"
+                        stroke-linejoin="round" stroke-width="2.5" viewBox="0 0 24 24" height="12" width="12">
+                        <path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"></path>
+                        <path d="M15 3h6v6"></path>
+                        <path d="M10 14L21 3"></path>
+                    </svg>
+                </a>
+            </li>
+        </ul>
+    </nav>
+</header>
+<main class="main">
+
+<article class="post-single">
+  <header class="post-header">
+    
+    <h1 class="post-title entry-hint-parent">
+      SQL 窗口函数实战：ROW_NUMBER、RANK、DENSE_RANK、LAG 一篇讲透
+    </h1>
+    <div class="post-meta"><span title='2013-04-03 00:00:00 +0800 CST'>2013-04-03</span>&nbsp;·&nbsp;<span>5 分钟</span>&nbsp;·&nbsp;<span>2061 字</span>&nbsp;·&nbsp;<span id="busuanzi_container_page_pv">阅读<span id="busuanzi_value_page_pv"></span>次</span>
+
+</div>
+  </header> 
+  <div class="post-content md-content"><blockquote>
+<p><strong>技术标签</strong>：数据库 · SQL · 窗口函数 · 分组排名 · TopN · 去重<br>
+<strong>难度</strong>：★★★☆☆<br>
+<strong>一句话结论</strong>：<strong>窗口函数 <code>函数() OVER (PARTITION BY ... ORDER BY ...)</code> 在不改变行数的前提下为每行计算出一个&quot;窗口内&quot;的值；ROW_NUMBER 无重复编号，RANK 跳跃排名，DENSE_RANK 连续排名，LAG 取前一行数据。</strong></p>
+</blockquote>
+<hr>
+<h2 id="一为什么窗口函数值得掌握">一、为什么窗口函数值得掌握<a hidden class="anchor" aria-hidden="true" href="#一为什么窗口函数值得掌握">#</a></h2>
+<p>窗口函数（分析函数）是 SQL 进阶的标志，广泛用在以下场景：</p>
+<ol>
+<li>它是<strong>解决 TopN、分组排名、去重、同比环比</strong>等问题的最优解；</li>
+<li>很多工作多年的开发仍只会用 GROUP BY 硬凑，写出又长又慢的 SQL；</li>
+<li>它考察你对&quot;分组但不聚合&quot;这一更高级抽象的理解。</li>
+</ol>
+<p>典型场景：&quot;找出每个部门薪资前三的员工&quot;、&quot;找出连续三天登录的用户&quot;、&quot;计算每月销售额环比增长&quot;——这些都离不开窗口函数。</p>
+<hr>
+<h2 id="二窗口函数基本语法">二、窗口函数基本语法<a hidden class="anchor" aria-hidden="true" href="#二窗口函数基本语法">#</a></h2>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-sql" data-lang="sql"><span style="display:flex;"><span><span style="color:#960050;background-color:#1e0010">函数名</span>() OVER (
+</span></span><span style="display:flex;"><span>    [PARTITION <span style="color:#66d9ef">BY</span> <span style="color:#960050;background-color:#1e0010">分组列</span>]     <span style="color:#75715e">-- 可选：把结果集分成多个分区（窗口）
+</span></span></span><span style="display:flex;"><span>    [<span style="color:#66d9ef">ORDER</span> <span style="color:#66d9ef">BY</span> <span style="color:#960050;background-color:#1e0010">排序列</span> [<span style="color:#66d9ef">ASC</span><span style="color:#f92672">|</span><span style="color:#66d9ef">DESC</span>]]  <span style="color:#75715e">-- 可选：分区内的排序
+</span></span></span><span style="display:flex;"><span>    [<span style="color:#66d9ef">ROWS</span> <span style="color:#66d9ef">BETWEEN</span> ... <span style="color:#66d9ef">AND</span> ...]    <span style="color:#75715e">-- 可选：窗口框架范围
+</span></span></span><span style="display:flex;"><span>)
+</span></span></code></pre></div><p><strong>核心理解</strong>：</p>
+<ul>
+<li><code>PARTITION BY</code> 类似于 GROUP BY，但<strong>不会把多行合并成一行</strong>；</li>
+<li><code>ORDER BY</code> 决定窗口内行的处理顺序；</li>
+<li>窗口函数会为<strong>每一行</strong>返回一个计算结果，行数不变。</li>
+</ul>
+<blockquote>
+<p>与 GROUP BY 的本质区别：GROUP BY 聚合后每组只剩一行；窗口函数是&quot;看着一组的数据，给组内每一行都算一个值&quot;。</p>
+</blockquote>
+<hr>
+<h2 id="三四大常用函数详解">三、四大常用函数详解<a hidden class="anchor" aria-hidden="true" href="#三四大常用函数详解">#</a></h2>
+<p>以 Oracle 的 <code>emp</code> 表（员工表，含 deptno 部门号、ename 姓名、sal 薪资）为例。</p>
+<h3 id="31-row_number连续唯一编号">3.1 ROW_NUMBER()：连续唯一编号<a hidden class="anchor" aria-hidden="true" href="#31-row_number连续唯一编号">#</a></h3>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-sql" data-lang="sql"><span style="display:flex;"><span><span style="color:#66d9ef">SELECT</span> deptno, ename, sal,
+</span></span><span style="display:flex;"><span>       ROW_NUMBER() OVER (PARTITION <span style="color:#66d9ef">BY</span> deptno <span style="color:#66d9ef">ORDER</span> <span style="color:#66d9ef">BY</span> sal <span style="color:#66d9ef">DESC</span>) <span style="color:#66d9ef">AS</span> rn
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">FROM</span> emp;
+</span></span></code></pre></div><ul>
+<li>按部门分组，组内按薪资降序编号；</li>
+<li>编号是<strong>连续且唯一</strong>的（1,2,3...），即使薪资相同也不会重复；</li>
+<li>经典用途：<strong>分组取 TopN、去重</strong>。</li>
+</ul>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-sql" data-lang="sql"><span style="display:flex;"><span><span style="color:#75715e">-- 每个部门薪资最高的员工（Top1）
+</span></span></span><span style="display:flex;"><span><span style="color:#66d9ef">SELECT</span> <span style="color:#f92672">*</span> <span style="color:#66d9ef">FROM</span> (
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">SELECT</span> deptno, ename, sal,
+</span></span><span style="display:flex;"><span>           ROW_NUMBER() OVER (PARTITION <span style="color:#66d9ef">BY</span> deptno <span style="color:#66d9ef">ORDER</span> <span style="color:#66d9ef">BY</span> sal <span style="color:#66d9ef">DESC</span>) rn
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">FROM</span> emp
+</span></span><span style="display:flex;"><span>) <span style="color:#66d9ef">WHERE</span> rn <span style="color:#f92672">=</span> <span style="color:#ae81ff">1</span>;
+</span></span></code></pre></div><h3 id="32-rank跳跃排名">3.2 RANK()：跳跃排名<a hidden class="anchor" aria-hidden="true" href="#32-rank跳跃排名">#</a></h3>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-sql" data-lang="sql"><span style="display:flex;"><span><span style="color:#66d9ef">SELECT</span> deptno, ename, sal,
+</span></span><span style="display:flex;"><span>       RANK() OVER (PARTITION <span style="color:#66d9ef">BY</span> deptno <span style="color:#66d9ef">ORDER</span> <span style="color:#66d9ef">BY</span> sal <span style="color:#66d9ef">DESC</span>) <span style="color:#66d9ef">AS</span> rk
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">FROM</span> emp;
+</span></span></code></pre></div><ul>
+<li>相同值排名相同，但<strong>后续排名跳跃</strong>；</li>
+<li>例：两个并列第 1 名，下一个是第 3 名（1,1,3,4...）。</li>
+</ul>
+<h3 id="33-dense_rank连续排名">3.3 DENSE_RANK()：连续排名<a hidden class="anchor" aria-hidden="true" href="#33-dense_rank连续排名">#</a></h3>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-sql" data-lang="sql"><span style="display:flex;"><span><span style="color:#66d9ef">SELECT</span> deptno, ename, sal,
+</span></span><span style="display:flex;"><span>       DENSE_RANK() OVER (PARTITION <span style="color:#66d9ef">BY</span> deptno <span style="color:#66d9ef">ORDER</span> <span style="color:#66d9ef">BY</span> sal <span style="color:#66d9ef">DESC</span>) <span style="color:#66d9ef">AS</span> drk
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">FROM</span> emp;
+</span></span></code></pre></div><ul>
+<li>相同值排名相同，且<strong>后续排名连续不跳跃</strong>；</li>
+<li>例：两个并列第 1 名，下一个是第 2 名（1,1,2,3...）。</li>
+</ul>
+<h3 id="34-三者对比">3.4 三者对比<a hidden class="anchor" aria-hidden="true" href="#34-三者对比">#</a></h3>
+<table>
+  <thead>
+      <tr>
+          <th>函数</th>
+          <th>相同值处理</th>
+          <th>后续排名</th>
+          <th>结果示例</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td>ROW_NUMBER</td>
+          <td>编号不同（任意区分）</td>
+          <td>连续</td>
+          <td>1,2,3,4</td>
+      </tr>
+      <tr>
+          <td>RANK</td>
+          <td>相同值同排名</td>
+          <td><strong>跳跃</strong></td>
+          <td>1,1,3,4</td>
+      </tr>
+      <tr>
+          <td>DENSE_RANK</td>
+          <td>相同值同排名</td>
+          <td><strong>连续</strong></td>
+          <td>1,1,2,3</td>
+      </tr>
+  </tbody>
+</table>
+<blockquote>
+<p>记忆：RANK 像&quot;比赛排名&quot;(并列第一后直接第三)，DENSE_RANK 是&quot;密集排名&quot;(不跳号)。</p>
+</blockquote>
+<h3 id="35-lag--lead取前一行后一行">3.5 LAG() / LEAD()：取前一行/后一行<a hidden class="anchor" aria-hidden="true" href="#35-lag--lead取前一行后一行">#</a></h3>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-sql" data-lang="sql"><span style="display:flex;"><span><span style="color:#75715e">-- LAG(arg1, arg2, arg3)：取当前行&#34;往前&#34;第 arg2 行的 arg1 值
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e">-- arg1：要取的表达式；arg2：偏移量（默认1）；arg3：超出范围时的默认值
+</span></span></span><span style="display:flex;"><span><span style="color:#66d9ef">SELECT</span> deptno, ename, sal,
+</span></span><span style="display:flex;"><span>       LAG(sal, <span style="color:#ae81ff">1</span>, <span style="color:#ae81ff">0</span>) OVER (PARTITION <span style="color:#66d9ef">BY</span> deptno <span style="color:#66d9ef">ORDER</span> <span style="color:#66d9ef">BY</span> ename) <span style="color:#66d9ef">AS</span> prev_sal,
+</span></span><span style="display:flex;"><span>       sal <span style="color:#f92672">-</span> LAG(sal, <span style="color:#ae81ff">1</span>, <span style="color:#ae81ff">0</span>) OVER (PARTITION <span style="color:#66d9ef">BY</span> deptno <span style="color:#66d9ef">ORDER</span> <span style="color:#66d9ef">BY</span> ename) <span style="color:#66d9ef">AS</span> diff
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">FROM</span> emp;
+</span></span></code></pre></div><ul>
+<li><code>LAG(sal,1,0)</code>：取组内按 ename 排序后<strong>前一行</strong>的薪资，没有则取 0；</li>
+<li><code>LEAD()</code> 与之相反，取<strong>后一行</strong>，常用于同比环比。</li>
+</ul>
+<p><strong>环比增长示例</strong>：</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-sql" data-lang="sql"><span style="display:flex;"><span><span style="color:#66d9ef">SELECT</span> <span style="color:#66d9ef">month</span>, sales,
+</span></span><span style="display:flex;"><span>       LAG(sales, <span style="color:#ae81ff">1</span>) OVER (<span style="color:#66d9ef">ORDER</span> <span style="color:#66d9ef">BY</span> <span style="color:#66d9ef">month</span>) <span style="color:#66d9ef">AS</span> last_month_sales,
+</span></span><span style="display:flex;"><span>       ROUND((sales <span style="color:#f92672">-</span> LAG(sales,<span style="color:#ae81ff">1</span>) OVER (<span style="color:#66d9ef">ORDER</span> <span style="color:#66d9ef">BY</span> <span style="color:#66d9ef">month</span>))
+</span></span><span style="display:flex;"><span>             <span style="color:#f92672">/</span> LAG(sales,<span style="color:#ae81ff">1</span>) OVER (<span style="color:#66d9ef">ORDER</span> <span style="color:#66d9ef">BY</span> <span style="color:#66d9ef">month</span>) <span style="color:#f92672">*</span> <span style="color:#ae81ff">100</span>, <span style="color:#ae81ff">2</span>) <span style="color:#66d9ef">AS</span> growth_pct
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">FROM</span> monthly_sales;
+</span></span></code></pre></div><hr>
+<h2 id="四窗口框架-rows-between进阶">四、窗口框架 ROWS BETWEEN（进阶）<a hidden class="anchor" aria-hidden="true" href="#四窗口框架-rows-between进阶">#</a></h2>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-sql" data-lang="sql"><span style="display:flex;"><span><span style="color:#75715e">-- 计算当前行及前 2 行的移动平均
+</span></span></span><span style="display:flex;"><span><span style="color:#66d9ef">SELECT</span> sal,
+</span></span><span style="display:flex;"><span>       <span style="color:#66d9ef">AVG</span>(sal) OVER (<span style="color:#66d9ef">ORDER</span> <span style="color:#66d9ef">BY</span> ename <span style="color:#66d9ef">ROWS</span> <span style="color:#66d9ef">BETWEEN</span> <span style="color:#ae81ff">2</span> PRECEDING <span style="color:#66d9ef">AND</span> <span style="color:#66d9ef">CURRENT</span> <span style="color:#66d9ef">ROW</span>) <span style="color:#66d9ef">AS</span> moving_avg
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">FROM</span> emp;
+</span></span></code></pre></div><p>常用框架：</p>
+<ul>
+<li><code>ROWS BETWEEN 2 PRECEDING AND CURRENT ROW</code>：前 2 行到当前行；</li>
+<li><code>ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW</code>：从第一行到当前行（累计）；</li>
+<li><code>ROWS BETWEEN CURRENT ROW AND UNBOUNDED FOLLOWING</code>：当前行到最后一行。</li>
+</ul>
+<hr>
+<h2 id="五与聚合函数结合">五、与聚合函数结合<a hidden class="anchor" aria-hidden="true" href="#五与聚合函数结合">#</a></h2>
+<p>聚合函数（SUM、AVG、COUNT、MAX、MIN）加 <code>OVER()</code> 后变成窗口函数：</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-sql" data-lang="sql"><span style="display:flex;"><span><span style="color:#75715e">-- 每行显示部门总薪资，但行数不变
+</span></span></span><span style="display:flex;"><span><span style="color:#66d9ef">SELECT</span> deptno, ename, sal,
+</span></span><span style="display:flex;"><span>       <span style="color:#66d9ef">SUM</span>(sal) OVER (PARTITION <span style="color:#66d9ef">BY</span> deptno) <span style="color:#66d9ef">AS</span> dept_total,
+</span></span><span style="display:flex;"><span>       ROUND(sal <span style="color:#f92672">/</span> <span style="color:#66d9ef">SUM</span>(sal) OVER (PARTITION <span style="color:#66d9ef">BY</span> deptno) <span style="color:#f92672">*</span> <span style="color:#ae81ff">100</span>, <span style="color:#ae81ff">2</span>) <span style="color:#66d9ef">AS</span> pct
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">FROM</span> emp;
+</span></span></code></pre></div><p>这能轻松算出&quot;每个人薪资占部门总额的比例&quot;，而 GROUP BY 做不到（会丢失明细行）。</p>
+<hr>
+<h2 id="六常见问题解答">六、常见问题解答<a hidden class="anchor" aria-hidden="true" href="#六常见问题解答">#</a></h2>
+<p><strong>Q1：ROW_NUMBER、RANK、DENSE_RANK 的区别？</strong></p>
+<blockquote>
+<p>ROW_NUMBER 连续唯一编号；RANK 相同值同排名但后续跳跃（1,1,3）；DENSE_RANK 相同值同排名且后续连续（1,1,2）。</p>
+</blockquote>
+<p><strong>Q2：如何找出每个部门薪资前三名？</strong></p>
+<blockquote>
+<p>用 <code>ROW_NUMBER() OVER (PARTITION BY deptno ORDER BY sal DESC) rn</code>，外层 <code>WHERE rn &lt;= 3</code>。若要求并列处理则用 RANK/DENSE_RANK。</p>
+</blockquote>
+<p><strong>Q3：窗口函数和 GROUP BY 的区别？</strong></p>
+<blockquote>
+<p>GROUP BY 聚合后每组只返回一行；窗口函数不改变行数，为每一行计算窗口内的值，能同时保留明细和聚合信息。</p>
+</blockquote>
+<p><strong>Q4：LAG 函数有什么用？</strong></p>
+<blockquote>
+<p>取分组排序后当前行的前 N 行数据，常用于计算环比、差值、连续性问题（如判断连续登录）。LEAD 取后 N 行。</p>
+</blockquote>
+<p><strong>Q5：如何去重（保留每组一条）？</strong></p>
+<blockquote>
+<p><code>ROW_NUMBER() OVER (PARTITION BY 去重键 ORDER BY 排序字段) rn</code>，然后 <code>WHERE rn = 1</code>。这是比 <code>DISTINCT</code> 更灵活的去重方式（可指定保留哪条）。</p>
+</blockquote>
+<p><strong>Q6：窗口函数会影响性能吗？</strong></p>
+<blockquote>
+<p>会。窗口函数通常需要排序，大数据量下开销较大。应合理建立 <code>(PARTITION BY 列, ORDER BY 列)</code> 的复合索引，并避免在大结果集上无谓使用。</p>
+</blockquote>
+<hr>
+<h2 id="七总结">七、总结<a hidden class="anchor" aria-hidden="true" href="#七总结">#</a></h2>
+<ul>
+<li>语法核心：<code>函数名() OVER (PARTITION BY ... ORDER BY ...)</code>；</li>
+<li><strong>ROW_NUMBER</strong>：唯一连续编号（TopN、去重首选）；</li>
+<li><strong>RANK</strong>：跳跃排名；<strong>DENSE_RANK</strong>：连续排名；</li>
+<li><strong>LAG/LEAD</strong>：取前/后行，做同比环比；</li>
+<li>聚合函数 + OVER() 保留明细行的同时算聚合值；</li>
+<li>窗口函数不改变行数，这是与 GROUP BY 的本质区别。</li>
+</ul>
+
+
+  </div>
+
+  <footer class="post-footer">
+    <ul class="post-tags">
+      <li><a href="http://liuweihua.cn/tags/sql/">SQL</a></li>
+    </ul>
+  </footer><div id="waline"></div>
+<link rel="stylesheet" href="https://unpkg.com/@waline/client@v3/dist/waline.css" />
+
+<script type="module">
+import { init } from 'https://unpkg.com/@waline/client@v3/dist/waline.js';
+
+init({
+  el: '#waline',
+  serverURL: "https://blog.liuweihua.cn:10443/comment",
+  lang: "zh",
+  dark: 'auto',
+  pageview:  false ,
+  locale: {
+    placeholder: '来都来了，说点什么吧...',
+    anonymous: '匿名',
+    sofa: '还没有评论，快来抢沙发吧~',
+  },
+  requiredMeta: ['nick', 'mail'],
+  login: 'disable',
+  wordLimit: 1000,
+  pageSize: 10,
+  imageUploader: false,
+});
+</script>
+
+</article>
+    </main>
+    
+<footer class="footer">
+        <span>&copy; 2026 <a href="http://liuweihua.cn/">生命贵在运动</a></span> · 
+
+    <span>
+        Powered by
+        <a href="https://gohugo.io/" rel="noopener noreferrer" target="_blank">Hugo</a> &
+        <a href="https://github.com/adityatelange/hugo-PaperMod/" rel="noopener" target="_blank">PaperMod</a>
+    </span>
+</footer>
+<a href="#top" id="top-link" class="top-link hidden" aria-label="go to top" title="Go to Top (Alt + G)" accesskey="g">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevrons-up">
+        <polyline points="17 11 12 6 7 11"></polyline>
+        <polyline points="17 18 12 13 7 18"></polyline>
+    </svg>
+</a>
+
+<div class="footer-stats">
+  <div class="footer-stats-line">
+    本博客已稳定运行 <span class="stats-number">173</span>天<span class="stats-number">5</span>小时<span class="stats-number">49</span>分钟
+  </div>
+  <div class="footer-stats-line">
+    发布了 <span class="stats-number">28</span> 篇文章 | 共 <span class="stats-number">46.9K</span> 字
+  </div>
+  <div class="footer-stats-line">
+    <span id="busuanzi_container_site_pv">本站总访问量 <span id="busuanzi_value_site_pv" class="stats-number"></span> 次</span>
+    <span class="stats-separator">|</span>
+    <span id="busuanzi_container_site_uv">总访客数 <span id="busuanzi_value_site_uv" class="stats-number"></span> 人</span>
+  </div>
+</div>
+
+<script async src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script><script>
+(function() {
+  var checkExist = setInterval(function() {
+    var pv = document.getElementById("busuanzi_value_site_pv");
+    if (pv && pv.textContent && pv.textContent.trim() !== "") {
+      clearInterval(checkExist);
+      return;
+    }
+    var containers = document.querySelectorAll('[id^="busuanzi_container"]');
+    containers.forEach(function(el) { el.style.display = "none"; });
+  }, 100);
+  setTimeout(function() { clearInterval(checkExist); }, 5000);
+})();
+</script>
+
+
+<script>
+    let menu = document.getElementById('menu');
+    if (menu) {
+        
+        const scrollPosition = localStorage.getItem("menu-scroll-position");
+        if (scrollPosition) {
+            menu.scrollLeft = parseInt(scrollPosition, 10);
+        }
+        
+        menu.onscroll = function () {
+            localStorage.setItem("menu-scroll-position", menu.scrollLeft);
+        }
+    }
+
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener("click", function (e) {
+            e.preventDefault();
+            var id = this.getAttribute("href").substr(1);
+            if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView({
+                    behavior: "smooth"
+                });
+            } else {
+                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView();
+            }
+            if (id === "top") {
+                history.replaceState(null, null, " ");
+            } else {
+                history.pushState(null, null, `#${id}`);
+            }
+        });
+    });
+
+</script>
+<script>
+    var toplink = document.getElementById("top-link");
+    window.onscroll = function () {
+        const scrollThreshold = window.innerHeight;
+        if (document.body.scrollTop > scrollThreshold || document.documentElement.scrollTop > scrollThreshold) {
+            toplink.classList.remove("hidden");
+        } else {
+            toplink.classList.add("hidden");
+        }
+    };
+
+</script>
+<script>
+    document.getElementById("theme-toggle").addEventListener("click", () => {
+        const html = document.querySelector("html");
+        if (html.dataset.theme === "dark") {
+            html.dataset.theme = 'light';
+            localStorage.setItem("pref-theme", 'light');
+        } else {
+            html.dataset.theme = 'dark';
+            localStorage.setItem("pref-theme", 'dark');
+        }
+    })
+
+</script>
+</body>
+
+</html>

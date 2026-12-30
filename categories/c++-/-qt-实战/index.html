@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="zh" dir="auto" data-theme="auto">
+
+<head><meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<meta name="robots" content="index, follow">
+<title>C&#43;&#43; / Qt 实战 | 生命贵在运动</title>
+<meta name="keywords" content="">
+<meta name="description" content="">
+<meta name="author" content="">
+<link rel="canonical" href="http://liuweihua.cn/categories/c&#43;&#43;-/-qt-%E5%AE%9E%E6%88%98/">
+<link crossorigin="anonymous" href="/assets/css/stylesheet.d4ec3ca86b78a7e9905517fa96c1b342728722d020ff4d720743a2a99021ad3e.css" integrity="sha256-1Ow8qGt4p&#43;mQVRf6lsGzQnKHItAg/01yB0OiqZAhrT4=" rel="preload stylesheet" as="style">
+<link rel="icon" href="http://liuweihua.cn/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="http://liuweihua.cn/favicon-16x16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="http://liuweihua.cn/favicon-32x32.png">
+<link rel="apple-touch-icon" href="http://liuweihua.cn/apple-touch-icon.png">
+<link rel="mask-icon" href="http://liuweihua.cn/safari-pinned-tab.svg">
+<meta name="theme-color" content="#2e2e33">
+<meta name="msapplication-TileColor" content="#2e2e33">
+<link rel="alternate" type="application/rss+xml" href="http://liuweihua.cn/categories/c&#43;&#43;-/-qt-%E5%AE%9E%E6%88%98/index.xml" title="rss">
+<link rel="alternate" hreflang="zh" href="http://liuweihua.cn/categories/c&#43;&#43;-/-qt-%E5%AE%9E%E6%88%98/">
+<noscript>
+    <style>
+        #theme-toggle,
+        .top-link {
+            display: none;
+        }
+
+    </style>
+    <style>
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --theme: rgb(29, 30, 32);
+                --entry: rgb(46, 46, 51);
+                --primary: rgb(218, 218, 219);
+                --secondary: rgb(155, 156, 157);
+                --tertiary: rgb(65, 66, 68);
+                --content: rgb(196, 196, 197);
+                --code-block-bg: rgb(46, 46, 51);
+                --code-bg: rgb(55, 56, 62);
+                --border: rgb(51, 51, 51);
+                color-scheme: dark;
+            }
+
+            .list {
+                background: var(--theme);
+            }
+
+            .toc {
+                background: var(--entry);
+            }
+        }
+
+    </style>
+</noscript>
+<script>
+    if (localStorage.getItem("pref-theme") === "dark") {
+        document.querySelector("html").dataset.theme = 'dark';
+    } else if (localStorage.getItem("pref-theme") === "light") {
+       document.querySelector("html").dataset.theme = 'light';
+    } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        document.querySelector("html").dataset.theme = 'dark';
+    } else {
+        document.querySelector("html").dataset.theme = 'light';
+    }
+
+</script><meta property="og:url" content="http://liuweihua.cn/categories/c&#43;&#43;-/-qt-%E5%AE%9E%E6%88%98/">
+  <meta property="og:site_name" content="生命贵在运动">
+  <meta property="og:title" content="C&#43;&#43; / Qt 实战">
+  <meta property="og:locale" content="zh_cn">
+  <meta property="og:type" content="website">
+
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="C&#43;&#43; / Qt 实战">
+
+</head>
+<body class="list" id="top">
+    <header class="header">
+    <nav class="header-nav">
+        <div class="logo">
+            <a href="http://liuweihua.cn/" accesskey="h" title="生命贵在运动 (Alt + H)">生命贵在运动</a>
+            <div class="logo-switches">
+                <button id="theme-toggle" class="theme-toggle" accesskey="t" title="(Alt + T)" aria-label="Toggle theme">
+                    <svg class="moon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                    <svg class="sun" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="5"></circle>
+                        <line x1="12" y1="1" x2="12" y2="3"></line>
+                        <line x1="12" y1="21" x2="12" y2="23"></line>
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                        <line x1="1" y1="12" x2="3" y2="12"></line>
+                        <line x1="21" y1="12" x2="23" y2="12"></line>
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                    </svg>
+                </button>
+            </div>
+        </div>
+        <ul id="menu" class="menu">
+            <li>
+                <a href="http://liuweihua.cn/" title="首页">
+                    <span>首页</span>
+                </a>
+            </li>
+            <li>
+                <a href="http://liuweihua.cn/posts/" title="文章">
+                    <span>文章</span>
+                </a>
+            </li>
+            <li>
+                <a href="http://liuweihua.cn/archives/" title="归档">
+                    <span>归档</span>
+                </a>
+            </li>
+            <li>
+                <a href="http://liuweihua.cn/posts/aboutme/" title="关于我">
+                    <span>关于我</span>
+                </a>
+            </li>
+            <li>
+                <a href="http://192.168.31.20" title="内网">
+                    <span>内网</span>&nbsp;
+                    <svg fill="none" shape-rendering="geometricPrecision" stroke="currentColor" stroke-linecap="round"
+                        stroke-linejoin="round" stroke-width="2.5" viewBox="0 0 24 24" height="12" width="12">
+                        <path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"></path>
+                        <path d="M15 3h6v6"></path>
+                        <path d="M10 14L21 3"></path>
+                    </svg>
+                </a>
+            </li>
+        </ul>
+    </nav>
+</header>
+<main class="main"> 
+<header class="page-header">
+  <h1>
+    C&#43;&#43; / Qt 实战
+  </h1>
+</header>
+
+<article class="post-entry tag-entry"> 
+  <header class="entry-header">
+    <h2 class="entry-hint-parent">一个 int 变量没初始化，为什么 macOS 正常、Windows 却崩溃了？
+    </h2>
+  </header>
+  <div class="entry-content">
+    <p>故障现象 跨平台 Qt 客户端在 macOS 上测试运行完全正常，但发到部分 Windows 客户机器后，出现了日期控件显示错乱甚至偶发闪退的问题。
+排查过程 回传日志定位模块： 由于客户端运行日志采用国密对称加密（二进制帧格式：[密钥因子(前10字节)] &#43; [4字节密文长度] &#43; [加密字节流]）落盘，我们先让现场回传 .log 文件，通过配套解密工具按帧还原出崩溃前的操作轨迹，锁定了出问题的状态机模块。 Windows 调试器复现： 在 Windows 下挂调试器单步跟踪，发现某个分支判断依赖了一个局部 int 状态变量，但声明时漏写了初始化。 根因分析 这是典型的未定义行为（UB）在双端编译器下的不同表现：
+...</p>
+  </div>
+  <footer class="entry-footer"><span title='2026-04-09 00:00:00 +0800 CST'>2026-04-09</span>&nbsp;·&nbsp;<span>2 分钟</span>&nbsp;·&nbsp;<span>540 字</span>&nbsp;·&nbsp;<span id="busuanzi_container_page_pv">阅读<span id="busuanzi_value_page_pv"></span>次</span></footer>
+  <a class="entry-link" aria-label="post link to 一个 int 变量没初始化，为什么 macOS 正常、Windows 却崩溃了？" href="http://liuweihua.cn/posts/yi-ge-int-bian-liang-mei-chu-shi-hua-wei-shi-me-macos-zheng-chang-windows-que-beng-kui-liao/"></a>
+</article>
+
+<article class="post-entry tag-entry"> 
+  <header class="entry-header">
+    <h2 class="entry-hint-parent">跨平台 Qt 项目弃用 QtWebEngine，macOS 端封装原生 WKWebView 避坑记录
+    </h2>
+  </header>
+  <div class="entry-content">
+    <p>背景与痛点 在做一个需要同时覆盖 Windows 和 macOS 的跨平台桌面会议客户端时，客户端内有大量 H5 混合业务（登录鉴权、会议预约、企业通讯录等）。早期常规方案是直接上 QtWebEngine，但在实际商用落地时遇到了两个比较棘手的问题：
+...</p>
+  </div>
+  <footer class="entry-footer"><span title='2025-11-08 00:00:00 +0800 CST'>2025-11-08</span>&nbsp;·&nbsp;<span>2 分钟</span>&nbsp;·&nbsp;<span>807 字</span>&nbsp;·&nbsp;<span id="busuanzi_container_page_pv">阅读<span id="busuanzi_value_page_pv"></span>次</span></footer>
+  <a class="entry-link" aria-label="post link to 跨平台 Qt 项目弃用 QtWebEngine，macOS 端封装原生 WKWebView 避坑记录" href="http://liuweihua.cn/posts/kua-ping-tai-qt-xiang-mu-qi-yong-qtwebengine-macos-duan-feng-zhuang-yuan-sheng-wkwebview-bi-keng-ji-lu/"></a>
+</article>
+
+<article class="post-entry tag-entry"> 
+  <header class="entry-header">
+    <h2 class="entry-hint-parent">C&#43;&#43; Lambda 表达式：从语法到底层原理
+    </h2>
+  </header>
+  <div class="entry-content">
+    <p> 技术标签：C&#43;&#43;11 · Lambda · 捕获列表 · 闭包 · 仿函数 · mutable 难度：★★★☆☆ 一句话结论：Lambda 是编译器生成的匿名类（仿函数）对象，通过捕获列表访问外部变量；捕获分值和引用两种方式，是 STL 算法和多线程回调的利器。
+...</p>
+  </div>
+  <footer class="entry-footer"><span title='2024-06-08 00:00:00 +0800 CST'>2024-06-08</span>&nbsp;·&nbsp;<span>5 分钟</span>&nbsp;·&nbsp;<span>2099 字</span>&nbsp;·&nbsp;<span id="busuanzi_container_page_pv">阅读<span id="busuanzi_value_page_pv"></span>次</span></footer>
+  <a class="entry-link" aria-label="post link to C&#43;&#43; Lambda 表达式：从语法到底层原理" href="http://liuweihua.cn/posts/c-lambda-biao-da-shi-cong-yu-fa-dao-di-ceng-yuan-li/"></a>
+</article>
+
+<article class="post-entry tag-entry"> 
+  <header class="entry-header">
+    <h2 class="entry-hint-parent">C&#43;&#43; 内存泄漏：成因、检测与 RAII 解决方案
+    </h2>
+  </header>
+  <div class="entry-content">
+    <p> 技术标签：C&#43;&#43; · 内存管理 · 内存泄漏 · RAII · 智能指针 · 工具 难度：★★★★☆ 一句话结论：内存泄漏是程序分配的内存失去控制无法释放；C&#43;&#43; 无 GC，要靠良好编码习惯 &#43; RAII（智能指针）&#43; 工具（Valgrind/ASan）三管齐下来防治。
+...</p>
+  </div>
+  <footer class="entry-footer"><span title='2024-06-08 00:00:00 +0800 CST'>2024-06-08</span>&nbsp;·&nbsp;<span>5 分钟</span>&nbsp;·&nbsp;<span>2252 字</span>&nbsp;·&nbsp;<span id="busuanzi_container_page_pv">阅读<span id="busuanzi_value_page_pv"></span>次</span></footer>
+  <a class="entry-link" aria-label="post link to C&#43;&#43; 内存泄漏：成因、检测与 RAII 解决方案" href="http://liuweihua.cn/posts/c-nei-cun-xie-lou-cheng-yin-jian-ce-yu-raii-jie-jue-fang-an/"></a>
+</article>
+
+<article class="post-entry tag-entry"> 
+  <header class="entry-header">
+    <h2 class="entry-hint-parent">Qt 事件处理的五个层次
+    </h2>
+  </header>
+  <div class="entry-content">
+    <p> 技术标签：Qt · 事件机制 · 事件过滤器 · notify · 事件分发 难度：★★★☆☆ 一句话结论：Qt 事件处理有五个层次，从&#34;重写特定事件处理器&#34;到&#34;重写 notify()&#34;，控制力依次增强、影响范围依次变大；日常用前两层，特殊情况用事件过滤器。
+...</p>
+  </div>
+  <footer class="entry-footer"><span title='2024-06-08 00:00:00 +0800 CST'>2024-06-08</span>&nbsp;·&nbsp;<span>4 分钟</span>&nbsp;·&nbsp;<span>1967 字</span>&nbsp;·&nbsp;<span id="busuanzi_container_page_pv">阅读<span id="busuanzi_value_page_pv"></span>次</span></footer>
+  <a class="entry-link" aria-label="post link to Qt 事件处理的五个层次" href="http://liuweihua.cn/posts/qt-shi-jian-chu-li-de-wu-ge-ceng-ci/"></a>
+</article>
+    </main>
+    
+<footer class="footer">
+        <span>&copy; 2026 <a href="http://liuweihua.cn/">生命贵在运动</a></span> · 
+
+    <span>
+        Powered by
+        <a href="https://gohugo.io/" rel="noopener noreferrer" target="_blank">Hugo</a> &
+        <a href="https://github.com/adityatelange/hugo-PaperMod/" rel="noopener" target="_blank">PaperMod</a>
+    </span>
+</footer>
+<a href="#top" id="top-link" class="top-link hidden" aria-label="go to top" title="Go to Top (Alt + G)" accesskey="g">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevrons-up">
+        <polyline points="17 11 12 6 7 11"></polyline>
+        <polyline points="17 18 12 13 7 18"></polyline>
+    </svg>
+</a>
+
+<div class="footer-stats">
+  <div class="footer-stats-line">
+    本博客已稳定运行 <span class="stats-number">173</span>天<span class="stats-number">5</span>小时<span class="stats-number">49</span>分钟
+  </div>
+  <div class="footer-stats-line">
+    发布了 <span class="stats-number">28</span> 篇文章 | 共 <span class="stats-number">46.9K</span> 字
+  </div>
+  <div class="footer-stats-line">
+    <span id="busuanzi_container_site_pv">本站总访问量 <span id="busuanzi_value_site_pv" class="stats-number"></span> 次</span>
+    <span class="stats-separator">|</span>
+    <span id="busuanzi_container_site_uv">总访客数 <span id="busuanzi_value_site_uv" class="stats-number"></span> 人</span>
+  </div>
+</div>
+
+<script async src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script><script>
+(function() {
+  var checkExist = setInterval(function() {
+    var pv = document.getElementById("busuanzi_value_site_pv");
+    if (pv && pv.textContent && pv.textContent.trim() !== "") {
+      clearInterval(checkExist);
+      return;
+    }
+    var containers = document.querySelectorAll('[id^="busuanzi_container"]');
+    containers.forEach(function(el) { el.style.display = "none"; });
+  }, 100);
+  setTimeout(function() { clearInterval(checkExist); }, 5000);
+})();
+</script>
+
+
+<script>
+    let menu = document.getElementById('menu');
+    if (menu) {
+        
+        const scrollPosition = localStorage.getItem("menu-scroll-position");
+        if (scrollPosition) {
+            menu.scrollLeft = parseInt(scrollPosition, 10);
+        }
+        
+        menu.onscroll = function () {
+            localStorage.setItem("menu-scroll-position", menu.scrollLeft);
+        }
+    }
+
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener("click", function (e) {
+            e.preventDefault();
+            var id = this.getAttribute("href").substr(1);
+            if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView({
+                    behavior: "smooth"
+                });
+            } else {
+                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView();
+            }
+            if (id === "top") {
+                history.replaceState(null, null, " ");
+            } else {
+                history.pushState(null, null, `#${id}`);
+            }
+        });
+    });
+
+</script>
+<script>
+    var toplink = document.getElementById("top-link");
+    window.onscroll = function () {
+        const scrollThreshold = window.innerHeight;
+        if (document.body.scrollTop > scrollThreshold || document.documentElement.scrollTop > scrollThreshold) {
+            toplink.classList.remove("hidden");
+        } else {
+            toplink.classList.add("hidden");
+        }
+    };
+
+</script>
+<script>
+    document.getElementById("theme-toggle").addEventListener("click", () => {
+        const html = document.querySelector("html");
+        if (html.dataset.theme === "dark") {
+            html.dataset.theme = 'light';
+            localStorage.setItem("pref-theme", 'light');
+        } else {
+            html.dataset.theme = 'dark';
+            localStorage.setItem("pref-theme", 'dark');
+        }
+    })
+
+</script>
+</body>
+
+</html>

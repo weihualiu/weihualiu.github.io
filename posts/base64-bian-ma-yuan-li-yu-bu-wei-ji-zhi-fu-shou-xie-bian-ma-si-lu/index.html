@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="zh" dir="auto" data-theme="auto">
+
+<head><meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<meta name="robots" content="index, follow">
+<title>Base64 编码原理与补位机制（附手写编码思路） | 生命贵在运动</title>
+<meta name="keywords" content="Base64, 编码">
+<meta name="description" content="
+技术标签：编码与加密 · Base64 · 字节位运算 · 补位 · 常见误区
+难度：★★☆☆☆
+一句话结论：Base64 把每 3 个字节（24 bit）拆成 4 个 6 bit 单元，每个单元映射到一个字符；不足 3 字节时用 = 补位；它是一种编码（可逆），不是加密。">
+<meta name="author" content="">
+<link rel="canonical" href="http://liuweihua.cn/posts/base64-bian-ma-yuan-li-yu-bu-wei-ji-zhi-fu-shou-xie-bian-ma-si-lu/">
+<link crossorigin="anonymous" href="/assets/css/stylesheet.d4ec3ca86b78a7e9905517fa96c1b342728722d020ff4d720743a2a99021ad3e.css" integrity="sha256-1Ow8qGt4p&#43;mQVRf6lsGzQnKHItAg/01yB0OiqZAhrT4=" rel="preload stylesheet" as="style">
+<link rel="icon" href="http://liuweihua.cn/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="http://liuweihua.cn/favicon-16x16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="http://liuweihua.cn/favicon-32x32.png">
+<link rel="apple-touch-icon" href="http://liuweihua.cn/apple-touch-icon.png">
+<link rel="mask-icon" href="http://liuweihua.cn/safari-pinned-tab.svg">
+<meta name="theme-color" content="#2e2e33">
+<meta name="msapplication-TileColor" content="#2e2e33">
+<link rel="alternate" hreflang="zh" href="http://liuweihua.cn/posts/base64-bian-ma-yuan-li-yu-bu-wei-ji-zhi-fu-shou-xie-bian-ma-si-lu/">
+<noscript>
+    <style>
+        #theme-toggle,
+        .top-link {
+            display: none;
+        }
+
+    </style>
+    <style>
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --theme: rgb(29, 30, 32);
+                --entry: rgb(46, 46, 51);
+                --primary: rgb(218, 218, 219);
+                --secondary: rgb(155, 156, 157);
+                --tertiary: rgb(65, 66, 68);
+                --content: rgb(196, 196, 197);
+                --code-block-bg: rgb(46, 46, 51);
+                --code-bg: rgb(55, 56, 62);
+                --border: rgb(51, 51, 51);
+                color-scheme: dark;
+            }
+
+            .list {
+                background: var(--theme);
+            }
+
+            .toc {
+                background: var(--entry);
+            }
+        }
+
+    </style>
+</noscript>
+<script>
+    if (localStorage.getItem("pref-theme") === "dark") {
+        document.querySelector("html").dataset.theme = 'dark';
+    } else if (localStorage.getItem("pref-theme") === "light") {
+       document.querySelector("html").dataset.theme = 'light';
+    } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        document.querySelector("html").dataset.theme = 'dark';
+    } else {
+        document.querySelector("html").dataset.theme = 'light';
+    }
+
+</script><meta property="og:url" content="http://liuweihua.cn/posts/base64-bian-ma-yuan-li-yu-bu-wei-ji-zhi-fu-shou-xie-bian-ma-si-lu/">
+  <meta property="og:site_name" content="生命贵在运动">
+  <meta property="og:title" content="Base64 编码原理与补位机制（附手写编码思路）">
+  <meta property="og:description" content="技术标签：编码与加密 · Base64 · 字节位运算 · 补位 · 常见误区 难度：★★☆☆☆ 一句话结论：Base64 把每 3 个字节（24 bit）拆成 4 个 6 bit 单元，每个单元映射到一个字符；不足 3 字节时用 = 补位；它是一种编码（可逆），不是加密。">
+  <meta property="og:locale" content="zh_cn">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="posts">
+    <meta property="article:published_time" content="2024-06-08T00:00:00+08:00">
+    <meta property="article:modified_time" content="2024-06-08T00:00:00+08:00">
+    <meta property="article:tag" content="Base64">
+    <meta property="article:tag" content="编码">
+
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Base64 编码原理与补位机制（附手写编码思路）">
+  <meta name="twitter:description" content="技术标签：编码与加密 · Base64 · 字节位运算 · 补位 · 常见误区 难度：★★☆☆☆ 一句话结论：Base64 把每 3 个字节（24 bit）拆成 4 个 6 bit 单元，每个单元映射到一个字符；不足 3 字节时用 = 补位；它是一种编码（可逆），不是加密。">
+
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position":  1 ,
+      "name": "Posts",
+      "item": "http://liuweihua.cn/posts/"
+    }, 
+    {
+      "@type": "ListItem",
+      "position":  2 ,
+      "name": "Base64 编码原理与补位机制（附手写编码思路）",
+      "item": "http://liuweihua.cn/posts/base64-bian-ma-yuan-li-yu-bu-wei-ji-zhi-fu-shou-xie-bian-ma-si-lu/"
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Base64 编码原理与补位机制（附手写编码思路）",
+  "name": "Base64 编码原理与补位机制（附手写编码思路）",
+  "description": " 技术标签：编码与加密 · Base64 · 字节位运算 · 补位 · 常见误区 难度：★★☆☆☆ 一句话结论：Base64 把每 3 个字节（24 bit）拆成 4 个 6 bit 单元，每个单元映射到一个字符；不足 3 字节时用 = 补位；它是一种编码（可逆），不是加密。\n",
+  "keywords": [
+    "Base64", "编码"
+  ],
+  "articleBody": " 技术标签：编码与加密 · Base64 · 字节位运算 · 补位 · 常见误区 难度：★★☆☆☆ 一句话结论：Base64 把每 3 个字节（24 bit）拆成 4 个 6 bit 单元，每个单元映射到一个字符；不足 3 字节时用 = 补位；它是一种编码（可逆），不是加密。\n一、Base64 是什么，为什么需要它 Base64 是一种用 64 个可打印 ASCII 字符表示二进制数据的编码方式。\n由来：早期电子邮件只支持 ASCII 字符（0-127），传输图片、中文等非 ASCII 内容会出错。为了在不改变传输协议的前提下传输二进制数据，Base64 应运而生——把非 ASCII 字节转成 ASCII 字符。\n典型应用：\n邮件附件、URL 中的二进制数据； 图片转 data URI（data:image/png;base64,...）； 配置文件、证书（PEM 格式就是 base64 编码的证书）； Basic Auth 认证头。 重要认知：Base64 是编码不是加密！它完全可逆，不带密钥，任何人都能解码——这是最常见的误区。\n二、64 字符索引表 Base64 的 64 个字符：\nA-Z (0-25) a-z (26-51) 0-9 (52-61) + (62) / (63) 外加 = 作为补位符（不在 64 字符内）。\nURL 安全变体：把 + 换成 -、/ 换成 _，避免 URL 转义问题。\n三、编码原理：3 字节 → 4 字符 3.1 核心步骤 把待编码数据按 3 字节（24 bit） 为一组划分； 每组的 24 bit 拆成 4 个 6 bit 单元（6 bit 最大值 63，正好对应 64 个字符）； 每个 6 bit 单元查索引表得到对应字符。 为什么编码后变长：3 字节 → 4 字符，膨胀比例为 4/3 ≈ 1.33，即增加约 33%。这就是为什么原文说\"构成一个超过编码前 33% 的字符串\"。\n3.2 示例：编码 \"Man\" 文本: M a n ASCII: 77 97 110 8bit字节: 01001101 01100001 01101110 拼接24bit: 010011010110000101101110 拆6bit: 010011 010110 000101 101110 索引: 19 22 5 46 Base64: T W F u 结果：Man → TWFu。（这是经典的 \"Man\" 例子，很多教程都用它。）\n四、补位机制：为什么末尾有 = 4.1 规则 当字节数不能被 3 整除时：\n剩 1 个字节：补 2 个 =； 剩 2 个字节：补 1 个 =。 原理：Base64 按 3 字节一组处理，不足 3 字节时用 0 补足到 3 字节，编码后多余的单元用 = 表示（这些 = 是补位标记，不是有效数据）。\n4.2 示例：编码 \"Lucy\"（剩 1 字节） 文本: L u c y ASCII: 76 117 99 121 8bit: 01001100 01110101 01100011 01111001 分组: 第一组 L,u,c 第二组 y（剩1字节） 第二组补位: 01111001 + 00000000 + 00000000 拆6bit: 011110 010000 000000 000000 索引: 30 16 (补) (补) Base64: e Q = = 结果：Lucy → THVjeQ==（末尾两个 =，因为第二组只剩 1 字节）。\n4.3 快速判断 结尾 =：原数据 mod 3 = 2（剩 2 字节）； 结尾 ==：原数据 mod 3 = 1（剩 1 字节）； 无 =：原数据字节数是 3 的倍数。 五、手写编码思路（伪代码） BASE64 = \"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/\" def base64_encode(data: bytes) -\u003e str: result = [] for i in range(0, len(data), 3): chunk = data[i:i+3] # 取 3 字节，不足补 0 b0 = chunk[0] b1 = chunk[1] if len(chunk) \u003e 1 else 0 b2 = chunk[2] if len(chunk) \u003e 2 else 0 # 拼成 24 bit，拆成 4 个 6 bit n = (b0 \u003c\u003c 16) | (b1 \u003c\u003c 8) | b2 idx = [(n \u003e\u003e 18) \u0026 0x3F, (n \u003e\u003e 12) \u0026 0x3F, (n \u003e\u003e 6) \u0026 0x3F, n \u0026 0x3F] # 补位处理 if len(chunk) == 1: result += [BASE64[idx[0]], BASE64[idx[1]], '=', '='] elif len(chunk) == 2: result += [BASE64[idx[0]], BASE64[idx[1]], BASE64[idx[2]], '='] else: result += [BASE64[i] for i in idx] return ''.join(result) 六、常见误区 Base64 不是加密：可逆、无密钥，仅用于编码传输； Base64 不会压缩数据：反而膨胀约 33%； Base64 不保证安全：敏感数据需先加密再 base64 编码； = 只在末尾出现：且最多两个； URL 场景需变体：标准 base64 的 +、/ 在 URL 中会被转义，改用 -、_。 七、常见问题解答 Q1：什么是 Base64？\n一种用 64 个可打印 ASCII 字符表示二进制数据的编码方式，最初为电子邮件传输非 ASCII 内容设计。\nQ2：Base64 是加密吗？\n不是，是编码。完全可逆、无密钥，任何人都可解码，不具有保密性。\nQ3：为什么 Base64 编码后数据变大？\n每 3 字节（24 bit）拆成 4 个 6 bit 字符，膨胀比例 4/3，约增加 33%。\nQ4：为什么有的 Base64 结果末尾有 =？\n字节数不能被 3 整除时补位。剩 1 字节补 ==，剩 2 字节补 =。\nQ5：Base64 字符表有哪些字符？\nA-Z、a-z、0-9 共 62 个，加 + 和 / 共 64 个；= 是补位符不在表内。\nQ6：URL 中使用 Base64 要注意什么？\n标准 Base64 的 +、/ 会被 URL 转义，应使用 URL-safe 变体（+→-，/→_）。\n八、总结 Base64：3 字节 → 4 个 6 bit 字符，查 64 字符表； 膨胀约 33%； 不足 3 字节用 = 补位（1 字节补 ==，2 字节补 =）； 是编码不是加密，可逆无密钥。 ",
+  "wordCount" : "1613",
+  "inLanguage": "zh",
+  "datePublished": "2024-06-08T00:00:00+08:00",
+  "dateModified": "2024-06-08T00:00:00+08:00",
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "http://liuweihua.cn/posts/base64-bian-ma-yuan-li-yu-bu-wei-ji-zhi-fu-shou-xie-bian-ma-si-lu/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "生命贵在运动",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "http://liuweihua.cn/favicon-32x32.png"
+    }
+  }
+}
+</script>
+</head>
+<body id="top">
+    <header class="header">
+    <nav class="header-nav">
+        <div class="logo">
+            <a href="http://liuweihua.cn/" accesskey="h" title="生命贵在运动 (Alt + H)">生命贵在运动</a>
+            <div class="logo-switches">
+                <button id="theme-toggle" class="theme-toggle" accesskey="t" title="(Alt + T)" aria-label="Toggle theme">
+                    <svg class="moon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                    <svg class="sun" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="5"></circle>
+                        <line x1="12" y1="1" x2="12" y2="3"></line>
+                        <line x1="12" y1="21" x2="12" y2="23"></line>
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                        <line x1="1" y1="12" x2="3" y2="12"></line>
+                        <line x1="21" y1="12" x2="23" y2="12"></line>
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                    </svg>
+                </button>
+            </div>
+        </div>
+        <ul id="menu" class="menu">
+            <li>
+                <a href="http://liuweihua.cn/" title="首页">
+                    <span>首页</span>
+                </a>
+            </li>
+            <li>
+                <a href="http://liuweihua.cn/posts/" title="文章">
+                    <span>文章</span>
+                </a>
+            </li>
+            <li>
+                <a href="http://liuweihua.cn/archives/" title="归档">
+                    <span>归档</span>
+                </a>
+            </li>
+            <li>
+                <a href="http://liuweihua.cn/posts/aboutme/" title="关于我">
+                    <span>关于我</span>
+                </a>
+            </li>
+            <li>
+                <a href="http://192.168.31.20" title="内网">
+                    <span>内网</span>&nbsp;
+                    <svg fill="none" shape-rendering="geometricPrecision" stroke="currentColor" stroke-linecap="round"
+                        stroke-linejoin="round" stroke-width="2.5" viewBox="0 0 24 24" height="12" width="12">
+                        <path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"></path>
+                        <path d="M15 3h6v6"></path>
+                        <path d="M10 14L21 3"></path>
+                    </svg>
+                </a>
+            </li>
+        </ul>
+    </nav>
+</header>
+<main class="main">
+
+<article class="post-single">
+  <header class="post-header">
+    
+    <h1 class="post-title entry-hint-parent">
+      Base64 编码原理与补位机制（附手写编码思路）
+    </h1>
+    <div class="post-meta"><span title='2024-06-08 00:00:00 +0800 CST'>2024-06-08</span>&nbsp;·&nbsp;<span>4 分钟</span>&nbsp;·&nbsp;<span>1613 字</span>&nbsp;·&nbsp;<span id="busuanzi_container_page_pv">阅读<span id="busuanzi_value_page_pv"></span>次</span>
+
+</div>
+  </header> 
+  <div class="post-content md-content"><blockquote>
+<p><strong>技术标签</strong>：编码与加密 · Base64 · 字节位运算 · 补位 · 常见误区
+<strong>难度</strong>：★★☆☆☆
+<strong>一句话结论</strong>：<strong>Base64 把每 3 个字节（24 bit）拆成 4 个 6 bit 单元，每个单元映射到一个字符；不足 3 字节时用 <code>=</code> 补位；它是一种编码（可逆），不是加密。</strong></p>
+</blockquote>
+<hr>
+<h2 id="一base64-是什么为什么需要它">一、Base64 是什么，为什么需要它<a hidden class="anchor" aria-hidden="true" href="#一base64-是什么为什么需要它">#</a></h2>
+<p>Base64 是一种<strong>用 64 个可打印 ASCII 字符表示二进制数据</strong>的编码方式。</p>
+<p><strong>由来</strong>：早期电子邮件只支持 ASCII 字符（0-127），传输图片、中文等非 ASCII 内容会出错。为了在不改变传输协议的前提下传输二进制数据，Base64 应运而生——<strong>把非 ASCII 字节转成 ASCII 字符</strong>。</p>
+<p><strong>典型应用</strong>：</p>
+<ul>
+<li>邮件附件、URL 中的二进制数据；</li>
+<li>图片转 data URI（<code>data:image/png;base64,...</code>）；</li>
+<li>配置文件、证书（PEM 格式就是 base64 编码的证书）；</li>
+<li>Basic Auth 认证头。</li>
+</ul>
+<blockquote>
+<p><strong>重要认知</strong>：Base64 是<strong>编码</strong>不是加密！它完全可逆，不带密钥，任何人都能解码——这是最常见的误区。</p>
+</blockquote>
+<hr>
+<h2 id="二64-字符索引表">二、64 字符索引表<a hidden class="anchor" aria-hidden="true" href="#二64-字符索引表">#</a></h2>
+<p>Base64 的 64 个字符：</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>A-Z  (0-25)
+</span></span><span style="display:flex;"><span>a-z  (26-51)
+</span></span><span style="display:flex;"><span>0-9  (52-61)
+</span></span><span style="display:flex;"><span>+    (62)
+</span></span><span style="display:flex;"><span>/    (63)
+</span></span></code></pre></div><p>外加 <code>=</code> 作为<strong>补位符</strong>（不在 64 字符内）。</p>
+<p>URL 安全变体：把 <code>+</code> 换成 <code>-</code>、<code>/</code> 换成 <code>_</code>，避免 URL 转义问题。</p>
+<hr>
+<h2 id="三编码原理3-字节--4-字符">三、编码原理：3 字节 → 4 字符<a hidden class="anchor" aria-hidden="true" href="#三编码原理3-字节--4-字符">#</a></h2>
+<h3 id="31-核心步骤">3.1 核心步骤<a hidden class="anchor" aria-hidden="true" href="#31-核心步骤">#</a></h3>
+<ol>
+<li>把待编码数据按 <strong>3 字节（24 bit）</strong> 为一组划分；</li>
+<li>每组的 24 bit 拆成 <strong>4 个 6 bit</strong> 单元（6 bit 最大值 63，正好对应 64 个字符）；</li>
+<li>每个 6 bit 单元查索引表得到对应字符。</li>
+</ol>
+<p><strong>为什么编码后变长</strong>：3 字节 → 4 字符，膨胀比例为 <code>4/3 ≈ 1.33</code>，即<strong>增加约 33%</strong>。这就是为什么原文说&quot;构成一个超过编码前 33% 的字符串&quot;。</p>
+<h3 id="32-示例编码-man">3.2 示例：编码 &quot;Man&quot;<a hidden class="anchor" aria-hidden="true" href="#32-示例编码-man">#</a></h3>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>文本:       M         a         n
+</span></span><span style="display:flex;"><span>ASCII:     77        97        110
+</span></span><span style="display:flex;"><span>8bit字节: 01001101  01100001  01101110
+</span></span><span style="display:flex;"><span>拼接24bit: 010011010110000101101110
+</span></span><span style="display:flex;"><span>拆6bit:    010011 010110 000101 101110
+</span></span><span style="display:flex;"><span>索引:      19     22     5      46
+</span></span><span style="display:flex;"><span>Base64:    T      W      F      u
+</span></span></code></pre></div><p>结果：<code>Man</code> → <code>TWFu</code>。（这是经典的 &quot;Man&quot; 例子，很多教程都用它。）</p>
+<hr>
+<h2 id="四补位机制为什么末尾有-">四、补位机制：为什么末尾有 <code>=</code><a hidden class="anchor" aria-hidden="true" href="#四补位机制为什么末尾有-">#</a></h2>
+<h3 id="41-规则">4.1 规则<a hidden class="anchor" aria-hidden="true" href="#41-规则">#</a></h3>
+<p>当字节数不能被 3 整除时：</p>
+<ul>
+<li>剩 <strong>1 个字节</strong>：补 2 个 <code>=</code>；</li>
+<li>剩 <strong>2 个字节</strong>：补 1 个 <code>=</code>。</li>
+</ul>
+<p>原理：Base64 按 3 字节一组处理，不足 3 字节时用 <code>0</code> 补足到 3 字节，编码后多余的单元用 <code>=</code> 表示（这些 <code>=</code> 是补位标记，不是有效数据）。</p>
+<h3 id="42-示例编码-lucy剩-1-字节">4.2 示例：编码 &quot;Lucy&quot;（剩 1 字节）<a hidden class="anchor" aria-hidden="true" href="#42-示例编码-lucy剩-1-字节">#</a></h3>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>文本:       L         u         c         y
+</span></span><span style="display:flex;"><span>ASCII:     76       117        99       121
+</span></span><span style="display:flex;"><span>8bit:     01001100 01110101 01100011 01111001
+</span></span><span style="display:flex;"><span>分组:      第一组 L,u,c          第二组 y（剩1字节）
+</span></span><span style="display:flex;"><span>第二组补位: 01111001 + 00000000 + 00000000
+</span></span><span style="display:flex;"><span>拆6bit:    011110 010000 000000 000000
+</span></span><span style="display:flex;"><span>索引:      30     16     (补)    (补)
+</span></span><span style="display:flex;"><span>Base64:    e      Q       =      =
+</span></span></code></pre></div><p>结果：<code>Lucy</code> → <code>THVjeQ==</code>（末尾两个 <code>=</code>，因为第二组只剩 1 字节）。</p>
+<h3 id="43-快速判断">4.3 快速判断<a hidden class="anchor" aria-hidden="true" href="#43-快速判断">#</a></h3>
+<ul>
+<li>结尾 <code>=</code>：原数据 mod 3 = 2（剩 2 字节）；</li>
+<li>结尾 <code>==</code>：原数据 mod 3 = 1（剩 1 字节）；</li>
+<li>无 <code>=</code>：原数据字节数是 3 的倍数。</li>
+</ul>
+<hr>
+<h2 id="五手写编码思路伪代码">五、手写编码思路（伪代码）<a hidden class="anchor" aria-hidden="true" href="#五手写编码思路伪代码">#</a></h2>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-python" data-lang="python"><span style="display:flex;"><span>BASE64 <span style="color:#f92672">=</span> <span style="color:#e6db74">&#34;ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/&#34;</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">def</span> <span style="color:#a6e22e">base64_encode</span>(data: bytes) <span style="color:#f92672">-&gt;</span> str:
+</span></span><span style="display:flex;"><span>    result <span style="color:#f92672">=</span> []
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">for</span> i <span style="color:#f92672">in</span> range(<span style="color:#ae81ff">0</span>, len(data), <span style="color:#ae81ff">3</span>):
+</span></span><span style="display:flex;"><span>        chunk <span style="color:#f92672">=</span> data[i:i<span style="color:#f92672">+</span><span style="color:#ae81ff">3</span>]
+</span></span><span style="display:flex;"><span>        <span style="color:#75715e"># 取 3 字节，不足补 0</span>
+</span></span><span style="display:flex;"><span>        b0 <span style="color:#f92672">=</span> chunk[<span style="color:#ae81ff">0</span>]
+</span></span><span style="display:flex;"><span>        b1 <span style="color:#f92672">=</span> chunk[<span style="color:#ae81ff">1</span>] <span style="color:#66d9ef">if</span> len(chunk) <span style="color:#f92672">&gt;</span> <span style="color:#ae81ff">1</span> <span style="color:#66d9ef">else</span> <span style="color:#ae81ff">0</span>
+</span></span><span style="display:flex;"><span>        b2 <span style="color:#f92672">=</span> chunk[<span style="color:#ae81ff">2</span>] <span style="color:#66d9ef">if</span> len(chunk) <span style="color:#f92672">&gt;</span> <span style="color:#ae81ff">2</span> <span style="color:#66d9ef">else</span> <span style="color:#ae81ff">0</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>        <span style="color:#75715e"># 拼成 24 bit，拆成 4 个 6 bit</span>
+</span></span><span style="display:flex;"><span>        n <span style="color:#f92672">=</span> (b0 <span style="color:#f92672">&lt;&lt;</span> <span style="color:#ae81ff">16</span>) <span style="color:#f92672">|</span> (b1 <span style="color:#f92672">&lt;&lt;</span> <span style="color:#ae81ff">8</span>) <span style="color:#f92672">|</span> b2
+</span></span><span style="display:flex;"><span>        idx <span style="color:#f92672">=</span> [(n <span style="color:#f92672">&gt;&gt;</span> <span style="color:#ae81ff">18</span>) <span style="color:#f92672">&amp;</span> <span style="color:#ae81ff">0x3F</span>, (n <span style="color:#f92672">&gt;&gt;</span> <span style="color:#ae81ff">12</span>) <span style="color:#f92672">&amp;</span> <span style="color:#ae81ff">0x3F</span>,
+</span></span><span style="display:flex;"><span>               (n <span style="color:#f92672">&gt;&gt;</span> <span style="color:#ae81ff">6</span>) <span style="color:#f92672">&amp;</span> <span style="color:#ae81ff">0x3F</span>, n <span style="color:#f92672">&amp;</span> <span style="color:#ae81ff">0x3F</span>]
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>        <span style="color:#75715e"># 补位处理</span>
+</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">if</span> len(chunk) <span style="color:#f92672">==</span> <span style="color:#ae81ff">1</span>:
+</span></span><span style="display:flex;"><span>            result <span style="color:#f92672">+=</span> [BASE64[idx[<span style="color:#ae81ff">0</span>]], BASE64[idx[<span style="color:#ae81ff">1</span>]], <span style="color:#e6db74">&#39;=&#39;</span>, <span style="color:#e6db74">&#39;=&#39;</span>]
+</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">elif</span> len(chunk) <span style="color:#f92672">==</span> <span style="color:#ae81ff">2</span>:
+</span></span><span style="display:flex;"><span>            result <span style="color:#f92672">+=</span> [BASE64[idx[<span style="color:#ae81ff">0</span>]], BASE64[idx[<span style="color:#ae81ff">1</span>]], BASE64[idx[<span style="color:#ae81ff">2</span>]], <span style="color:#e6db74">&#39;=&#39;</span>]
+</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">else</span>:
+</span></span><span style="display:flex;"><span>            result <span style="color:#f92672">+=</span> [BASE64[i] <span style="color:#66d9ef">for</span> i <span style="color:#f92672">in</span> idx]
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">return</span> <span style="color:#e6db74">&#39;&#39;</span><span style="color:#f92672">.</span>join(result)
+</span></span></code></pre></div><hr>
+<h2 id="六常见误区">六、常见误区<a hidden class="anchor" aria-hidden="true" href="#六常见误区">#</a></h2>
+<ol>
+<li><strong>Base64 不是加密</strong>：可逆、无密钥，仅用于编码传输；</li>
+<li><strong>Base64 不会压缩数据</strong>：反而膨胀约 33%；</li>
+<li><strong>Base64 不保证安全</strong>：敏感数据需先加密再 base64 编码；</li>
+<li><strong><code>=</code> 只在末尾出现</strong>：且最多两个；</li>
+<li><strong>URL 场景需变体</strong>：标准 base64 的 <code>+</code>、<code>/</code> 在 URL 中会被转义，改用 <code>-</code>、<code>_</code>。</li>
+</ol>
+<hr>
+<h2 id="七常见问题解答">七、常见问题解答<a hidden class="anchor" aria-hidden="true" href="#七常见问题解答">#</a></h2>
+<p><strong>Q1：什么是 Base64？</strong></p>
+<blockquote>
+<p>一种用 64 个可打印 ASCII 字符表示二进制数据的编码方式，最初为电子邮件传输非 ASCII 内容设计。</p>
+</blockquote>
+<p><strong>Q2：Base64 是加密吗？</strong></p>
+<blockquote>
+<p>不是，是编码。完全可逆、无密钥，任何人都可解码，不具有保密性。</p>
+</blockquote>
+<p><strong>Q3：为什么 Base64 编码后数据变大？</strong></p>
+<blockquote>
+<p>每 3 字节（24 bit）拆成 4 个 6 bit 字符，膨胀比例 4/3，约增加 33%。</p>
+</blockquote>
+<p><strong>Q4：为什么有的 Base64 结果末尾有 <code>=</code>？</strong></p>
+<blockquote>
+<p>字节数不能被 3 整除时补位。剩 1 字节补 <code>==</code>，剩 2 字节补 <code>=</code>。</p>
+</blockquote>
+<p><strong>Q5：Base64 字符表有哪些字符？</strong></p>
+<blockquote>
+<p>A-Z、a-z、0-9 共 62 个，加 <code>+</code> 和 <code>/</code> 共 64 个；<code>=</code> 是补位符不在表内。</p>
+</blockquote>
+<p><strong>Q6：URL 中使用 Base64 要注意什么？</strong></p>
+<blockquote>
+<p>标准 Base64 的 <code>+</code>、<code>/</code> 会被 URL 转义，应使用 URL-safe 变体（<code>+</code>→<code>-</code>，<code>/</code>→<code>_</code>）。</p>
+</blockquote>
+<hr>
+<h2 id="八总结">八、总结<a hidden class="anchor" aria-hidden="true" href="#八总结">#</a></h2>
+<ul>
+<li>Base64：3 字节 → 4 个 6 bit 字符，查 64 字符表；</li>
+<li>膨胀约 33%；</li>
+<li>不足 3 字节用 <code>=</code> 补位（1 字节补 <code>==</code>，2 字节补 <code>=</code>）；</li>
+<li>是编码不是加密，可逆无密钥。</li>
+</ul>
+
+
+  </div>
+
+  <footer class="post-footer">
+    <ul class="post-tags">
+      <li><a href="http://liuweihua.cn/tags/base64/">Base64</a></li>
+      <li><a href="http://liuweihua.cn/tags/%E7%BC%96%E7%A0%81/">编码</a></li>
+    </ul>
+  </footer><div id="waline"></div>
+<link rel="stylesheet" href="https://unpkg.com/@waline/client@v3/dist/waline.css" />
+
+<script type="module">
+import { init } from 'https://unpkg.com/@waline/client@v3/dist/waline.js';
+
+init({
+  el: '#waline',
+  serverURL: "https://blog.liuweihua.cn:10443/comment",
+  lang: "zh",
+  dark: 'auto',
+  pageview:  false ,
+  locale: {
+    placeholder: '来都来了，说点什么吧...',
+    anonymous: '匿名',
+    sofa: '还没有评论，快来抢沙发吧~',
+  },
+  requiredMeta: ['nick', 'mail'],
+  login: 'disable',
+  wordLimit: 1000,
+  pageSize: 10,
+  imageUploader: false,
+});
+</script>
+
+</article>
+    </main>
+    
+<footer class="footer">
+        <span>&copy; 2026 <a href="http://liuweihua.cn/">生命贵在运动</a></span> · 
+
+    <span>
+        Powered by
+        <a href="https://gohugo.io/" rel="noopener noreferrer" target="_blank">Hugo</a> &
+        <a href="https://github.com/adityatelange/hugo-PaperMod/" rel="noopener" target="_blank">PaperMod</a>
+    </span>
+</footer>
+<a href="#top" id="top-link" class="top-link hidden" aria-label="go to top" title="Go to Top (Alt + G)" accesskey="g">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevrons-up">
+        <polyline points="17 11 12 6 7 11"></polyline>
+        <polyline points="17 18 12 13 7 18"></polyline>
+    </svg>
+</a>
+
+<div class="footer-stats">
+  <div class="footer-stats-line">
+    本博客已稳定运行 <span class="stats-number">173</span>天<span class="stats-number">5</span>小时<span class="stats-number">49</span>分钟
+  </div>
+  <div class="footer-stats-line">
+    发布了 <span class="stats-number">28</span> 篇文章 | 共 <span class="stats-number">46.9K</span> 字
+  </div>
+  <div class="footer-stats-line">
+    <span id="busuanzi_container_site_pv">本站总访问量 <span id="busuanzi_value_site_pv" class="stats-number"></span> 次</span>
+    <span class="stats-separator">|</span>
+    <span id="busuanzi_container_site_uv">总访客数 <span id="busuanzi_value_site_uv" class="stats-number"></span> 人</span>
+  </div>
+</div>
+
+<script async src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script><script>
+(function() {
+  var checkExist = setInterval(function() {
+    var pv = document.getElementById("busuanzi_value_site_pv");
+    if (pv && pv.textContent && pv.textContent.trim() !== "") {
+      clearInterval(checkExist);
+      return;
+    }
+    var containers = document.querySelectorAll('[id^="busuanzi_container"]');
+    containers.forEach(function(el) { el.style.display = "none"; });
+  }, 100);
+  setTimeout(function() { clearInterval(checkExist); }, 5000);
+})();
+</script>
+
+
+<script>
+    let menu = document.getElementById('menu');
+    if (menu) {
+        
+        const scrollPosition = localStorage.getItem("menu-scroll-position");
+        if (scrollPosition) {
+            menu.scrollLeft = parseInt(scrollPosition, 10);
+        }
+        
+        menu.onscroll = function () {
+            localStorage.setItem("menu-scroll-position", menu.scrollLeft);
+        }
+    }
+
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener("click", function (e) {
+            e.preventDefault();
+            var id = this.getAttribute("href").substr(1);
+            if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView({
+                    behavior: "smooth"
+                });
+            } else {
+                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView();
+            }
+            if (id === "top") {
+                history.replaceState(null, null, " ");
+            } else {
+                history.pushState(null, null, `#${id}`);
+            }
+        });
+    });
+
+</script>
+<script>
+    var toplink = document.getElementById("top-link");
+    window.onscroll = function () {
+        const scrollThreshold = window.innerHeight;
+        if (document.body.scrollTop > scrollThreshold || document.documentElement.scrollTop > scrollThreshold) {
+            toplink.classList.remove("hidden");
+        } else {
+            toplink.classList.add("hidden");
+        }
+    };
+
+</script>
+<script>
+    document.getElementById("theme-toggle").addEventListener("click", () => {
+        const html = document.querySelector("html");
+        if (html.dataset.theme === "dark") {
+            html.dataset.theme = 'light';
+            localStorage.setItem("pref-theme", 'light');
+        } else {
+            html.dataset.theme = 'dark';
+            localStorage.setItem("pref-theme", 'dark');
+        }
+    })
+
+</script>
+</body>
+
+</html>

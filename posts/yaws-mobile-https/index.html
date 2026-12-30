@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="zh" dir="auto" data-theme="auto">
+
+<head><meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<meta name="robots" content="index, follow">
+<title>Yaws Mobile Https | 生命贵在运动</title>
+<meta name="keywords" content="Erlang, Yaws">
+<meta name="description" content="需要注意的几点：
+ca证书和user证书密码必须一致；
+默认配置的webserver，如果是直接文件路径则必须是get请求（不能是post请求）
+android、ios下载客户端文件前，需要先安装ca公钥证书">
+<meta name="author" content="">
+<link rel="canonical" href="http://liuweihua.cn/posts/yaws-mobile-https/">
+<link crossorigin="anonymous" href="/assets/css/stylesheet.d4ec3ca86b78a7e9905517fa96c1b342728722d020ff4d720743a2a99021ad3e.css" integrity="sha256-1Ow8qGt4p&#43;mQVRf6lsGzQnKHItAg/01yB0OiqZAhrT4=" rel="preload stylesheet" as="style">
+<link rel="icon" href="http://liuweihua.cn/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="http://liuweihua.cn/favicon-16x16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="http://liuweihua.cn/favicon-32x32.png">
+<link rel="apple-touch-icon" href="http://liuweihua.cn/apple-touch-icon.png">
+<link rel="mask-icon" href="http://liuweihua.cn/safari-pinned-tab.svg">
+<meta name="theme-color" content="#2e2e33">
+<meta name="msapplication-TileColor" content="#2e2e33">
+<link rel="alternate" hreflang="zh" href="http://liuweihua.cn/posts/yaws-mobile-https/">
+<noscript>
+    <style>
+        #theme-toggle,
+        .top-link {
+            display: none;
+        }
+
+    </style>
+    <style>
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --theme: rgb(29, 30, 32);
+                --entry: rgb(46, 46, 51);
+                --primary: rgb(218, 218, 219);
+                --secondary: rgb(155, 156, 157);
+                --tertiary: rgb(65, 66, 68);
+                --content: rgb(196, 196, 197);
+                --code-block-bg: rgb(46, 46, 51);
+                --code-bg: rgb(55, 56, 62);
+                --border: rgb(51, 51, 51);
+                color-scheme: dark;
+            }
+
+            .list {
+                background: var(--theme);
+            }
+
+            .toc {
+                background: var(--entry);
+            }
+        }
+
+    </style>
+</noscript>
+<script>
+    if (localStorage.getItem("pref-theme") === "dark") {
+        document.querySelector("html").dataset.theme = 'dark';
+    } else if (localStorage.getItem("pref-theme") === "light") {
+       document.querySelector("html").dataset.theme = 'light';
+    } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        document.querySelector("html").dataset.theme = 'dark';
+    } else {
+        document.querySelector("html").dataset.theme = 'light';
+    }
+
+</script><meta property="og:url" content="http://liuweihua.cn/posts/yaws-mobile-https/">
+  <meta property="og:site_name" content="生命贵在运动">
+  <meta property="og:title" content="Yaws Mobile Https">
+  <meta property="og:description" content="需要注意的几点： ca证书和user证书密码必须一致；
+默认配置的webserver，如果是直接文件路径则必须是get请求（不能是post请求）
+android、ios下载客户端文件前，需要先安装ca公钥证书">
+  <meta property="og:locale" content="zh_cn">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="posts">
+    <meta property="article:published_time" content="2015-08-13T00:00:00+08:00">
+    <meta property="article:modified_time" content="2015-08-13T00:00:00+08:00">
+    <meta property="article:tag" content="Erlang">
+    <meta property="article:tag" content="Yaws">
+
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Yaws Mobile Https">
+  <meta name="twitter:description" content="需要注意的几点： ca证书和user证书密码必须一致；
+默认配置的webserver，如果是直接文件路径则必须是get请求（不能是post请求）
+android、ios下载客户端文件前，需要先安装ca公钥证书">
+
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position":  1 ,
+      "name": "Posts",
+      "item": "http://liuweihua.cn/posts/"
+    }, 
+    {
+      "@type": "ListItem",
+      "position":  2 ,
+      "name": "Yaws Mobile Https",
+      "item": "http://liuweihua.cn/posts/yaws-mobile-https/"
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Yaws Mobile Https",
+  "name": "Yaws Mobile Https",
+  "description": "需要注意的几点： ca证书和user证书密码必须一致；\n默认配置的webserver，如果是直接文件路径则必须是get请求（不能是post请求）\nandroid、ios下载客户端文件前，需要先安装ca公钥证书\n",
+  "keywords": [
+    "Erlang", "Yaws"
+  ],
+  "articleBody": "需要注意的几点： ca证书和user证书密码必须一致；\n默认配置的webserver，如果是直接文件路径则必须是get请求（不能是post请求）\nandroid、ios下载客户端文件前，需要先安装ca公钥证书\n步骤： 安装并配置erlang、yaws基础环境包 制作https需要的证书 建立serial文件，输入序列号值，如010000000001，16进制)6字节存储的序列号 [root@mbank demoCA]# vim serial 建立index.txt文件 [root@mbank demoCA]# vim index.txt Linux下生成需要修改配置文件：/etc/pki/tls/openssl.cnf [ CA_default ] dir = ./cert 生成2048的CA证书私钥 openssl genrsa -des3 -out ca_private.key 2048 生成2048的服务器证书私钥 openssl genrsa -des3 -out server_private.key 2048 自签名生成CA根证书，有效期10年，PEM格式 openssl req -new -x509 -days 3650 -key ca_private.key -out ca.crt Country Name (2 letter code) [AU]:CN State or Province Name (full name) [Some-State]: BeiJing Locality Name (eg, city) []:BeiJing Organization Name (eg, company) [Internet Widgits Pty Ltd]: liuweihua.com Organizational Unit Name (eg, section) []:Inc Common Name (eg, YOUR name) []:127.0.0.1 Email Address []:weihua1986@gmail.com 生成服务器的P10（csr）证书请求，PEM格式 openssl req -new -key server_private.key -out server.csr Country Name (2 letter code) [AU]:CN State or Province Name (full name) [Some-State]:BeiJing Locality Name (eg, city) []:BeiJing Organization Name (eg, company) [Internet Widgits Pty Ltd]: blog.liuweihua.com Organizational Unit Name (eg, section) []:Inc Common Name (eg, YOUR name) []:127.0.0.1 Email Address []:weihua1986@gmail.com Please enter the following ‘extra’ attributes to be sent with your certificate request A challenge password []: An optional company name []: 使用本地模拟CA签发服务器公钥证书 openssl ca -days 3650 -in server.csr -out server.crt -cert ca.crt -keyfile ca_private.key 编写yaws.conf配置文件 logdir=log log_wrap_size=51200000 log_resolve_hostname=false port=443 listen=0.0.0.0 #listen_backlog=400000 docroot=www partial_post_size=102400000 auth_skip_docroot=true keyfile=security/https/server_private.key certfile=security/https/server.crt cacertfile=security/https/ca.crt verify=verify_none password=123456 编写启动脚本start.sh #!/bin/bash yaws--confyaws.conf--idtest--nametest--snametest--daemon 编写具体的下载页面和文件 \u003cahref=\"itms-services://?action=download-manifest\u0026url=https://127.0.0.1/ipad/test .plist\"\u003e点击下载\u003c/a\u003e \u003cahref=\"https://127.0.0.1/android/test.apk\"\u003e点击下载\u003c/a\u003e test.plist内容如下：\n\u003c?xml version=\"1.0\" encoding=\"UTF-8\"?\u003e \u003c!DOCTYPE plist PUBLIC \"-//Apple//DTD PLIST 1.0//EN\" \"http://www.apple.com/DTDs/PropertyList-1.0.dtd\"\u003e ",
+  "wordCount" : "714",
+  "inLanguage": "zh",
+  "datePublished": "2015-08-13T00:00:00+08:00",
+  "dateModified": "2015-08-13T00:00:00+08:00",
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "http://liuweihua.cn/posts/yaws-mobile-https/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "生命贵在运动",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "http://liuweihua.cn/favicon-32x32.png"
+    }
+  }
+}
+</script>
+</head>
+<body id="top">
+    <header class="header">
+    <nav class="header-nav">
+        <div class="logo">
+            <a href="http://liuweihua.cn/" accesskey="h" title="生命贵在运动 (Alt + H)">生命贵在运动</a>
+            <div class="logo-switches">
+                <button id="theme-toggle" class="theme-toggle" accesskey="t" title="(Alt + T)" aria-label="Toggle theme">
+                    <svg class="moon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                    <svg class="sun" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="5"></circle>
+                        <line x1="12" y1="1" x2="12" y2="3"></line>
+                        <line x1="12" y1="21" x2="12" y2="23"></line>
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                        <line x1="1" y1="12" x2="3" y2="12"></line>
+                        <line x1="21" y1="12" x2="23" y2="12"></line>
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                    </svg>
+                </button>
+            </div>
+        </div>
+        <ul id="menu" class="menu">
+            <li>
+                <a href="http://liuweihua.cn/" title="首页">
+                    <span>首页</span>
+                </a>
+            </li>
+            <li>
+                <a href="http://liuweihua.cn/posts/" title="文章">
+                    <span>文章</span>
+                </a>
+            </li>
+            <li>
+                <a href="http://liuweihua.cn/archives/" title="归档">
+                    <span>归档</span>
+                </a>
+            </li>
+            <li>
+                <a href="http://liuweihua.cn/posts/aboutme/" title="关于我">
+                    <span>关于我</span>
+                </a>
+            </li>
+            <li>
+                <a href="http://192.168.31.20" title="内网">
+                    <span>内网</span>&nbsp;
+                    <svg fill="none" shape-rendering="geometricPrecision" stroke="currentColor" stroke-linecap="round"
+                        stroke-linejoin="round" stroke-width="2.5" viewBox="0 0 24 24" height="12" width="12">
+                        <path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"></path>
+                        <path d="M15 3h6v6"></path>
+                        <path d="M10 14L21 3"></path>
+                    </svg>
+                </a>
+            </li>
+        </ul>
+    </nav>
+</header>
+<main class="main">
+
+<article class="post-single">
+  <header class="post-header">
+    
+    <h1 class="post-title entry-hint-parent">
+      Yaws Mobile Https
+    </h1>
+    <div class="post-meta"><span title='2015-08-13 00:00:00 +0800 CST'>2015-08-13</span>&nbsp;·&nbsp;<span>2 分钟</span>&nbsp;·&nbsp;<span>714 字</span>&nbsp;·&nbsp;<span id="busuanzi_container_page_pv">阅读<span id="busuanzi_value_page_pv"></span>次</span>
+
+</div>
+  </header> 
+  <div class="post-content md-content"><h1 id="需要注意的几点">需要注意的几点：<a hidden class="anchor" aria-hidden="true" href="#需要注意的几点">#</a></h1>
+<p>ca证书和user证书密码必须一致；<br>
+默认配置的webserver，如果是直接文件路径则必须是get请求（不能是post请求）<br>
+android、ios下载客户端文件前，需要先安装ca公钥证书</p>
+<h1 id="步骤">步骤：<a hidden class="anchor" aria-hidden="true" href="#步骤">#</a></h1>
+<h2 id="安装并配置erlangyaws基础环境包">安装并配置erlang、yaws基础环境包<a hidden class="anchor" aria-hidden="true" href="#安装并配置erlangyaws基础环境包">#</a></h2>
+<h2 id="制作https需要的证书">制作https需要的证书<a hidden class="anchor" aria-hidden="true" href="#制作https需要的证书">#</a></h2>
+<ol>
+<li>建立serial文件，输入序列号值，如010000000001，16进制)6字节存储的序列号</li>
+</ol>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-shell" data-lang="shell"><span style="display:flex;"><span><span style="color:#f92672">[</span>root@mbank demoCA<span style="color:#f92672">]</span><span style="color:#75715e"># vim serial</span>
+</span></span></code></pre></div><ol start="2">
+<li>建立index.txt文件</li>
+</ol>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-shell" data-lang="shell"><span style="display:flex;"><span><span style="color:#f92672">[</span>root@mbank demoCA<span style="color:#f92672">]</span><span style="color:#75715e"># vim index.txt</span>
+</span></span></code></pre></div><ol start="3">
+<li>Linux下生成需要修改配置文件：/etc/pki/tls/openssl.cnf</li>
+</ol>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>[ CA_default ]
+</span></span><span style="display:flex;"><span>dir = ./cert
+</span></span></code></pre></div><ol start="4">
+<li>生成2048的CA证书私钥</li>
+</ol>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-shell" data-lang="shell"><span style="display:flex;"><span>openssl genrsa -des3 -out ca_private.key <span style="color:#ae81ff">2048</span>
+</span></span></code></pre></div><ol start="5">
+<li>生成2048的服务器证书私钥</li>
+</ol>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-shell" data-lang="shell"><span style="display:flex;"><span>openssl genrsa -des3 -out server_private.key <span style="color:#ae81ff">2048</span>
+</span></span></code></pre></div><ol start="6">
+<li>自签名生成CA根证书，有效期10年，PEM格式</li>
+</ol>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-shell" data-lang="shell"><span style="display:flex;"><span>openssl req -new -x509 -days <span style="color:#ae81ff">3650</span> -key ca_private.key -out ca.crt
+</span></span><span style="display:flex;"><span>Country Name <span style="color:#f92672">(</span><span style="color:#ae81ff">2</span> letter code<span style="color:#f92672">)</span> <span style="color:#f92672">[</span>AU<span style="color:#f92672">]</span>:CN
+</span></span><span style="display:flex;"><span>State or Province Name <span style="color:#f92672">(</span>full name<span style="color:#f92672">)</span> <span style="color:#f92672">[</span>Some-State<span style="color:#f92672">]</span>: BeiJing
+</span></span><span style="display:flex;"><span>Locality Name <span style="color:#f92672">(</span>eg, city<span style="color:#f92672">)</span> <span style="color:#f92672">[]</span>:BeiJing
+</span></span><span style="display:flex;"><span>Organization Name <span style="color:#f92672">(</span>eg, company<span style="color:#f92672">)</span> <span style="color:#f92672">[</span>Internet Widgits Pty Ltd<span style="color:#f92672">]</span>: liuweihua.com
+</span></span><span style="display:flex;"><span>Organizational Unit Name <span style="color:#f92672">(</span>eg, section<span style="color:#f92672">)</span> <span style="color:#f92672">[]</span>:Inc
+</span></span><span style="display:flex;"><span>Common Name <span style="color:#f92672">(</span>eg, YOUR name<span style="color:#f92672">)</span> <span style="color:#f92672">[]</span>:127.0.0.1
+</span></span><span style="display:flex;"><span>Email Address <span style="color:#f92672">[]</span>:weihua1986@gmail.com
+</span></span></code></pre></div><ol start="7">
+<li>生成服务器的P10（csr）证书请求，PEM格式</li>
+</ol>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-shell" data-lang="shell"><span style="display:flex;"><span>openssl req -new -key server_private.key -out server.csr
+</span></span><span style="display:flex;"><span>Country Name <span style="color:#f92672">(</span><span style="color:#ae81ff">2</span> letter code<span style="color:#f92672">)</span> <span style="color:#f92672">[</span>AU<span style="color:#f92672">]</span>:CN
+</span></span><span style="display:flex;"><span>State or Province Name <span style="color:#f92672">(</span>full name<span style="color:#f92672">)</span> <span style="color:#f92672">[</span>Some-State<span style="color:#f92672">]</span>:BeiJing
+</span></span><span style="display:flex;"><span>Locality Name <span style="color:#f92672">(</span>eg, city<span style="color:#f92672">)</span> <span style="color:#f92672">[]</span>:BeiJing
+</span></span><span style="display:flex;"><span>Organization Name <span style="color:#f92672">(</span>eg, company<span style="color:#f92672">)</span> <span style="color:#f92672">[</span>Internet Widgits Pty Ltd<span style="color:#f92672">]</span>: blog.liuweihua.com
+</span></span><span style="display:flex;"><span>Organizational Unit Name <span style="color:#f92672">(</span>eg, section<span style="color:#f92672">)</span> <span style="color:#f92672">[]</span>:Inc
+</span></span><span style="display:flex;"><span>Common Name <span style="color:#f92672">(</span>eg, YOUR name<span style="color:#f92672">)</span> <span style="color:#f92672">[]</span>:127.0.0.1
+</span></span><span style="display:flex;"><span>Email Address <span style="color:#f92672">[]</span>:weihua1986@gmail.com
+</span></span><span style="display:flex;"><span>Please enter the following ‘extra’ attributes
+</span></span><span style="display:flex;"><span>to be sent with your certificate request
+</span></span><span style="display:flex;"><span>A challenge password <span style="color:#f92672">[]</span>:
+</span></span><span style="display:flex;"><span>An optional company name <span style="color:#f92672">[]</span>:
+</span></span></code></pre></div><ol start="8">
+<li>使用本地模拟CA签发服务器公钥证书</li>
+</ol>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-shell" data-lang="shell"><span style="display:flex;"><span>openssl ca -days <span style="color:#ae81ff">3650</span> -in server.csr -out server.crt -cert ca.crt -keyfile ca_private.key
+</span></span></code></pre></div><h2 id="编写yawsconf配置文件">编写yaws.conf配置文件<a hidden class="anchor" aria-hidden="true" href="#编写yawsconf配置文件">#</a></h2>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>logdir=log
+</span></span><span style="display:flex;"><span>log_wrap_size=51200000
+</span></span><span style="display:flex;"><span>log_resolve_hostname=false
+</span></span><span style="display:flex;"><span>&lt;server182.119.167.184&gt;
+</span></span><span style="display:flex;"><span>port=443
+</span></span><span style="display:flex;"><span>listen=0.0.0.0
+</span></span><span style="display:flex;"><span>#listen_backlog=400000
+</span></span><span style="display:flex;"><span>docroot=www
+</span></span><span style="display:flex;"><span>partial_post_size=102400000
+</span></span><span style="display:flex;"><span>auth_skip_docroot=true
+</span></span><span style="display:flex;"><span>&lt;ssl&gt;
+</span></span><span style="display:flex;"><span>keyfile=security/https/server_private.key
+</span></span><span style="display:flex;"><span>certfile=security/https/server.crt
+</span></span><span style="display:flex;"><span>cacertfile=security/https/ca.crt
+</span></span><span style="display:flex;"><span>verify=verify_none
+</span></span><span style="display:flex;"><span>password=123456
+</span></span><span style="display:flex;"><span>&lt;/ssl&gt;
+</span></span><span style="display:flex;"><span>&lt;/server&gt;
+</span></span></code></pre></div><h2 id="编写启动脚本startsh">编写启动脚本start.sh<a hidden class="anchor" aria-hidden="true" href="#编写启动脚本startsh">#</a></h2>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-shell" data-lang="shell"><span style="display:flex;"><span><span style="color:#75715e">#!/bin/bash
+</span></span></span><span style="display:flex;"><span>yaws--confyaws.conf--idtest--nametest--snametest--daemon
+</span></span></code></pre></div><h2 id="编写具体的下载页面和文件">编写具体的下载页面和文件<a hidden class="anchor" aria-hidden="true" href="#编写具体的下载页面和文件">#</a></h2>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-html" data-lang="html"><span style="display:flex;"><span>&lt;<span style="color:#f92672">ahref</span><span style="color:#960050;background-color:#1e0010">=&#34;</span><span style="color:#a6e22e">itms-services:</span><span style="color:#960050;background-color:#1e0010">//?</span><span style="color:#a6e22e">action</span><span style="color:#f92672">=</span><span style="color:#e6db74">download-manifest&amp;url=https://127.0.0.1/ipad/test</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#960050;background-color:#1e0010">.</span><span style="color:#a6e22e">plist</span><span style="color:#960050;background-color:#1e0010">&#34;</span>&gt;点击下载&lt;/<span style="color:#f92672">a</span>&gt;
+</span></span><span style="display:flex;"><span>&lt;<span style="color:#f92672">ahref</span><span style="color:#960050;background-color:#1e0010">=&#34;</span><span style="color:#a6e22e">https:</span><span style="color:#960050;background-color:#1e0010">//</span><span style="color:#a6e22e">127</span><span style="color:#960050;background-color:#1e0010">.</span><span style="color:#a6e22e">0</span><span style="color:#960050;background-color:#1e0010">.</span><span style="color:#a6e22e">0</span><span style="color:#960050;background-color:#1e0010">.</span><span style="color:#a6e22e">1</span><span style="color:#960050;background-color:#1e0010">/</span><span style="color:#a6e22e">android</span><span style="color:#960050;background-color:#1e0010">/</span><span style="color:#a6e22e">test</span><span style="color:#960050;background-color:#1e0010">.</span><span style="color:#a6e22e">apk</span><span style="color:#960050;background-color:#1e0010">&#34;</span>&gt;点击下载&lt;/<span style="color:#f92672">a</span>&gt;
+</span></span></code></pre></div><p>test.plist内容如下：</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-xml" data-lang="xml"><span style="display:flex;"><span><span style="color:#75715e">&lt;?xml version=&#34;1.0&#34; encoding=&#34;UTF-8&#34;?&gt;</span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">&lt;!DOCTYPE plist PUBLIC &#34;-//Apple//DTD PLIST 1.0//EN&#34; &#34;http://www.apple.com/DTDs/PropertyList-1.0.dtd&#34;&gt;</span>
+</span></span><span style="display:flex;"><span><span style="color:#f92672">&lt;plist</span> <span style="color:#a6e22e">version=</span><span style="color:#e6db74">&#34;1.0&#34;</span><span style="color:#f92672">&gt;</span>
+</span></span><span style="display:flex;"><span><span style="color:#f92672">&lt;dict&gt;</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#f92672">&lt;key&gt;</span>items<span style="color:#f92672">&lt;/key&gt;</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#f92672">&lt;array&gt;</span>
+</span></span><span style="display:flex;"><span>        <span style="color:#f92672">&lt;dict&gt;</span>
+</span></span><span style="display:flex;"><span>            <span style="color:#f92672">&lt;key&gt;</span>assets<span style="color:#f92672">&lt;/key&gt;</span>
+</span></span><span style="display:flex;"><span>            <span style="color:#f92672">&lt;array&gt;</span>
+</span></span><span style="display:flex;"><span>                <span style="color:#f92672">&lt;dict&gt;</span>
+</span></span><span style="display:flex;"><span>                    <span style="color:#f92672">&lt;key&gt;</span>kind<span style="color:#f92672">&lt;/key&gt;</span>
+</span></span><span style="display:flex;"><span>                    <span style="color:#f92672">&lt;string&gt;</span>software-package<span style="color:#f92672">&lt;/string&gt;</span>
+</span></span><span style="display:flex;"><span>                    <span style="color:#f92672">&lt;key&gt;</span>url<span style="color:#f92672">&lt;/key&gt;</span>
+</span></span><span style="display:flex;"><span>                    <span style="color:#f92672">&lt;string&gt;</span>https://127.0.0.1/ipad/test.ipa<span style="color:#f92672">&lt;/string&gt;</span>
+</span></span><span style="display:flex;"><span>                <span style="color:#f92672">&lt;/dict&gt;</span>
+</span></span><span style="display:flex;"><span>            <span style="color:#f92672">&lt;/array&gt;</span>
+</span></span><span style="display:flex;"><span>            <span style="color:#f92672">&lt;key&gt;</span>metadata<span style="color:#f92672">&lt;/key&gt;</span>
+</span></span><span style="display:flex;"><span>            <span style="color:#f92672">&lt;dict&gt;</span>
+</span></span><span style="display:flex;"><span>                <span style="color:#f92672">&lt;key&gt;</span>bundle-identifier<span style="color:#f92672">&lt;/key&gt;</span>
+</span></span><span style="display:flex;"><span>                <span style="color:#f92672">&lt;string&gt;</span>com.liuweihua.test<span style="color:#f92672">&lt;/string&gt;</span>
+</span></span><span style="display:flex;"><span>                <span style="color:#f92672">&lt;key&gt;</span>bundle-version<span style="color:#f92672">&lt;/key&gt;</span>
+</span></span><span style="display:flex;"><span>                <span style="color:#f92672">&lt;string&gt;</span>1.0.0<span style="color:#f92672">&lt;/string&gt;</span>
+</span></span><span style="display:flex;"><span>                <span style="color:#f92672">&lt;key&gt;</span>kind<span style="color:#f92672">&lt;/key&gt;</span>
+</span></span><span style="display:flex;"><span>                <span style="color:#f92672">&lt;string&gt;</span>software<span style="color:#f92672">&lt;/string&gt;</span>
+</span></span><span style="display:flex;"><span>                <span style="color:#f92672">&lt;key&gt;</span>title<span style="color:#f92672">&lt;/key&gt;</span>
+</span></span><span style="display:flex;"><span>                <span style="color:#f92672">&lt;string&gt;</span>TEST<span style="color:#f92672">&lt;/string&gt;</span>
+</span></span><span style="display:flex;"><span>            <span style="color:#f92672">&lt;/dict&gt;</span>
+</span></span><span style="display:flex;"><span>        <span style="color:#f92672">&lt;/dict&gt;</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#f92672">&lt;/array&gt;</span>
+</span></span><span style="display:flex;"><span><span style="color:#f92672">&lt;/dict&gt;</span>
+</span></span><span style="display:flex;"><span><span style="color:#f92672">&lt;/plist&gt;</span>
+</span></span></code></pre></div>
+
+  </div>
+
+  <footer class="post-footer">
+    <ul class="post-tags">
+      <li><a href="http://liuweihua.cn/tags/erlang/">Erlang</a></li>
+      <li><a href="http://liuweihua.cn/tags/yaws/">Yaws</a></li>
+    </ul>
+  </footer><div id="waline"></div>
+<link rel="stylesheet" href="https://unpkg.com/@waline/client@v3/dist/waline.css" />
+
+<script type="module">
+import { init } from 'https://unpkg.com/@waline/client@v3/dist/waline.js';
+
+init({
+  el: '#waline',
+  serverURL: "https://blog.liuweihua.cn:10443/comment",
+  lang: "zh",
+  dark: 'auto',
+  pageview:  false ,
+  locale: {
+    placeholder: '来都来了，说点什么吧...',
+    anonymous: '匿名',
+    sofa: '还没有评论，快来抢沙发吧~',
+  },
+  requiredMeta: ['nick', 'mail'],
+  login: 'disable',
+  wordLimit: 1000,
+  pageSize: 10,
+  imageUploader: false,
+});
+</script>
+
+</article>
+    </main>
+    
+<footer class="footer">
+        <span>&copy; 2026 <a href="http://liuweihua.cn/">生命贵在运动</a></span> · 
+
+    <span>
+        Powered by
+        <a href="https://gohugo.io/" rel="noopener noreferrer" target="_blank">Hugo</a> &
+        <a href="https://github.com/adityatelange/hugo-PaperMod/" rel="noopener" target="_blank">PaperMod</a>
+    </span>
+</footer>
+<a href="#top" id="top-link" class="top-link hidden" aria-label="go to top" title="Go to Top (Alt + G)" accesskey="g">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevrons-up">
+        <polyline points="17 11 12 6 7 11"></polyline>
+        <polyline points="17 18 12 13 7 18"></polyline>
+    </svg>
+</a>
+
+<div class="footer-stats">
+  <div class="footer-stats-line">
+    本博客已稳定运行 <span class="stats-number">173</span>天<span class="stats-number">5</span>小时<span class="stats-number">49</span>分钟
+  </div>
+  <div class="footer-stats-line">
+    发布了 <span class="stats-number">28</span> 篇文章 | 共 <span class="stats-number">46.9K</span> 字
+  </div>
+  <div class="footer-stats-line">
+    <span id="busuanzi_container_site_pv">本站总访问量 <span id="busuanzi_value_site_pv" class="stats-number"></span> 次</span>
+    <span class="stats-separator">|</span>
+    <span id="busuanzi_container_site_uv">总访客数 <span id="busuanzi_value_site_uv" class="stats-number"></span> 人</span>
+  </div>
+</div>
+
+<script async src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script><script>
+(function() {
+  var checkExist = setInterval(function() {
+    var pv = document.getElementById("busuanzi_value_site_pv");
+    if (pv && pv.textContent && pv.textContent.trim() !== "") {
+      clearInterval(checkExist);
+      return;
+    }
+    var containers = document.querySelectorAll('[id^="busuanzi_container"]');
+    containers.forEach(function(el) { el.style.display = "none"; });
+  }, 100);
+  setTimeout(function() { clearInterval(checkExist); }, 5000);
+})();
+</script>
+
+
+<script>
+    let menu = document.getElementById('menu');
+    if (menu) {
+        
+        const scrollPosition = localStorage.getItem("menu-scroll-position");
+        if (scrollPosition) {
+            menu.scrollLeft = parseInt(scrollPosition, 10);
+        }
+        
+        menu.onscroll = function () {
+            localStorage.setItem("menu-scroll-position", menu.scrollLeft);
+        }
+    }
+
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener("click", function (e) {
+            e.preventDefault();
+            var id = this.getAttribute("href").substr(1);
+            if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView({
+                    behavior: "smooth"
+                });
+            } else {
+                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView();
+            }
+            if (id === "top") {
+                history.replaceState(null, null, " ");
+            } else {
+                history.pushState(null, null, `#${id}`);
+            }
+        });
+    });
+
+</script>
+<script>
+    var toplink = document.getElementById("top-link");
+    window.onscroll = function () {
+        const scrollThreshold = window.innerHeight;
+        if (document.body.scrollTop > scrollThreshold || document.documentElement.scrollTop > scrollThreshold) {
+            toplink.classList.remove("hidden");
+        } else {
+            toplink.classList.add("hidden");
+        }
+    };
+
+</script>
+<script>
+    document.getElementById("theme-toggle").addEventListener("click", () => {
+        const html = document.querySelector("html");
+        if (html.dataset.theme === "dark") {
+            html.dataset.theme = 'light';
+            localStorage.setItem("pref-theme", 'light');
+        } else {
+            html.dataset.theme = 'dark';
+            localStorage.setItem("pref-theme", 'dark');
+        }
+    })
+
+</script>
+</body>
+
+</html>

@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="zh" dir="auto" data-theme="auto">
+
+<head><meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<meta name="robots" content="index, follow">
+<title>彻底搞懂大端序与小端序（Big-Endian / Little-Endian） | 生命贵在运动</title>
+<meta name="keywords" content="字节序">
+<meta name="description" content="
+技术标签：计算机系统 · 字节序 · 内存布局 · 网络字节序 · 跨平台
+难度：★★☆☆☆
+一句话结论：大端序把高位字节放在低地址，小端序把低位字节放在低地址；x86/ARM 通常是小端，网络传输用大端（网络字节序）。">
+<meta name="author" content="">
+<link rel="canonical" href="http://liuweihua.cn/posts/che-di-gao-dong-da-duan-xu-yu-xiao-duan-xu-big-endian-little-endian/">
+<link crossorigin="anonymous" href="/assets/css/stylesheet.d4ec3ca86b78a7e9905517fa96c1b342728722d020ff4d720743a2a99021ad3e.css" integrity="sha256-1Ow8qGt4p&#43;mQVRf6lsGzQnKHItAg/01yB0OiqZAhrT4=" rel="preload stylesheet" as="style">
+<link rel="icon" href="http://liuweihua.cn/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="http://liuweihua.cn/favicon-16x16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="http://liuweihua.cn/favicon-32x32.png">
+<link rel="apple-touch-icon" href="http://liuweihua.cn/apple-touch-icon.png">
+<link rel="mask-icon" href="http://liuweihua.cn/safari-pinned-tab.svg">
+<meta name="theme-color" content="#2e2e33">
+<meta name="msapplication-TileColor" content="#2e2e33">
+<link rel="alternate" hreflang="zh" href="http://liuweihua.cn/posts/che-di-gao-dong-da-duan-xu-yu-xiao-duan-xu-big-endian-little-endian/">
+<noscript>
+    <style>
+        #theme-toggle,
+        .top-link {
+            display: none;
+        }
+
+    </style>
+    <style>
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --theme: rgb(29, 30, 32);
+                --entry: rgb(46, 46, 51);
+                --primary: rgb(218, 218, 219);
+                --secondary: rgb(155, 156, 157);
+                --tertiary: rgb(65, 66, 68);
+                --content: rgb(196, 196, 197);
+                --code-block-bg: rgb(46, 46, 51);
+                --code-bg: rgb(55, 56, 62);
+                --border: rgb(51, 51, 51);
+                color-scheme: dark;
+            }
+
+            .list {
+                background: var(--theme);
+            }
+
+            .toc {
+                background: var(--entry);
+            }
+        }
+
+    </style>
+</noscript>
+<script>
+    if (localStorage.getItem("pref-theme") === "dark") {
+        document.querySelector("html").dataset.theme = 'dark';
+    } else if (localStorage.getItem("pref-theme") === "light") {
+       document.querySelector("html").dataset.theme = 'light';
+    } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        document.querySelector("html").dataset.theme = 'dark';
+    } else {
+        document.querySelector("html").dataset.theme = 'light';
+    }
+
+</script><meta property="og:url" content="http://liuweihua.cn/posts/che-di-gao-dong-da-duan-xu-yu-xiao-duan-xu-big-endian-little-endian/">
+  <meta property="og:site_name" content="生命贵在运动">
+  <meta property="og:title" content="彻底搞懂大端序与小端序（Big-Endian / Little-Endian）">
+  <meta property="og:description" content="技术标签：计算机系统 · 字节序 · 内存布局 · 网络字节序 · 跨平台
+难度：★★☆☆☆
+一句话结论：大端序把高位字节放在低地址，小端序把低位字节放在低地址；x86/ARM 通常是小端，网络传输用大端（网络字节序）。">
+  <meta property="og:locale" content="zh_cn">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="posts">
+    <meta property="article:published_time" content="2019-09-14T00:00:00+08:00">
+    <meta property="article:modified_time" content="2019-09-14T00:00:00+08:00">
+    <meta property="article:tag" content="字节序">
+
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="彻底搞懂大端序与小端序（Big-Endian / Little-Endian）">
+  <meta name="twitter:description" content="技术标签：计算机系统 · 字节序 · 内存布局 · 网络字节序 · 跨平台
+难度：★★☆☆☆
+一句话结论：大端序把高位字节放在低地址，小端序把低位字节放在低地址；x86/ARM 通常是小端，网络传输用大端（网络字节序）。">
+
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position":  1 ,
+      "name": "Posts",
+      "item": "http://liuweihua.cn/posts/"
+    }, 
+    {
+      "@type": "ListItem",
+      "position":  2 ,
+      "name": "彻底搞懂大端序与小端序（Big-Endian / Little-Endian）",
+      "item": "http://liuweihua.cn/posts/che-di-gao-dong-da-duan-xu-yu-xiao-duan-xu-big-endian-little-endian/"
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "彻底搞懂大端序与小端序（Big-Endian / Little-Endian）",
+  "name": "彻底搞懂大端序与小端序（Big-Endian \/ Little-Endian）",
+  "description": " 技术标签：计算机系统 · 字节序 · 内存布局 · 网络字节序 · 跨平台\n难度：★★☆☆☆\n一句话结论：大端序把高位字节放在低地址，小端序把低位字节放在低地址；x86/ARM 通常是小端，网络传输用大端（网络字节序）。\n",
+  "keywords": [
+    "字节序"
+  ],
+  "articleBody": " 技术标签：计算机系统 · 字节序 · 内存布局 · 网络字节序 · 跨平台\n难度：★★☆☆☆\n一句话结论：大端序把高位字节放在低地址，小端序把低位字节放在低地址；x86/ARM 通常是小端，网络传输用大端（网络字节序）。\n一、为什么字节序值得深入理解 理解字节序，关键在于搞清楚以下几点：\n你是否理解数据在内存中的真实存储方式（而非逻辑表示）； 你是否知道跨平台/跨网络传输时字节序不一致会导致什么问题； 你是否会在实际编码中正确处理字节序（如网络编程、二进制协议、文件解析）。 字节序问题在地道的系统编程、网络编程、嵌入式开发中天天遇到，是\"基础扎实\"的重要标志。\n二、核心概念 2.1 什么是字节序 一个多字节数据（如 32 位整数 0x12345678）在内存中占据 4 个字节。字节序指的是这 4 个字节在内存地址中排列的顺序。\n先明确两个概念：\n高位字节 / 低位字节：按数值的权重看。0x12345678 中，0x12 是最高位字节（MSB），0x78 是最低位字节（LSB）。 高地址 / 低地址：内存地址的数值大小。地址数值小的叫低地址，大的叫高地址。 2.2 大端 vs 小端 以 0x12345678 存放在起始地址 0x1000 为例：\n【大端序 Big-Endian】高位字节存低地址 地址: 0x1000 0x1001 0x1002 0x1003 数据: 12 34 56 78 (MSB) (LSB) 【小端序 Little-Endian】低位字节存低地址 地址: 0x1000 0x1001 0x1002 0x1003 数据: 78 56 34 12 (LSB) (MSB) 记忆口诀：\n大端：\"高对低\"——高位字节对低地址（符合人类阅读习惯，从左往右读就是数值本身）； 小端：\"低对低\"——低位字节对低地址（x86 架构采用）。 \"endian\" 一词源于《格列佛游记》中小人国吃鸡蛋该从大头还是小头敲开之争，由 Danny Cohen 1980 年引入计算机领域。\n三、为什么会有大小端之争 3.1 大端的优势 内存中的字节顺序与书写顺序一致，便于人阅读和调试； 符号位在最低地址，判断正负只需看第一个字节的最高位。 3.2 小端的优势 进行类型转换（如 int 转 char）时，取低地址字节即可，效率更高； 加法、减法等运算从低位开始，小端序让低位字节位于低地址，符合 CPU 运算顺序； 这是 x86 架构选择小端的重要原因。 3.3 常见架构的字节序 架构 字节序 x86 / x86-64（Intel、AMD） 小端 ARM（默认） 小端（可配置为大端） MIPS、PowerPC 可配置（双端） 网络协议（TCP/IP） 大端（网络字节序） Java 虚拟机 大端 四、如何判断当前机器的字节序 4.1 C 语言：联合体法（经典） #include int check_endian() { union { int i; char c; } un; un.i = 1; // 0x00000001 // 如果低地址存放的是 01（低位字节），则是小端 return un.c == 1 ? 1 : 0; // 1=小端, 0=大端 } int main() { printf(\"%s\\n\", check_endian() ? \"Little-Endian\" : \"Big-Endian\"); return 0; } 原理：联合体成员共享同一块内存。写入 int i = 1 后，用 char c 读取最低地址的 1 个字节。若是小端，读到 0x01；若是大端，读到 0x00。\n4.2 指针法 int x = 1; if (*(char *)\u0026x == 1) printf(\"Little-Endian\\n\"); else printf(\"Big-Endian\\n\"); 4.3 查看完整字节序列 int value = 0x12345678; unsigned char *p = (unsigned char *)\u0026value; for (int i = 0; i \u003c 4; i++) printf(\"%02x \", p[i]); // 小端输出: 78 56 34 12；大端输出: 12 34 56 78 五、网络字节序：_SIZE 为什么是大端 不同机器的字节序不同，如果直接把内存数据发到网络上，对端可能解析错误。为此 TCP/IP 协议栈规定统一使用大端序作为网络字节序（Network Byte Order）。\n发送方：主机字节序 → 网络字节序（大端）\n接收方：网络字节序（大端） → 主机字节序\n5.1 转换函数 #include uint32_t htonl(uint32_t hostlong); // host to network long (32位) uint16_t htons(uint16_t hostshort); // host to network short (16位) uint32_t ntohl(uint32_t netlong); // network to host long uint16_t ntohs(uint16_t netshort); // network to host short 记忆：h=host，n=network，s=short(16位)，l=long(32位)。\n5.2 实战示例：网络编程中必须转换 struct sockaddr_in addr; addr.sin_family = AF_INET; addr.sin_port = htons(8080); // 端口必须转网络字节序 addr.sin_addr.s_addr = htonl(INADDR_ANY); // IP 地址（32位）也要转 // inet_pton / inet_ntop 内部已处理字节序转换 inet_pton(AF_INET, \"192.168.1.1\", \u0026addr.sin_addr); 坑点：如果在小端机器上忘了 htons，端口 8080（0x1F90）会被对端解读成 0x901F = 36895，连接直接失败。这类 bug 在跨平台开发中非常隐蔽。\n六、常见问题解答 Q1：什么是大小端？\n大小端是多字节数据在计算机内存中字节排列的顺序。大端序把高位字节存放在低地址，小端序把低位字节存放在低地址。x86 是小端，网络字节序是大端。\nQ2：如何用一段代码判断机器是大端还是小端？\n用联合体：union { int i; char c; } u; u.i = 1; 若 u.c == 1 则是小端，否则大端。（原理见上文）\nQ3：为什么需要网络字节序？\n不同架构的主机字节序不同，直接传输二进制数据会导致对端解析错误。TCP/IP 规定统一用大端作为网络字节序，收发双方通过 htons/htonl/ntohs/ntohl 转换。\nQ4：大小端会影响哪些场景？\n① 网络编程（端口、IP）；② 二进制文件/协议解析（如图片格式、自定义协议）；③ 跨平台数据交换；④ 嵌入式与硬件寄存器交互。单字节数据（如 char）不受影响。\nQ5：htons 在小端机器和大端机器上分别做了什么？\n小端机器上做字节序反转（转成大端）；大端机器上什么都不做（因为本机序已是网络序）。这让同一份代码在不同平台上都能正确工作。\nQ6：位域（bit-field）是否受字节序影响？\n会。位域在不同字节序的机器上内存布局不同，是跨平台移植的经典陷阱，网络协议中应避免使用位域，改用显式的掩码和移位操作。\n七、总结 大端：高位字节在低地址；小端：低位字节在低地址。 判断方法：联合体写入 1，看最低地址字节是否为 1。 网络字节序 = 大端，编程时用 htons/htonl/ntohs/ntohl 转换。 记住：n 代表网络（大端），h 代表主机，函数名直接说明了转换方向。 ",
+  "wordCount" : "2130",
+  "inLanguage": "zh",
+  "datePublished": "2019-09-14T00:00:00+08:00",
+  "dateModified": "2019-09-14T00:00:00+08:00",
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "http://liuweihua.cn/posts/che-di-gao-dong-da-duan-xu-yu-xiao-duan-xu-big-endian-little-endian/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "生命贵在运动",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "http://liuweihua.cn/favicon-32x32.png"
+    }
+  }
+}
+</script>
+</head>
+<body id="top">
+    <header class="header">
+    <nav class="header-nav">
+        <div class="logo">
+            <a href="http://liuweihua.cn/" accesskey="h" title="生命贵在运动 (Alt + H)">生命贵在运动</a>
+            <div class="logo-switches">
+                <button id="theme-toggle" class="theme-toggle" accesskey="t" title="(Alt + T)" aria-label="Toggle theme">
+                    <svg class="moon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                    <svg class="sun" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="5"></circle>
+                        <line x1="12" y1="1" x2="12" y2="3"></line>
+                        <line x1="12" y1="21" x2="12" y2="23"></line>
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                        <line x1="1" y1="12" x2="3" y2="12"></line>
+                        <line x1="21" y1="12" x2="23" y2="12"></line>
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                    </svg>
+                </button>
+            </div>
+        </div>
+        <ul id="menu" class="menu">
+            <li>
+                <a href="http://liuweihua.cn/" title="首页">
+                    <span>首页</span>
+                </a>
+            </li>
+            <li>
+                <a href="http://liuweihua.cn/posts/" title="文章">
+                    <span>文章</span>
+                </a>
+            </li>
+            <li>
+                <a href="http://liuweihua.cn/archives/" title="归档">
+                    <span>归档</span>
+                </a>
+            </li>
+            <li>
+                <a href="http://liuweihua.cn/posts/aboutme/" title="关于我">
+                    <span>关于我</span>
+                </a>
+            </li>
+            <li>
+                <a href="http://192.168.31.20" title="内网">
+                    <span>内网</span>&nbsp;
+                    <svg fill="none" shape-rendering="geometricPrecision" stroke="currentColor" stroke-linecap="round"
+                        stroke-linejoin="round" stroke-width="2.5" viewBox="0 0 24 24" height="12" width="12">
+                        <path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"></path>
+                        <path d="M15 3h6v6"></path>
+                        <path d="M10 14L21 3"></path>
+                    </svg>
+                </a>
+            </li>
+        </ul>
+    </nav>
+</header>
+<main class="main">
+
+<article class="post-single">
+  <header class="post-header">
+    
+    <h1 class="post-title entry-hint-parent">
+      彻底搞懂大端序与小端序（Big-Endian / Little-Endian）
+    </h1>
+    <div class="post-meta"><span title='2019-09-14 00:00:00 +0800 CST'>2019-09-14</span>&nbsp;·&nbsp;<span>5 分钟</span>&nbsp;·&nbsp;<span>2130 字</span>&nbsp;·&nbsp;<span id="busuanzi_container_page_pv">阅读<span id="busuanzi_value_page_pv"></span>次</span>
+
+</div>
+  </header> 
+  <div class="post-content md-content"><blockquote>
+<p><strong>技术标签</strong>：计算机系统 · 字节序 · 内存布局 · 网络字节序 · 跨平台<br>
+<strong>难度</strong>：★★☆☆☆<br>
+<strong>一句话结论</strong>：<strong>大端序把高位字节放在低地址，小端序把低位字节放在低地址；x86/ARM 通常是小端，网络传输用大端（网络字节序）。</strong></p>
+</blockquote>
+<hr>
+<h2 id="一为什么字节序值得深入理解">一、为什么字节序值得深入理解<a hidden class="anchor" aria-hidden="true" href="#一为什么字节序值得深入理解">#</a></h2>
+<p>理解字节序，关键在于搞清楚以下几点：</p>
+<ol>
+<li>你是否理解<strong>数据在内存中的真实存储方式</strong>（而非逻辑表示）；</li>
+<li>你是否知道<strong>跨平台/跨网络传输</strong>时字节序不一致会导致什么问题；</li>
+<li>你是否会在实际编码中正确处理字节序（如网络编程、二进制协议、文件解析）。</li>
+</ol>
+<p>字节序问题在地道的系统编程、网络编程、嵌入式开发中天天遇到，是&quot;基础扎实&quot;的重要标志。</p>
+<hr>
+<h2 id="二核心概念">二、核心概念<a hidden class="anchor" aria-hidden="true" href="#二核心概念">#</a></h2>
+<h3 id="21-什么是字节序">2.1 什么是字节序<a hidden class="anchor" aria-hidden="true" href="#21-什么是字节序">#</a></h3>
+<p>一个多字节数据（如 32 位整数 <code>0x12345678</code>）在内存中占据 4 个字节。<strong>字节序</strong>指的是这 4 个字节在内存地址中<strong>排列的顺序</strong>。</p>
+<p>先明确两个概念：</p>
+<ul>
+<li><strong>高位字节 / 低位字节</strong>：按数值的权重看。<code>0x12345678</code> 中，<code>0x12</code> 是最高位字节（MSB），<code>0x78</code> 是最低位字节（LSB）。</li>
+<li><strong>高地址 / 低地址</strong>：内存地址的数值大小。地址数值小的叫低地址，大的叫高地址。</li>
+</ul>
+<h3 id="22-大端-vs-小端">2.2 大端 vs 小端<a hidden class="anchor" aria-hidden="true" href="#22-大端-vs-小端">#</a></h3>
+<p>以 <code>0x12345678</code> 存放在起始地址 <code>0x1000</code> 为例：</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>【大端序 Big-Endian】高位字节存低地址
+</span></span><span style="display:flex;"><span>地址:   0x1000  0x1001  0x1002  0x1003
+</span></span><span style="display:flex;"><span>数据:     12      34      56      78
+</span></span><span style="display:flex;"><span>        (MSB)                    (LSB)
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>【小端序 Little-Endian】低位字节存低地址
+</span></span><span style="display:flex;"><span>地址:   0x1000  0x1001  0x1002  0x1003
+</span></span><span style="display:flex;"><span>数据:     78      56      34      12
+</span></span><span style="display:flex;"><span>        (LSB)                    (MSB)
+</span></span></code></pre></div><p>记忆口诀：</p>
+<ul>
+<li><strong>大端</strong>：&quot;高对低&quot;——高位字节对低地址（符合人类阅读习惯，从左往右读就是数值本身）；</li>
+<li><strong>小端</strong>：&quot;低对低&quot;——低位字节对低地址（x86 架构采用）。</li>
+</ul>
+<blockquote>
+<p>&quot;endian&quot; 一词源于《格列佛游记》中小人国吃鸡蛋该从大头还是小头敲开之争，由 Danny Cohen 1980 年引入计算机领域。</p>
+</blockquote>
+<hr>
+<h2 id="三为什么会有大小端之争">三、为什么会有大小端之争<a hidden class="anchor" aria-hidden="true" href="#三为什么会有大小端之争">#</a></h2>
+<h3 id="31-大端的优势">3.1 大端的优势<a hidden class="anchor" aria-hidden="true" href="#31-大端的优势">#</a></h3>
+<ul>
+<li>内存中的字节顺序与书写顺序一致，便于<strong>人阅读和调试</strong>；</li>
+<li>符号位在最低地址，判断正负只需看第一个字节的最高位。</li>
+</ul>
+<h3 id="32-小端的优势">3.2 小端的优势<a hidden class="anchor" aria-hidden="true" href="#32-小端的优势">#</a></h3>
+<ul>
+<li>进行类型转换（如 <code>int</code> 转 <code>char</code>）时，取低地址字节即可，<strong>效率更高</strong>；</li>
+<li>加法、减法等运算从低位开始，小端序让低位字节位于低地址，<strong>符合 CPU 运算顺序</strong>；</li>
+<li>这是 x86 架构选择小端的重要原因。</li>
+</ul>
+<h3 id="33-常见架构的字节序">3.3 常见架构的字节序<a hidden class="anchor" aria-hidden="true" href="#33-常见架构的字节序">#</a></h3>
+<table>
+  <thead>
+      <tr>
+          <th>架构</th>
+          <th>字节序</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td>x86 / x86-64（Intel、AMD）</td>
+          <td>小端</td>
+      </tr>
+      <tr>
+          <td>ARM（默认）</td>
+          <td>小端（可配置为大端）</td>
+      </tr>
+      <tr>
+          <td>MIPS、PowerPC</td>
+          <td>可配置（双端）</td>
+      </tr>
+      <tr>
+          <td>网络协议（TCP/IP）</td>
+          <td>大端（网络字节序）</td>
+      </tr>
+      <tr>
+          <td>Java 虚拟机</td>
+          <td>大端</td>
+      </tr>
+  </tbody>
+</table>
+<hr>
+<h2 id="四如何判断当前机器的字节序">四、如何判断当前机器的字节序<a hidden class="anchor" aria-hidden="true" href="#四如何判断当前机器的字节序">#</a></h2>
+<h3 id="41-c-语言联合体法经典">4.1 C 语言：联合体法（经典）<a hidden class="anchor" aria-hidden="true" href="#41-c-语言联合体法经典">#</a></h3>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-c" data-lang="c"><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&lt;stdio.h&gt;</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">int</span> <span style="color:#a6e22e">check_endian</span>() {
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">union</span> {
+</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">int</span>   i;
+</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">char</span>  c;
+</span></span><span style="display:flex;"><span>    } un;
+</span></span><span style="display:flex;"><span>    un.i <span style="color:#f92672">=</span> <span style="color:#ae81ff">1</span>;              <span style="color:#75715e">// 0x00000001
+</span></span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// 如果低地址存放的是 01（低位字节），则是小端
+</span></span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">return</span> un.c <span style="color:#f92672">==</span> <span style="color:#ae81ff">1</span> <span style="color:#f92672">?</span> <span style="color:#ae81ff">1</span> <span style="color:#f92672">:</span> <span style="color:#ae81ff">0</span>;   <span style="color:#75715e">// 1=小端, 0=大端
+</span></span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">int</span> <span style="color:#a6e22e">main</span>() {
+</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">printf</span>(<span style="color:#e6db74">&#34;%s</span><span style="color:#ae81ff">\n</span><span style="color:#e6db74">&#34;</span>, <span style="color:#a6e22e">check_endian</span>() <span style="color:#f92672">?</span> <span style="color:#e6db74">&#34;Little-Endian&#34;</span> <span style="color:#f92672">:</span> <span style="color:#e6db74">&#34;Big-Endian&#34;</span>);
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">return</span> <span style="color:#ae81ff">0</span>;
+</span></span><span style="display:flex;"><span>}
+</span></span></code></pre></div><p><strong>原理</strong>：联合体成员共享同一块内存。写入 <code>int i = 1</code> 后，用 <code>char c</code> 读取最低地址的 1 个字节。若是小端，读到 <code>0x01</code>；若是大端，读到 <code>0x00</code>。</p>
+<h3 id="42-指针法">4.2 指针法<a hidden class="anchor" aria-hidden="true" href="#42-指针法">#</a></h3>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-c" data-lang="c"><span style="display:flex;"><span><span style="color:#66d9ef">int</span> x <span style="color:#f92672">=</span> <span style="color:#ae81ff">1</span>;
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">if</span> (<span style="color:#f92672">*</span>(<span style="color:#66d9ef">char</span> <span style="color:#f92672">*</span>)<span style="color:#f92672">&amp;</span>x <span style="color:#f92672">==</span> <span style="color:#ae81ff">1</span>)
+</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">printf</span>(<span style="color:#e6db74">&#34;Little-Endian</span><span style="color:#ae81ff">\n</span><span style="color:#e6db74">&#34;</span>);
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">else</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">printf</span>(<span style="color:#e6db74">&#34;Big-Endian</span><span style="color:#ae81ff">\n</span><span style="color:#e6db74">&#34;</span>);
+</span></span></code></pre></div><h3 id="43-查看完整字节序列">4.3 查看完整字节序列<a hidden class="anchor" aria-hidden="true" href="#43-查看完整字节序列">#</a></h3>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-c" data-lang="c"><span style="display:flex;"><span><span style="color:#66d9ef">int</span> value <span style="color:#f92672">=</span> <span style="color:#ae81ff">0x12345678</span>;
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">unsigned</span> <span style="color:#66d9ef">char</span> <span style="color:#f92672">*</span>p <span style="color:#f92672">=</span> (<span style="color:#66d9ef">unsigned</span> <span style="color:#66d9ef">char</span> <span style="color:#f92672">*</span>)<span style="color:#f92672">&amp;</span>value;
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">for</span> (<span style="color:#66d9ef">int</span> i <span style="color:#f92672">=</span> <span style="color:#ae81ff">0</span>; i <span style="color:#f92672">&lt;</span> <span style="color:#ae81ff">4</span>; i<span style="color:#f92672">++</span>)
+</span></span><span style="display:flex;"><span>    <span style="color:#a6e22e">printf</span>(<span style="color:#e6db74">&#34;%02x &#34;</span>, p[i]);   <span style="color:#75715e">// 小端输出: 78 56 34 12；大端输出: 12 34 56 78
+</span></span></span></code></pre></div><hr>
+<h2 id="五网络字节序_size-为什么是大端">五、网络字节序：_SIZE 为什么是大端<a hidden class="anchor" aria-hidden="true" href="#五网络字节序_size-为什么是大端">#</a></h2>
+<p>不同机器的字节序不同，如果直接把内存数据发到网络上，对端可能解析错误。为此 TCP/IP 协议栈规定统一使用<strong>大端序</strong>作为<strong>网络字节序（Network Byte Order）</strong>。</p>
+<p>发送方：主机字节序 → 网络字节序（大端）<br>
+接收方：网络字节序（大端） → 主机字节序</p>
+<h3 id="51-转换函数">5.1 转换函数<a hidden class="anchor" aria-hidden="true" href="#51-转换函数">#</a></h3>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-c" data-lang="c"><span style="display:flex;"><span><span style="color:#75715e">#include</span> <span style="color:#75715e">&lt;arpa/inet.h&gt;</span><span style="color:#75715e">
+</span></span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">uint32_t</span> <span style="color:#a6e22e">htonl</span>(<span style="color:#66d9ef">uint32_t</span> hostlong);  <span style="color:#75715e">// host to network long  (32位)
+</span></span></span><span style="display:flex;"><span><span style="color:#66d9ef">uint16_t</span> <span style="color:#a6e22e">htons</span>(<span style="color:#66d9ef">uint16_t</span> hostshort); <span style="color:#75715e">// host to network short (16位)
+</span></span></span><span style="display:flex;"><span><span style="color:#66d9ef">uint32_t</span> <span style="color:#a6e22e">ntohl</span>(<span style="color:#66d9ef">uint32_t</span> netlong);   <span style="color:#75715e">// network to host long
+</span></span></span><span style="display:flex;"><span><span style="color:#66d9ef">uint16_t</span> <span style="color:#a6e22e">ntohs</span>(<span style="color:#66d9ef">uint16_t</span> netshort);  <span style="color:#75715e">// network to host short
+</span></span></span></code></pre></div><p>记忆：<code>h</code>=host，<code>n</code>=network，<code>s</code>=short(16位)，<code>l</code>=long(32位)。</p>
+<h3 id="52-实战示例网络编程中必须转换">5.2 实战示例：网络编程中必须转换<a hidden class="anchor" aria-hidden="true" href="#52-实战示例网络编程中必须转换">#</a></h3>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-c" data-lang="c"><span style="display:flex;"><span><span style="color:#66d9ef">struct</span> sockaddr_in addr;
+</span></span><span style="display:flex;"><span>addr.sin_family <span style="color:#f92672">=</span> AF_INET;
+</span></span><span style="display:flex;"><span>addr.sin_port <span style="color:#f92672">=</span> <span style="color:#a6e22e">htons</span>(<span style="color:#ae81ff">8080</span>);              <span style="color:#75715e">// 端口必须转网络字节序
+</span></span></span><span style="display:flex;"><span>addr.sin_addr.s_addr <span style="color:#f92672">=</span> <span style="color:#a6e22e">htonl</span>(INADDR_ANY); <span style="color:#75715e">// IP 地址（32位）也要转
+</span></span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#75715e">// inet_pton / inet_ntop 内部已处理字节序转换
+</span></span></span><span style="display:flex;"><span><span style="color:#a6e22e">inet_pton</span>(AF_INET, <span style="color:#e6db74">&#34;192.168.1.1&#34;</span>, <span style="color:#f92672">&amp;</span>addr.sin_addr);
+</span></span></code></pre></div><p><strong>坑点</strong>：如果在小端机器上忘了 <code>htons</code>，端口 <code>8080</code>（<code>0x1F90</code>）会被对端解读成 <code>0x901F = 36895</code>，连接直接失败。这类 bug 在跨平台开发中非常隐蔽。</p>
+<hr>
+<h2 id="六常见问题解答">六、常见问题解答<a hidden class="anchor" aria-hidden="true" href="#六常见问题解答">#</a></h2>
+<p><strong>Q1：什么是大小端？</strong></p>
+<blockquote>
+<p>大小端是多字节数据在计算机内存中字节排列的顺序。大端序把高位字节存放在低地址，小端序把低位字节存放在低地址。x86 是小端，网络字节序是大端。</p>
+</blockquote>
+<p><strong>Q2：如何用一段代码判断机器是大端还是小端？</strong></p>
+<blockquote>
+<p>用联合体：<code>union { int i; char c; } u; u.i = 1;</code> 若 <code>u.c == 1</code> 则是小端，否则大端。（原理见上文）</p>
+</blockquote>
+<p><strong>Q3：为什么需要网络字节序？</strong></p>
+<blockquote>
+<p>不同架构的主机字节序不同，直接传输二进制数据会导致对端解析错误。TCP/IP 规定统一用大端作为网络字节序，收发双方通过 <code>htons/htonl/ntohs/ntohl</code> 转换。</p>
+</blockquote>
+<p><strong>Q4：大小端会影响哪些场景？</strong></p>
+<blockquote>
+<p>① 网络编程（端口、IP）；② 二进制文件/协议解析（如图片格式、自定义协议）；③ 跨平台数据交换；④ 嵌入式与硬件寄存器交互。单字节数据（如 char）不受影响。</p>
+</blockquote>
+<p><strong>Q5：<code>htons</code> 在小端机器和大端机器上分别做了什么？</strong></p>
+<blockquote>
+<p>小端机器上做字节序反转（转成大端）；大端机器上什么都不做（因为本机序已是网络序）。这让同一份代码在不同平台上都能正确工作。</p>
+</blockquote>
+<p><strong>Q6：位域（bit-field）是否受字节序影响？</strong></p>
+<blockquote>
+<p>会。位域在不同字节序的机器上内存布局不同，是跨平台移植的经典陷阱，网络协议中应避免使用位域，改用显式的掩码和移位操作。</p>
+</blockquote>
+<hr>
+<h2 id="七总结">七、总结<a hidden class="anchor" aria-hidden="true" href="#七总结">#</a></h2>
+<ul>
+<li><strong>大端</strong>：高位字节在低地址；<strong>小端</strong>：低位字节在低地址。</li>
+<li>判断方法：联合体写入 <code>1</code>，看最低地址字节是否为 <code>1</code>。</li>
+<li>网络字节序 = 大端，编程时用 <code>htons/htonl/ntohs/ntohl</code> 转换。</li>
+<li>记住：<code>n</code> 代表网络（大端），<code>h</code> 代表主机，函数名直接说明了转换方向。</li>
+</ul>
+
+
+  </div>
+
+  <footer class="post-footer">
+    <ul class="post-tags">
+      <li><a href="http://liuweihua.cn/tags/%E5%AD%97%E8%8A%82%E5%BA%8F/">字节序</a></li>
+    </ul>
+  </footer><div id="waline"></div>
+<link rel="stylesheet" href="https://unpkg.com/@waline/client@v3/dist/waline.css" />
+
+<script type="module">
+import { init } from 'https://unpkg.com/@waline/client@v3/dist/waline.js';
+
+init({
+  el: '#waline',
+  serverURL: "https://blog.liuweihua.cn:10443/comment",
+  lang: "zh",
+  dark: 'auto',
+  pageview:  false ,
+  locale: {
+    placeholder: '来都来了，说点什么吧...',
+    anonymous: '匿名',
+    sofa: '还没有评论，快来抢沙发吧~',
+  },
+  requiredMeta: ['nick', 'mail'],
+  login: 'disable',
+  wordLimit: 1000,
+  pageSize: 10,
+  imageUploader: false,
+});
+</script>
+
+</article>
+    </main>
+    
+<footer class="footer">
+        <span>&copy; 2026 <a href="http://liuweihua.cn/">生命贵在运动</a></span> · 
+
+    <span>
+        Powered by
+        <a href="https://gohugo.io/" rel="noopener noreferrer" target="_blank">Hugo</a> &
+        <a href="https://github.com/adityatelange/hugo-PaperMod/" rel="noopener" target="_blank">PaperMod</a>
+    </span>
+</footer>
+<a href="#top" id="top-link" class="top-link hidden" aria-label="go to top" title="Go to Top (Alt + G)" accesskey="g">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevrons-up">
+        <polyline points="17 11 12 6 7 11"></polyline>
+        <polyline points="17 18 12 13 7 18"></polyline>
+    </svg>
+</a>
+
+<div class="footer-stats">
+  <div class="footer-stats-line">
+    本博客已稳定运行 <span class="stats-number">173</span>天<span class="stats-number">5</span>小时<span class="stats-number">49</span>分钟
+  </div>
+  <div class="footer-stats-line">
+    发布了 <span class="stats-number">28</span> 篇文章 | 共 <span class="stats-number">46.9K</span> 字
+  </div>
+  <div class="footer-stats-line">
+    <span id="busuanzi_container_site_pv">本站总访问量 <span id="busuanzi_value_site_pv" class="stats-number"></span> 次</span>
+    <span class="stats-separator">|</span>
+    <span id="busuanzi_container_site_uv">总访客数 <span id="busuanzi_value_site_uv" class="stats-number"></span> 人</span>
+  </div>
+</div>
+
+<script async src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script><script>
+(function() {
+  var checkExist = setInterval(function() {
+    var pv = document.getElementById("busuanzi_value_site_pv");
+    if (pv && pv.textContent && pv.textContent.trim() !== "") {
+      clearInterval(checkExist);
+      return;
+    }
+    var containers = document.querySelectorAll('[id^="busuanzi_container"]');
+    containers.forEach(function(el) { el.style.display = "none"; });
+  }, 100);
+  setTimeout(function() { clearInterval(checkExist); }, 5000);
+})();
+</script>
+
+
+<script>
+    let menu = document.getElementById('menu');
+    if (menu) {
+        
+        const scrollPosition = localStorage.getItem("menu-scroll-position");
+        if (scrollPosition) {
+            menu.scrollLeft = parseInt(scrollPosition, 10);
+        }
+        
+        menu.onscroll = function () {
+            localStorage.setItem("menu-scroll-position", menu.scrollLeft);
+        }
+    }
+
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener("click", function (e) {
+            e.preventDefault();
+            var id = this.getAttribute("href").substr(1);
+            if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView({
+                    behavior: "smooth"
+                });
+            } else {
+                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView();
+            }
+            if (id === "top") {
+                history.replaceState(null, null, " ");
+            } else {
+                history.pushState(null, null, `#${id}`);
+            }
+        });
+    });
+
+</script>
+<script>
+    var toplink = document.getElementById("top-link");
+    window.onscroll = function () {
+        const scrollThreshold = window.innerHeight;
+        if (document.body.scrollTop > scrollThreshold || document.documentElement.scrollTop > scrollThreshold) {
+            toplink.classList.remove("hidden");
+        } else {
+            toplink.classList.add("hidden");
+        }
+    };
+
+</script>
+<script>
+    document.getElementById("theme-toggle").addEventListener("click", () => {
+        const html = document.querySelector("html");
+        if (html.dataset.theme === "dark") {
+            html.dataset.theme = 'light';
+            localStorage.setItem("pref-theme", 'light');
+        } else {
+            html.dataset.theme = 'dark';
+            localStorage.setItem("pref-theme", 'dark');
+        }
+    })
+
+</script>
+</body>
+
+</html>

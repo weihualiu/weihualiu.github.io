@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="zh" dir="auto" data-theme="auto">
+
+<head><meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<meta name="robots" content="index, follow">
+<title>macOS 打出的 Qt 安装包发到别人电脑打不开？排查 Library not loaded 与“应用已损坏”全流程 | 生命贵在运动</title>
+<meta name="keywords" content="CMake, LLDB">
+<meta name="description" content="现象
+本地 Xcode 或 CMake 编译运行一切正常，用脚本打出 .app 包发给测试同学后，对方双击直接遇到两种经典报错：
+
+闪退无响应 / 终端报错 Library not loaded（找不到某个 .dylib）
+弹窗提示“应用已损坏，无法打开”
+
+排查与解决步骤
+第一步：绕过双击，直接看终端报错
+右键 .app → 显示包内容 → 进入 Contents/MacOS/，把里面的主可执行文件直接拖进终端回车运行。这样所有底层动态库加载报错都会直接打印出来。">
+<meta name="author" content="">
+<link rel="canonical" href="http://liuweihua.cn/posts/macos-da-chu-de-qt-an-zhuang-bao-fa-dao-bie-ren-dian-nao-da-bu-kai-pai-cha-library-not-loaded-yu-ying-yong-yi-sun-pi-quan-liu-cheng/">
+<link crossorigin="anonymous" href="/assets/css/stylesheet.d4ec3ca86b78a7e9905517fa96c1b342728722d020ff4d720743a2a99021ad3e.css" integrity="sha256-1Ow8qGt4p&#43;mQVRf6lsGzQnKHItAg/01yB0OiqZAhrT4=" rel="preload stylesheet" as="style">
+<link rel="icon" href="http://liuweihua.cn/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="http://liuweihua.cn/favicon-16x16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="http://liuweihua.cn/favicon-32x32.png">
+<link rel="apple-touch-icon" href="http://liuweihua.cn/apple-touch-icon.png">
+<link rel="mask-icon" href="http://liuweihua.cn/safari-pinned-tab.svg">
+<meta name="theme-color" content="#2e2e33">
+<meta name="msapplication-TileColor" content="#2e2e33">
+<link rel="alternate" hreflang="zh" href="http://liuweihua.cn/posts/macos-da-chu-de-qt-an-zhuang-bao-fa-dao-bie-ren-dian-nao-da-bu-kai-pai-cha-library-not-loaded-yu-ying-yong-yi-sun-pi-quan-liu-cheng/">
+<noscript>
+    <style>
+        #theme-toggle,
+        .top-link {
+            display: none;
+        }
+
+    </style>
+    <style>
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --theme: rgb(29, 30, 32);
+                --entry: rgb(46, 46, 51);
+                --primary: rgb(218, 218, 219);
+                --secondary: rgb(155, 156, 157);
+                --tertiary: rgb(65, 66, 68);
+                --content: rgb(196, 196, 197);
+                --code-block-bg: rgb(46, 46, 51);
+                --code-bg: rgb(55, 56, 62);
+                --border: rgb(51, 51, 51);
+                color-scheme: dark;
+            }
+
+            .list {
+                background: var(--theme);
+            }
+
+            .toc {
+                background: var(--entry);
+            }
+        }
+
+    </style>
+</noscript>
+<script>
+    if (localStorage.getItem("pref-theme") === "dark") {
+        document.querySelector("html").dataset.theme = 'dark';
+    } else if (localStorage.getItem("pref-theme") === "light") {
+       document.querySelector("html").dataset.theme = 'light';
+    } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        document.querySelector("html").dataset.theme = 'dark';
+    } else {
+        document.querySelector("html").dataset.theme = 'light';
+    }
+
+</script><meta property="og:url" content="http://liuweihua.cn/posts/macos-da-chu-de-qt-an-zhuang-bao-fa-dao-bie-ren-dian-nao-da-bu-kai-pai-cha-library-not-loaded-yu-ying-yong-yi-sun-pi-quan-liu-cheng/">
+  <meta property="og:site_name" content="生命贵在运动">
+  <meta property="og:title" content="macOS 打出的 Qt 安装包发到别人电脑打不开？排查 Library not loaded 与“应用已损坏”全流程">
+  <meta property="og:description" content="现象 本地 Xcode 或 CMake 编译运行一切正常，用脚本打出 .app 包发给测试同学后，对方双击直接遇到两种经典报错：
+闪退无响应 / 终端报错 Library not loaded（找不到某个 .dylib） 弹窗提示“应用已损坏，无法打开” 排查与解决步骤 第一步：绕过双击，直接看终端报错 右键 .app → 显示包内容 → 进入 Contents/MacOS/，把里面的主可执行文件直接拖进终端回车运行。这样所有底层动态库加载报错都会直接打印出来。">
+  <meta property="og:locale" content="zh_cn">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="posts">
+    <meta property="article:published_time" content="2026-01-07T00:00:00+08:00">
+    <meta property="article:modified_time" content="2026-01-07T00:00:00+08:00">
+    <meta property="article:tag" content="CMake">
+    <meta property="article:tag" content="LLDB">
+
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="macOS 打出的 Qt 安装包发到别人电脑打不开？排查 Library not loaded 与“应用已损坏”全流程">
+  <meta name="twitter:description" content="现象 本地 Xcode 或 CMake 编译运行一切正常，用脚本打出 .app 包发给测试同学后，对方双击直接遇到两种经典报错：
+闪退无响应 / 终端报错 Library not loaded（找不到某个 .dylib） 弹窗提示“应用已损坏，无法打开” 排查与解决步骤 第一步：绕过双击，直接看终端报错 右键 .app → 显示包内容 → 进入 Contents/MacOS/，把里面的主可执行文件直接拖进终端回车运行。这样所有底层动态库加载报错都会直接打印出来。">
+
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position":  1 ,
+      "name": "Posts",
+      "item": "http://liuweihua.cn/posts/"
+    }, 
+    {
+      "@type": "ListItem",
+      "position":  2 ,
+      "name": "macOS 打出的 Qt 安装包发到别人电脑打不开？排查 Library not loaded 与“应用已损坏”全流程",
+      "item": "http://liuweihua.cn/posts/macos-da-chu-de-qt-an-zhuang-bao-fa-dao-bie-ren-dian-nao-da-bu-kai-pai-cha-library-not-loaded-yu-ying-yong-yi-sun-pi-quan-liu-cheng/"
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "macOS 打出的 Qt 安装包发到别人电脑打不开？排查 Library not loaded 与“应用已损坏”全流程",
+  "name": "macOS 打出的 Qt 安装包发到别人电脑打不开？排查 Library not loaded 与“应用已损坏”全流程",
+  "description": "现象 本地 Xcode 或 CMake 编译运行一切正常，用脚本打出 .app 包发给测试同学后，对方双击直接遇到两种经典报错：\n闪退无响应 / 终端报错 Library not loaded（找不到某个 .dylib） 弹窗提示“应用已损坏，无法打开” 排查与解决步骤 第一步：绕过双击，直接看终端报错 右键 .app → 显示包内容 → 进入 Contents/MacOS/，把里面的主可执行文件直接拖进终端回车运行。这样所有底层动态库加载报错都会直接打印出来。\n",
+  "keywords": [
+    "CMake", "LLDB"
+  ],
+  "articleBody": "现象 本地 Xcode 或 CMake 编译运行一切正常，用脚本打出 .app 包发给测试同学后，对方双击直接遇到两种经典报错：\n闪退无响应 / 终端报错 Library not loaded（找不到某个 .dylib） 弹窗提示“应用已损坏，无法打开” 排查与解决步骤 第一步：绕过双击，直接看终端报错 右键 .app → 显示包内容 → 进入 Contents/MacOS/，把里面的主可执行文件直接拖进终端回车运行。这样所有底层动态库加载报错都会直接打印出来。\n第二步：用 otool -L 定位写死的本机路径 如果看到类似 dyld: Library not loaded: /Users/xxx/.../libSomeSDK.dylib，说明第三方 SDK 动态库还记录着你开发机上的绝对路径。执行：\notool -L MyApp.app/Contents/MacOS/MyApp 确认异常路径后，把对应的 .dylib 拷贝进 MyApp.app/Contents/Frameworks/，再用 install_name_tool 改为包内相对路径：\ninstall_name_tool -change \\ /Users/xxx/sdk/libSomeSDK.dylib \\ @executable_path/../Frameworks/libSomeSDK.dylib \\ MyApp.app/Contents/MacOS/MyApp （Qt 自带框架和插件由 macdeployqt MyApp.app 自动处理，三方 SDK 需要自己补这一步，建议固化进 Shell 打包脚本。）\n第三步：排查“应用已损坏”（Gatekeeper 与签名顺序） macOS 提示“已损坏”绝大多数情况不是文件真坏了，而是签名不完整或未通过苹果公证被 Gatekeeper 拦截。用以下命令检查：\ncodesign -dv --verbose=4 MyApp.app spctl -a -vvv MyApp.app 修复时记住两个原则：\n签名必须“由内向外”：先对 Frameworks 目录下的所有 .dylib、.framework 和辅助可执行文件逐个签名，最后再签最外层的 MyApp.app（并开启 --options runtime）。 外发包走完公证与装订：封包后通过 xcrun notarytool 提交苹果公证，通过后用 xcrun stapler staple 装订票据，这样用户断网双击也不会被拦截。 ",
+  "wordCount" : "615",
+  "inLanguage": "zh",
+  "datePublished": "2026-01-07T00:00:00+08:00",
+  "dateModified": "2026-01-07T00:00:00+08:00",
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "http://liuweihua.cn/posts/macos-da-chu-de-qt-an-zhuang-bao-fa-dao-bie-ren-dian-nao-da-bu-kai-pai-cha-library-not-loaded-yu-ying-yong-yi-sun-pi-quan-liu-cheng/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "生命贵在运动",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "http://liuweihua.cn/favicon-32x32.png"
+    }
+  }
+}
+</script>
+</head>
+<body id="top">
+    <header class="header">
+    <nav class="header-nav">
+        <div class="logo">
+            <a href="http://liuweihua.cn/" accesskey="h" title="生命贵在运动 (Alt + H)">生命贵在运动</a>
+            <div class="logo-switches">
+                <button id="theme-toggle" class="theme-toggle" accesskey="t" title="(Alt + T)" aria-label="Toggle theme">
+                    <svg class="moon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                    <svg class="sun" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="5"></circle>
+                        <line x1="12" y1="1" x2="12" y2="3"></line>
+                        <line x1="12" y1="21" x2="12" y2="23"></line>
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                        <line x1="1" y1="12" x2="3" y2="12"></line>
+                        <line x1="21" y1="12" x2="23" y2="12"></line>
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                    </svg>
+                </button>
+            </div>
+        </div>
+        <ul id="menu" class="menu">
+            <li>
+                <a href="http://liuweihua.cn/" title="首页">
+                    <span>首页</span>
+                </a>
+            </li>
+            <li>
+                <a href="http://liuweihua.cn/posts/" title="文章">
+                    <span>文章</span>
+                </a>
+            </li>
+            <li>
+                <a href="http://liuweihua.cn/archives/" title="归档">
+                    <span>归档</span>
+                </a>
+            </li>
+            <li>
+                <a href="http://liuweihua.cn/posts/aboutme/" title="关于我">
+                    <span>关于我</span>
+                </a>
+            </li>
+            <li>
+                <a href="http://192.168.31.20" title="内网">
+                    <span>内网</span>&nbsp;
+                    <svg fill="none" shape-rendering="geometricPrecision" stroke="currentColor" stroke-linecap="round"
+                        stroke-linejoin="round" stroke-width="2.5" viewBox="0 0 24 24" height="12" width="12">
+                        <path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"></path>
+                        <path d="M15 3h6v6"></path>
+                        <path d="M10 14L21 3"></path>
+                    </svg>
+                </a>
+            </li>
+        </ul>
+    </nav>
+</header>
+<main class="main">
+
+<article class="post-single">
+  <header class="post-header">
+    
+    <h1 class="post-title entry-hint-parent">
+      macOS 打出的 Qt 安装包发到别人电脑打不开？排查 Library not loaded 与“应用已损坏”全流程
+    </h1>
+    <div class="post-meta"><span title='2026-01-07 00:00:00 +0800 CST'>2026-01-07</span>&nbsp;·&nbsp;<span>2 分钟</span>&nbsp;·&nbsp;<span>615 字</span>&nbsp;·&nbsp;<span id="busuanzi_container_page_pv">阅读<span id="busuanzi_value_page_pv"></span>次</span>
+
+</div>
+  </header> 
+  <div class="post-content md-content"><h3 id="现象">现象<a hidden class="anchor" aria-hidden="true" href="#现象">#</a></h3>
+<p>本地 Xcode 或 CMake 编译运行一切正常，用脚本打出 <code>.app</code> 包发给测试同学后，对方双击直接遇到两种经典报错：</p>
+<ol>
+<li><strong>闪退无响应 / 终端报错</strong> <code>Library not loaded</code><strong>（找不到某个</strong> <code>.dylib</code><strong>）</strong></li>
+<li><strong>弹窗提示“应用已损坏，无法打开”</strong></li>
+</ol>
+<h3 id="排查与解决步骤">排查与解决步骤<a hidden class="anchor" aria-hidden="true" href="#排查与解决步骤">#</a></h3>
+<h4 id="第一步绕过双击直接看终端报错">第一步：绕过双击，直接看终端报错<a hidden class="anchor" aria-hidden="true" href="#第一步绕过双击直接看终端报错">#</a></h4>
+<p>右键 <code>.app</code> → <strong>显示包内容</strong> → 进入 <code>Contents/MacOS/</code>，把里面的主可执行文件直接拖进终端回车运行。这样所有底层动态库加载报错都会直接打印出来。</p>
+<h4 id="第二步用-otool--l-定位写死的本机路径">第二步：用 <code>otool -L</code> 定位写死的本机路径<a hidden class="anchor" aria-hidden="true" href="#第二步用-otool--l-定位写死的本机路径">#</a></h4>
+<p>如果看到类似 <code>dyld: Library not loaded: /Users/xxx/.../libSomeSDK.dylib</code>，说明第三方 SDK 动态库还记录着你开发机上的绝对路径。执行：</p>
+<pre tabindex="0"><code class="language-shellscript" data-lang="shellscript">otool -L MyApp.app/Contents/MacOS/MyApp
+</code></pre><p>确认异常路径后，把对应的 <code>.dylib</code> 拷贝进 <code>MyApp.app/Contents/Frameworks/</code>，再用 <code>install_name_tool</code> 改为包内相对路径：</p>
+<pre tabindex="0"><code class="language-shellscript" data-lang="shellscript">install_name_tool -change \
+  /Users/xxx/sdk/libSomeSDK.dylib \
+  @executable_path/../Frameworks/libSomeSDK.dylib \
+  MyApp.app/Contents/MacOS/MyApp
+</code></pre><p>（Qt 自带框架和插件由 <code>macdeployqt MyApp.app</code> 自动处理，三方 SDK 需要自己补这一步，建议固化进 Shell 打包脚本。）</p>
+<h4 id="第三步排查应用已损坏gatekeeper-与签名顺序">第三步：排查“应用已损坏”（Gatekeeper 与签名顺序）<a hidden class="anchor" aria-hidden="true" href="#第三步排查应用已损坏gatekeeper-与签名顺序">#</a></h4>
+<p>macOS 提示“已损坏”绝大多数情况不是文件真坏了，而是签名不完整或未通过苹果公证被 Gatekeeper 拦截。用以下命令检查：</p>
+<pre tabindex="0"><code class="language-shellscript" data-lang="shellscript">codesign -dv --verbose=4 MyApp.app
+spctl -a -vvv MyApp.app
+</code></pre><p>修复时记住两个原则：</p>
+<ol>
+<li><strong>签名必须“由内向外”</strong>：先对 <code>Frameworks</code> 目录下的所有 <code>.dylib</code>、<code>.framework</code> 和辅助可执行文件逐个签名，最后再签最外层的 <code>MyApp.app</code>（并开启 <code>--options runtime</code>）。</li>
+<li><strong>外发包走完公证与装订</strong>：封包后通过 <code>xcrun notarytool</code> 提交苹果公证，通过后用 <code>xcrun stapler staple</code> 装订票据，这样用户断网双击也不会被拦截。</li>
+</ol>
+
+
+  </div>
+
+  <footer class="post-footer">
+    <ul class="post-tags">
+      <li><a href="http://liuweihua.cn/tags/cmake/">CMake</a></li>
+      <li><a href="http://liuweihua.cn/tags/lldb/">LLDB</a></li>
+    </ul>
+  </footer><div id="waline"></div>
+<link rel="stylesheet" href="https://unpkg.com/@waline/client@v3/dist/waline.css" />
+
+<script type="module">
+import { init } from 'https://unpkg.com/@waline/client@v3/dist/waline.js';
+
+init({
+  el: '#waline',
+  serverURL: "https://blog.liuweihua.cn:10443/comment",
+  lang: "zh",
+  dark: 'auto',
+  pageview:  false ,
+  locale: {
+    placeholder: '来都来了，说点什么吧...',
+    anonymous: '匿名',
+    sofa: '还没有评论，快来抢沙发吧~',
+  },
+  requiredMeta: ['nick', 'mail'],
+  login: 'disable',
+  wordLimit: 1000,
+  pageSize: 10,
+  imageUploader: false,
+});
+</script>
+
+</article>
+    </main>
+    
+<footer class="footer">
+        <span>&copy; 2026 <a href="http://liuweihua.cn/">生命贵在运动</a></span> · 
+
+    <span>
+        Powered by
+        <a href="https://gohugo.io/" rel="noopener noreferrer" target="_blank">Hugo</a> &
+        <a href="https://github.com/adityatelange/hugo-PaperMod/" rel="noopener" target="_blank">PaperMod</a>
+    </span>
+</footer>
+<a href="#top" id="top-link" class="top-link hidden" aria-label="go to top" title="Go to Top (Alt + G)" accesskey="g">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevrons-up">
+        <polyline points="17 11 12 6 7 11"></polyline>
+        <polyline points="17 18 12 13 7 18"></polyline>
+    </svg>
+</a>
+
+<div class="footer-stats">
+  <div class="footer-stats-line">
+    本博客已稳定运行 <span class="stats-number">173</span>天<span class="stats-number">5</span>小时<span class="stats-number">49</span>分钟
+  </div>
+  <div class="footer-stats-line">
+    发布了 <span class="stats-number">28</span> 篇文章 | 共 <span class="stats-number">46.9K</span> 字
+  </div>
+  <div class="footer-stats-line">
+    <span id="busuanzi_container_site_pv">本站总访问量 <span id="busuanzi_value_site_pv" class="stats-number"></span> 次</span>
+    <span class="stats-separator">|</span>
+    <span id="busuanzi_container_site_uv">总访客数 <span id="busuanzi_value_site_uv" class="stats-number"></span> 人</span>
+  </div>
+</div>
+
+<script async src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script><script>
+(function() {
+  var checkExist = setInterval(function() {
+    var pv = document.getElementById("busuanzi_value_site_pv");
+    if (pv && pv.textContent && pv.textContent.trim() !== "") {
+      clearInterval(checkExist);
+      return;
+    }
+    var containers = document.querySelectorAll('[id^="busuanzi_container"]');
+    containers.forEach(function(el) { el.style.display = "none"; });
+  }, 100);
+  setTimeout(function() { clearInterval(checkExist); }, 5000);
+})();
+</script>
+
+
+<script>
+    let menu = document.getElementById('menu');
+    if (menu) {
+        
+        const scrollPosition = localStorage.getItem("menu-scroll-position");
+        if (scrollPosition) {
+            menu.scrollLeft = parseInt(scrollPosition, 10);
+        }
+        
+        menu.onscroll = function () {
+            localStorage.setItem("menu-scroll-position", menu.scrollLeft);
+        }
+    }
+
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener("click", function (e) {
+            e.preventDefault();
+            var id = this.getAttribute("href").substr(1);
+            if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView({
+                    behavior: "smooth"
+                });
+            } else {
+                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView();
+            }
+            if (id === "top") {
+                history.replaceState(null, null, " ");
+            } else {
+                history.pushState(null, null, `#${id}`);
+            }
+        });
+    });
+
+</script>
+<script>
+    var toplink = document.getElementById("top-link");
+    window.onscroll = function () {
+        const scrollThreshold = window.innerHeight;
+        if (document.body.scrollTop > scrollThreshold || document.documentElement.scrollTop > scrollThreshold) {
+            toplink.classList.remove("hidden");
+        } else {
+            toplink.classList.add("hidden");
+        }
+    };
+
+</script>
+<script>
+    document.getElementById("theme-toggle").addEventListener("click", () => {
+        const html = document.querySelector("html");
+        if (html.dataset.theme === "dark") {
+            html.dataset.theme = 'light';
+            localStorage.setItem("pref-theme", 'light');
+        } else {
+            html.dataset.theme = 'dark';
+            localStorage.setItem("pref-theme", 'dark');
+        }
+    })
+
+</script>
+</body>
+
+</html>

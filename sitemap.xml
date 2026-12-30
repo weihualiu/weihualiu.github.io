@@ -1,70 +1,218 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+  xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
-    <loc>http://liuweihua.cn/202106/hello_world/</loc>
-    
-    <lastmod>2021-08-17T00:47:24.679Z</lastmod>
-    
-    <date>1623801600000</date>
-    <title>Hello World | Life Sport</title>
-    
-    <desc></desc>
+    <loc>http://liuweihua.cn/posts/golang-import-cycle/</loc>
+    <lastmod>2026-07-15T17:31:23+08:00</lastmod>
+  </url><url>
+    <loc>http://liuweihua.cn/posts/</loc>
+    <lastmod>2026-07-15T17:31:23+08:00</lastmod>
+  </url><url>
+    <loc>http://liuweihua.cn/</loc>
+    <lastmod>2026-07-15T17:31:23+08:00</lastmod>
+  </url><url>
+    <loc>http://liuweihua.cn/posts/vscode-java-demo/</loc>
+    <lastmod>2026-07-15T17:28:48+08:00</lastmod>
+  </url><url>
+    <loc>http://liuweihua.cn/posts/openssl-java-certs/</loc>
+    <lastmod>2026-07-15T17:27:03+08:00</lastmod>
+  </url><url>
+    <loc>http://liuweihua.cn/categories/c&#43;&#43;-/-qt-%E5%AE%9E%E6%88%98/</loc>
+    <lastmod>2026-04-09T00:00:00+08:00</lastmod>
+  </url><url>
+    <loc>http://liuweihua.cn/categories/</loc>
+    <lastmod>2026-04-09T00:00:00+08:00</lastmod>
+  </url><url>
+    <loc>http://liuweihua.cn/tags/qt/</loc>
+    <lastmod>2026-04-09T00:00:00+08:00</lastmod>
+  </url><url>
+    <loc>http://liuweihua.cn/tags/</loc>
+    <lastmod>2026-04-09T00:00:00+08:00</lastmod>
+  </url><url>
+    <loc>http://liuweihua.cn/posts/yi-ge-int-bian-liang-mei-chu-shi-hua-wei-shi-me-macos-zheng-chang-windows-que-beng-kui-liao/</loc>
+    <lastmod>2026-04-09T00:00:00+08:00</lastmod>
+  </url><url>
+    <loc>http://liuweihua.cn/tags/cmake/</loc>
+    <lastmod>2026-01-07T00:00:00+08:00</lastmod>
+  </url><url>
+    <loc>http://liuweihua.cn/tags/lldb/</loc>
+    <lastmod>2026-01-07T00:00:00+08:00</lastmod>
+  </url><url>
+    <loc>http://liuweihua.cn/posts/macos-da-chu-de-qt-an-zhuang-bao-fa-dao-bie-ren-dian-nao-da-bu-kai-pai-cha-library-not-loaded-yu-ying-yong-yi-sun-pi-quan-liu-cheng/</loc>
+    <lastmod>2026-01-07T00:00:00+08:00</lastmod>
+  </url><url>
+    <loc>http://liuweihua.cn/categories/macos-%E4%B8%8E%E5%B7%A5%E7%A8%8B%E5%8C%96/</loc>
+    <lastmod>2026-01-07T00:00:00+08:00</lastmod>
+  </url><url>
+    <loc>http://liuweihua.cn/tags/wkwebview/</loc>
+    <lastmod>2025-11-08T00:00:00+08:00</lastmod>
+  </url><url>
+    <loc>http://liuweihua.cn/posts/kua-ping-tai-qt-xiang-mu-qi-yong-qtwebengine-macos-duan-feng-zhuang-yuan-sheng-wkwebview-bi-keng-ji-lu/</loc>
+    <lastmod>2025-11-08T00:00:00+08:00</lastmod>
+  </url><url>
+    <loc>http://liuweihua.cn/tags/base64/</loc>
+    <lastmod>2024-06-08T00:00:00+08:00</lastmod>
+  </url><url>
+    <loc>http://liuweihua.cn/posts/base64-bian-ma-yuan-li-yu-bu-wei-ji-zhi-fu-shou-xie-bian-ma-si-lu/</loc>
+    <lastmod>2024-06-08T00:00:00+08:00</lastmod>
+  </url><url>
+    <loc>http://liuweihua.cn/tags/c&#43;&#43;/</loc>
+    <lastmod>2024-06-08T00:00:00+08:00</lastmod>
+  </url><url>
+    <loc>http://liuweihua.cn/posts/c-lambda-biao-da-shi-cong-yu-fa-dao-di-ceng-yuan-li/</loc>
+    <lastmod>2024-06-08T00:00:00+08:00</lastmod>
+  </url><url>
+    <loc>http://liuweihua.cn/posts/c-nei-cun-xie-lou-cheng-yin-jian-ce-yu-raii-jie-jue-fang-an/</loc>
+    <lastmod>2024-06-08T00:00:00+08:00</lastmod>
+  </url><url>
+    <loc>http://liuweihua.cn/tags/https/</loc>
+    <lastmod>2024-06-08T00:00:00+08:00</lastmod>
+  </url><url>
+    <loc>http://liuweihua.cn/tags/lambda/</loc>
+    <lastmod>2024-06-08T00:00:00+08:00</lastmod>
+  </url><url>
+    <loc>http://liuweihua.cn/tags/lru/</loc>
+    <lastmod>2024-06-08T00:00:00+08:00</lastmod>
+  </url><url>
+    <loc>http://liuweihua.cn/posts/lru-huan-cun-tao-tai-suan-fa-cong-yuan-li-dao-shou-xie-shi-xian/</loc>
+    <lastmod>2024-06-08T00:00:00+08:00</lastmod>
+  </url><url>
+    <loc>http://liuweihua.cn/tags/posix/</loc>
+    <lastmod>2024-06-08T00:00:00+08:00</lastmod>
+  </url><url>
+    <loc>http://liuweihua.cn/posts/posix-xian-cheng-suo-hu-chi-suo-tiao-jian-bian-liang-yu-du-xie-suo/</loc>
+    <lastmod>2024-06-08T00:00:00+08:00</lastmod>
+  </url><url>
+    <loc>http://liuweihua.cn/posts/qt-shi-jian-chu-li-de-wu-ge-ceng-ci/</loc>
+    <lastmod>2024-06-08T00:00:00+08:00</lastmod>
+  </url><url>
+    <loc>http://liuweihua.cn/tags/%E7%BC%96%E7%A0%81/</loc>
+    <lastmod>2024-06-08T00:00:00+08:00</lastmod>
+  </url><url>
+    <loc>http://liuweihua.cn/tags/%E5%B9%B6%E5%8F%91%E7%BC%96%E7%A8%8B/</loc>
+    <lastmod>2024-06-08T00:00:00+08:00</lastmod>
+  </url><url>
+    <loc>http://liuweihua.cn/categories/%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F/</loc>
+    <lastmod>2024-06-08T00:00:00+08:00</lastmod>
+  </url><url>
+    <loc>http://liuweihua.cn/tags/%E7%BC%93%E5%AD%98/</loc>
+    <lastmod>2024-06-08T00:00:00+08:00</lastmod>
+  </url><url>
+    <loc>http://liuweihua.cn/posts/ke-hu-duan-yu-fu-wu-duan-an-quan-jiao-hu-shu-zi-xin-feng-shu-zi-qian-ming-yu-fang-zhong-fang/</loc>
+    <lastmod>2024-06-08T00:00:00+08:00</lastmod>
+  </url><url>
+    <loc>http://liuweihua.cn/tags/%E5%86%85%E5%AD%98%E7%AE%A1%E7%90%86/</loc>
+    <lastmod>2024-06-08T00:00:00+08:00</lastmod>
+  </url><url>
+    <loc>http://liuweihua.cn/tags/%E4%BA%8B%E4%BB%B6%E6%9C%BA%E5%88%B6/</loc>
+    <lastmod>2024-06-08T00:00:00+08:00</lastmod>
+  </url><url>
+    <loc>http://liuweihua.cn/tags/%E6%95%B0%E5%AD%97%E7%AD%BE%E5%90%8D/</loc>
+    <lastmod>2024-06-08T00:00:00+08:00</lastmod>
+  </url><url>
+    <loc>http://liuweihua.cn/tags/%E6%95%B0%E5%AD%97%E4%BF%A1%E5%B0%81/</loc>
+    <lastmod>2024-06-08T00:00:00+08:00</lastmod>
+  </url><url>
+    <loc>http://liuweihua.cn/tags/%E6%95%B0%E5%AD%97%E8%AF%81%E4%B9%A6/</loc>
+    <lastmod>2024-06-08T00:00:00+08:00</lastmod>
+  </url><url>
+    <loc>http://liuweihua.cn/posts/shu-zi-zheng-shu-yuan-li-yu-https-tong-xin-yan-hua-shi-yi-pian-jiang-tou/</loc>
+    <lastmod>2024-06-08T00:00:00+08:00</lastmod>
+  </url><url>
+    <loc>http://liuweihua.cn/categories/%E7%BD%91%E7%BB%9C%E4%B8%8E%E6%95%B0%E6%8D%AE%E5%AE%89%E5%85%A8/</loc>
+    <lastmod>2024-06-08T00:00:00+08:00</lastmod>
+  </url><url>
+    <loc>http://liuweihua.cn/categories/%E4%B8%AD%E9%97%B4%E4%BB%B6/</loc>
+    <lastmod>2024-06-08T00:00:00+08:00</lastmod>
+  </url><url>
+    <loc>http://liuweihua.cn/tags/linux/</loc>
+    <lastmod>2022-02-05T00:00:00+08:00</lastmod>
+  </url><url>
+    <loc>http://liuweihua.cn/posts/linux-xin-hao-signal-ji-zhi-quan-jing-jie-xi/</loc>
+    <lastmod>2022-02-05T00:00:00+08:00</lastmod>
+  </url><url>
+    <loc>http://liuweihua.cn/posts/stat-fstat-lstat-de-qu-bie-yu-wen-jian-yuan-shu-ju-xiang-jie/</loc>
+    <lastmod>2020-10-24T00:00:00+08:00</lastmod>
+  </url><url>
+    <loc>http://liuweihua.cn/tags/http/</loc>
+    <lastmod>2019-10-12T00:00:00+08:00</lastmod>
+  </url><url>
+    <loc>http://liuweihua.cn/tags/tcp/</loc>
+    <lastmod>2019-10-12T00:00:00+08:00</lastmod>
+  </url><url>
+    <loc>http://liuweihua.cn/posts/yi-wen-gao-dong-tcp-keepalive-yuan-li-nei-he-can-shu-yu-http-keep-alive-de-qu-bie/</loc>
+    <lastmod>2019-10-12T00:00:00+08:00</lastmod>
+  </url><url>
+    <loc>http://liuweihua.cn/posts/che-di-gao-dong-da-duan-xu-yu-xiao-duan-xu-big-endian-little-endian/</loc>
+    <lastmod>2019-09-14T00:00:00+08:00</lastmod>
+  </url><url>
+    <loc>http://liuweihua.cn/tags/%E5%AD%97%E8%8A%82%E5%BA%8F/</loc>
+    <lastmod>2019-09-14T00:00:00+08:00</lastmod>
+  </url><url>
+    <loc>http://liuweihua.cn/posts/ip-shu-ju-bao-jing-lu-you-zhuan-fa-shi-yuan-ip-he-mu-de-ip-hui-gai-bian-ma/</loc>
+    <lastmod>2019-05-25T00:00:00+08:00</lastmod>
+  </url><url>
+    <loc>http://liuweihua.cn/tags/%E6%95%B0%E6%8D%AE%E5%8C%85/</loc>
+    <lastmod>2019-05-25T00:00:00+08:00</lastmod>
+  </url><url>
+    <loc>http://liuweihua.cn/tags/redis/</loc>
+    <lastmod>2017-08-08T00:00:00+08:00</lastmod>
+  </url><url>
+    <loc>http://liuweihua.cn/posts/redis-fen-bu-shi-suo-cong-setnx-dao-zheng-que-shi-xian-han-redlock/</loc>
+    <lastmod>2017-08-08T00:00:00+08:00</lastmod>
+  </url><url>
+    <loc>http://liuweihua.cn/tags/%E5%88%86%E5%B8%83%E5%BC%8F/</loc>
+    <lastmod>2017-08-08T00:00:00+08:00</lastmod>
+  </url><url>
+    <loc>http://liuweihua.cn/tags/rabbitmq/</loc>
+    <lastmod>2016-10-08T00:00:00+08:00</lastmod>
+  </url><url>
+    <loc>http://liuweihua.cn/posts/rabbitmq-ji-qun-yuan-li-yu-gao-ke-yong-jia-gou/</loc>
+    <lastmod>2016-10-08T00:00:00+08:00</lastmod>
+  </url><url>
+    <loc>http://liuweihua.cn/tags/%E6%B6%88%E6%81%AF%E9%98%9F%E5%88%97/</loc>
+    <lastmod>2016-10-08T00:00:00+08:00</lastmod>
+  </url><url>
+    <loc>http://liuweihua.cn/posts/rabbitmq-de-confirm-ji-zhi-yu-ke-kao-xing-tou-di/</loc>
+    <lastmod>2015-10-11T00:00:00+08:00</lastmod>
+  </url><url>
+    <loc>http://liuweihua.cn/tags/erlang/</loc>
+    <lastmod>2015-08-13T00:00:00+08:00</lastmod>
+  </url><url>
+    <loc>http://liuweihua.cn/tags/yaws/</loc>
+    <lastmod>2015-08-13T00:00:00+08:00</lastmod>
+  </url><url>
+    <loc>http://liuweihua.cn/posts/yaws-mobile-https/</loc>
+    <lastmod>2015-08-13T00:00:00+08:00</lastmod>
+  </url><url>
+    <loc>http://liuweihua.cn/categories/%E9%9A%8F%E7%AC%94%E4%B8%8E%E5%A4%8D%E7%9B%98/</loc>
+    <lastmod>2015-08-13T00:00:00+08:00</lastmod>
+  </url><url>
+    <loc>http://liuweihua.cn/posts/dui-lie-li-lun-tun-tu-liang-yan-chi-yu-qos-yu-qu-de-yi-shu/</loc>
+    <lastmod>2015-07-18T00:00:00+08:00</lastmod>
+  </url><url>
+    <loc>http://liuweihua.cn/tags/%E6%B5%81%E6%8E%A7/</loc>
+    <lastmod>2015-07-18T00:00:00+08:00</lastmod>
+  </url><url>
+    <loc>http://liuweihua.cn/tags/oracle/</loc>
+    <lastmod>2013-05-16T00:00:00+08:00</lastmod>
+  </url><url>
+    <loc>http://liuweihua.cn/posts/oracle-suo-ji-zhi-yu-v-lock-shen-du-jie-xi/</loc>
+    <lastmod>2013-05-16T00:00:00+08:00</lastmod>
+  </url><url>
+    <loc>http://liuweihua.cn/categories/%E6%95%B0%E6%8D%AE%E5%BA%93/</loc>
+    <lastmod>2013-05-16T00:00:00+08:00</lastmod>
+  </url><url>
+    <loc>http://liuweihua.cn/tags/sql/</loc>
+    <lastmod>2013-04-03T00:00:00+08:00</lastmod>
+  </url><url>
+    <loc>http://liuweihua.cn/posts/sql-chuang-kou-han-shu-shi-zhan-row_number-rank-dense_rank-lag-yi-pian-jiang-tou/</loc>
+    <lastmod>2013-04-03T00:00:00+08:00</lastmod>
+  </url><url>
+    <loc>http://liuweihua.cn/posts/ora-00205-error-in-identifying-control-file-check-alert-log-for-more-info/</loc>
+    <lastmod>2012-07-04T00:00:00+08:00</lastmod>
+  </url><url>
+    <loc>http://liuweihua.cn/posts/ora-00600-internal-error-code-arguments-kcratr_nab_less_than_odr-1-1498-18713-18720/</loc>
+    <lastmod>2012-01-11T00:00:00+08:00</lastmod>
   </url>
-  
-  <url>
-    <loc>http://liuweihua.cn/202106/openssl_java_certs/</loc>
-    
-    <lastmod>2021-08-17T00:47:24.679Z</lastmod>
-    
-    <date>1624233600000</date>
-    <title>openssl与java混合证书生成 | Life Sport</title>
-    
-    <desc>最近项目上有关于同时生产openssl和keystore证书的需求。于是简单的了解了一下。以下是生成证书步骤： 生成ca证书认证中心的公钥证书和私钥12345678910111213141516171819202122[root@localcert]# opensslreq-newkeyrsa:2048-x509-keyoutca.key-outca.crtGeneratinga2048bitRS</desc>
-  </url>
-  
-  <url>
-    <loc>http://liuweihua.cn/202106/vscode_java_demo/</loc>
-    
-    <lastmod>2021-08-17T00:47:24.679Z</lastmod>
-    
-    <date>1624060800000</date>
-    <title>Vscode Java Demo Install And Deploy | Life Sport</title>
-    
-    <desc>安装Vscode下载地址https://code.visualstudio.com/download# 安装插件 Java Extension Pack 安装配置Gradle下载Gradle下载地址https://gradle.org/releases/ 配置环境Macbook12echo &#x27;export GRADLE_HOME=$HOME/gralde&#x27; &gt;&gt; ~</desc>
-  </url>
-  
-  <url>
-    <loc>http://liuweihua.cn/202106/yaws_mobile_https/</loc>
-    
-    <lastmod>2021-08-17T00:47:24.679Z</lastmod>
-    
-    <date>1624492800000</date>
-    <title>yaws搭建mobile app https下载服务器 | Life Sport</title>
-    
-    <desc>需要注意的几点：ca证书和user证书密码必须一致；默认配置的webserver，如果是直接文件路径则必须是get请求（不能是post请求）android、ios下载客户端文件前，需要先安装ca公钥证书 步骤：安装并配置erlang、yaws基础环境包制作https需要的证书 建立serial文件，输入序列号值，如010000000001，16进制)6字节存储的序列号1[root@mbank de</desc>
-  </url>
-  
-  <url>
-    <loc>http://liuweihua.cn/about/index.html</loc>
-    
-    <lastmod>2021-08-17T00:47:24.679Z</lastmod>
-    
-    <date>1629161244679</date>
-    <title>关于我 | Life Sport</title>
-    
-    <desc></desc>
-  </url>
-  
-  <url>
-    <loc>http://liuweihua.cn/404.html</loc>
-    
-    <lastmod>2021-08-17T00:47:24.679Z</lastmod>
-    
-    <date>1629161244679</date>
-    <title>404 | Life Sport</title>
-    
-    <desc></desc>
-  </url>
-  
 </urlset>

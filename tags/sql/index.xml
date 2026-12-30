@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+  <channel>
+    <title>SQL on 生命贵在运动</title>
+    <link>http://liuweihua.cn/tags/sql/</link>
+    <description>Recent content in SQL on 生命贵在运动</description>
+    <generator>Hugo</generator>
+    <language>zh-cn</language>
+    <lastBuildDate>Wed, 03 Apr 2013 00:00:00 +0800</lastBuildDate>
+    <atom:link href="http://liuweihua.cn/tags/sql/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>SQL 窗口函数实战：ROW_NUMBER、RANK、DENSE_RANK、LAG 一篇讲透</title>
+      <link>http://liuweihua.cn/posts/sql-chuang-kou-han-shu-shi-zhan-row_number-rank-dense_rank-lag-yi-pian-jiang-tou/</link>
+      <pubDate>Wed, 03 Apr 2013 00:00:00 +0800</pubDate>
+      <guid>http://liuweihua.cn/posts/sql-chuang-kou-han-shu-shi-zhan-row_number-rank-dense_rank-lag-yi-pian-jiang-tou/</guid>
+      <description>&lt;blockquote&gt;
+&lt;p&gt;&lt;strong&gt;技术标签&lt;/strong&gt;：数据库 · SQL · 窗口函数 · 分组排名 · TopN · 去重&lt;br&gt;
+&lt;strong&gt;难度&lt;/strong&gt;：★★★☆☆&lt;br&gt;
+&lt;strong&gt;一句话结论&lt;/strong&gt;：&lt;strong&gt;窗口函数 &lt;code&gt;函数() OVER (PARTITION BY ... ORDER BY ...)&lt;/code&gt; 在不改变行数的前提下为每行计算出一个&amp;quot;窗口内&amp;quot;的值；ROW_NUMBER 无重复编号，RANK 跳跃排名，DENSE_RANK 连续排名，LAG 取前一行数据。&lt;/strong&gt;&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

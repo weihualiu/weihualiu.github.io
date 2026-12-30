@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+  <channel>
+    <title>Redis on 生命贵在运动</title>
+    <link>http://liuweihua.cn/tags/redis/</link>
+    <description>Recent content in Redis on 生命贵在运动</description>
+    <generator>Hugo</generator>
+    <language>zh-cn</language>
+    <lastBuildDate>Tue, 08 Aug 2017 00:00:00 +0800</lastBuildDate>
+    <atom:link href="http://liuweihua.cn/tags/redis/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Redis 分布式锁：从 SETNX 到正确实现（含 Redlock）</title>
+      <link>http://liuweihua.cn/posts/redis-fen-bu-shi-suo-cong-setnx-dao-zheng-que-shi-xian-han-redlock/</link>
+      <pubDate>Tue, 08 Aug 2017 00:00:00 +0800</pubDate>
+      <guid>http://liuweihua.cn/posts/redis-fen-bu-shi-suo-cong-setnx-dao-zheng-que-shi-xian-han-redlock/</guid>
+      <description>&lt;blockquote&gt;
+&lt;p&gt;&lt;strong&gt;技术标签&lt;/strong&gt;：分布式系统 · Redis · 分布式锁 · 原子性 · 高并发 · 超卖&lt;br&gt;
+&lt;strong&gt;难度&lt;/strong&gt;：★★★★☆&lt;br&gt;
+&lt;strong&gt;一句话结论&lt;/strong&gt;：&lt;strong&gt;分布式锁要解决&amp;quot;互斥、防死锁、解铃还须系铃人&amp;quot;三大问题；正确实现要用 &lt;code&gt;SET key value NX EX&lt;/code&gt; 原子加锁 + 唯一 value 校验 + Lua 脚本原子解锁，生产环境高要求场景用 Redlock。&lt;/strong&gt;&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

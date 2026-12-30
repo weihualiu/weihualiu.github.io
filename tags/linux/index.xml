@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+  <channel>
+    <title>Linux on 生命贵在运动</title>
+    <link>http://liuweihua.cn/tags/linux/</link>
+    <description>Recent content in Linux on 生命贵在运动</description>
+    <generator>Hugo</generator>
+    <language>zh-cn</language>
+    <lastBuildDate>Sat, 05 Feb 2022 00:00:00 +0800</lastBuildDate>
+    <atom:link href="http://liuweihua.cn/tags/linux/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Linux 信号（Signal）机制全景解析</title>
+      <link>http://liuweihua.cn/posts/linux-xin-hao-signal-ji-zhi-quan-jing-jie-xi/</link>
+      <pubDate>Sat, 05 Feb 2022 00:00:00 +0800</pubDate>
+      <guid>http://liuweihua.cn/posts/linux-xin-hao-signal-ji-zhi-quan-jing-jie-xi/</guid>
+      <description>&lt;blockquote&gt;
+&lt;p&gt;&lt;strong&gt;技术标签&lt;/strong&gt;：操作系统 · 进程间通信 · 信号 · 异步事件 · 系统调用&lt;br&gt;
+&lt;strong&gt;难度&lt;/strong&gt;：★★★☆☆&lt;br&gt;
+&lt;strong&gt;一句话结论&lt;/strong&gt;：&lt;strong&gt;信号是 Linux 中最基础的异步通知机制，是&amp;quot;软件层面的中断&amp;quot;；除了 SIGKILL 和 SIGSTOP 不可捕获、阻塞和忽略外，进程可自定义对其他信号的处理方式。&lt;/strong&gt;&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>stat、fstat、lstat 的区别与文件元数据详解</title>
+      <link>http://liuweihua.cn/posts/stat-fstat-lstat-de-qu-bie-yu-wen-jian-yuan-shu-ju-xiang-jie/</link>
+      <pubDate>Sat, 24 Oct 2020 00:00:00 +0800</pubDate>
+      <guid>http://liuweihua.cn/posts/stat-fstat-lstat-de-qu-bie-yu-wen-jian-yuan-shu-ju-xiang-jie/</guid>
+      <description>&lt;blockquote&gt;
+&lt;p&gt;&lt;strong&gt;技术标签&lt;/strong&gt;：Unix/Linux 系统编程 · 文件系统 · inode · 系统调用 · 符号链接&lt;br&gt;
+&lt;strong&gt;难度&lt;/strong&gt;：★★☆☆☆&lt;br&gt;
+&lt;strong&gt;一句话结论&lt;/strong&gt;：&lt;strong&gt;三者都返回文件的元数据（struct stat），区别在于&amp;quot;用什么指定文件&amp;quot;以及&amp;quot;是否追踪符号链接&amp;quot;：fstat 用文件描述符，stat 用路径且追踪软链接，lstat 用路径但不追踪软链接。&lt;/strong&gt;&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

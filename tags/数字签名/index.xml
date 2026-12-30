@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+  <channel>
+    <title>数字签名 on 生命贵在运动</title>
+    <link>http://liuweihua.cn/tags/%E6%95%B0%E5%AD%97%E7%AD%BE%E5%90%8D/</link>
+    <description>Recent content in 数字签名 on 生命贵在运动</description>
+    <generator>Hugo</generator>
+    <language>zh-cn</language>
+    <lastBuildDate>Sat, 08 Jun 2024 00:00:00 +0800</lastBuildDate>
+    <atom:link href="http://liuweihua.cn/tags/%E6%95%B0%E5%AD%97%E7%AD%BE%E5%90%8D/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>客户端与服务端安全交互：数字信封、数字签名与防重放</title>
+      <link>http://liuweihua.cn/posts/ke-hu-duan-yu-fu-wu-duan-an-quan-jiao-hu-shu-zi-xin-feng-shu-zi-qian-ming-yu-fang-zhong-fang/</link>
+      <pubDate>Sat, 08 Jun 2024 00:00:00 +0800</pubDate>
+      <guid>http://liuweihua.cn/posts/ke-hu-duan-yu-fu-wu-duan-an-quan-jiao-hu-shu-zi-xin-feng-shu-zi-qian-ming-yu-fang-zhong-fang/</guid>
+      <description>&lt;blockquote&gt;
+&lt;p&gt;&lt;strong&gt;技术标签&lt;/strong&gt;：网络安全 · 数字信封 · 数字签名 · 防重放 · 密钥管理 · X.509
+&lt;strong&gt;难度&lt;/strong&gt;：★★★★☆
+&lt;strong&gt;一句话结论&lt;/strong&gt;：&lt;strong&gt;安全交互要同时解决三件事——机密性（对称加密正文）、完整性/不可抵赖（数字签名）、密钥安全分发（数字信封）；再加随机数（nonce）防重放攻击。&lt;/strong&gt;&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

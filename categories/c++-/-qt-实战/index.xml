@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+  <channel>
+    <title>C&#43;&#43; / Qt 实战 on 生命贵在运动</title>
+    <link>http://liuweihua.cn/categories/c&#43;&#43;-/-qt-%E5%AE%9E%E6%88%98/</link>
+    <description>Recent content in C&#43;&#43; / Qt 实战 on 生命贵在运动</description>
+    <generator>Hugo</generator>
+    <language>zh-cn</language>
+    <lastBuildDate>Thu, 09 Apr 2026 00:00:00 +0800</lastBuildDate>
+    <atom:link href="http://liuweihua.cn/categories/c++-/-qt-%E5%AE%9E%E6%88%98/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>一个 int 变量没初始化，为什么 macOS 正常、Windows 却崩溃了？</title>
+      <link>http://liuweihua.cn/posts/yi-ge-int-bian-liang-mei-chu-shi-hua-wei-shi-me-macos-zheng-chang-windows-que-beng-kui-liao/</link>
+      <pubDate>Thu, 09 Apr 2026 00:00:00 +0800</pubDate>
+      <guid>http://liuweihua.cn/posts/yi-ge-int-bian-liang-mei-chu-shi-hua-wei-shi-me-macos-zheng-chang-windows-que-beng-kui-liao/</guid>
+      <description>&lt;h3 id=&#34;故障现象&#34;&gt;故障现象&lt;/h3&gt;
+&lt;p&gt;跨平台 Qt 客户端在 macOS 上测试运行完全正常，但发到部分 Windows 客户机器后，出现了日期控件显示错乱甚至偶发闪退的问题。&lt;/p&gt;
+&lt;h3 id=&#34;排查过程&#34;&gt;排查过程&lt;/h3&gt;
+&lt;ol&gt;
+&lt;li&gt;&lt;strong&gt;回传日志定位模块：&lt;/strong&gt; 由于客户端运行日志采用国密对称加密（二进制帧格式：&lt;code&gt;[密钥因子(前10字节)] + [4字节密文长度] + [加密字节流]&lt;/code&gt;）落盘，我们先让现场回传 &lt;code&gt;.log&lt;/code&gt; 文件，通过配套解密工具按帧还原出崩溃前的操作轨迹，锁定了出问题的状态机模块。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Windows 调试器复现：&lt;/strong&gt; 在 Windows 下挂调试器单步跟踪，发现某个分支判断依赖了一个局部 &lt;code&gt;int&lt;/code&gt; 状态变量，但声明时&lt;strong&gt;漏写了初始化&lt;/strong&gt;。&lt;/li&gt;
+&lt;/ol&gt;
+&lt;h3 id=&#34;根因分析&#34;&gt;根因分析&lt;/h3&gt;
+&lt;p&gt;这是典型的&lt;strong&gt;未定义行为（UB）在双端编译器下的不同表现&lt;/strong&gt;：&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>跨平台 Qt 项目弃用 QtWebEngine，macOS 端封装原生 WKWebView 避坑记录</title>
+      <link>http://liuweihua.cn/posts/kua-ping-tai-qt-xiang-mu-qi-yong-qtwebengine-macos-duan-feng-zhuang-yuan-sheng-wkwebview-bi-keng-ji-lu/</link>
+      <pubDate>Sat, 08 Nov 2025 00:00:00 +0800</pubDate>
+      <guid>http://liuweihua.cn/posts/kua-ping-tai-qt-xiang-mu-qi-yong-qtwebengine-macos-duan-feng-zhuang-yuan-sheng-wkwebview-bi-keng-ji-lu/</guid>
+      <description>&lt;h3 id=&#34;背景与痛点&#34;&gt;背景与痛点&lt;/h3&gt;
+&lt;p&gt;在做一个需要同时覆盖 Windows 和 macOS 的跨平台桌面会议客户端时，客户端内有大量 H5 混合业务（登录鉴权、会议预约、企业通讯录等）。早期常规方案是直接上 &lt;code&gt;QtWebEngine&lt;/code&gt;，但在实际商用落地时遇到了两个比较棘手的问题：&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>C&#43;&#43; Lambda 表达式：从语法到底层原理</title>
+      <link>http://liuweihua.cn/posts/c-lambda-biao-da-shi-cong-yu-fa-dao-di-ceng-yuan-li/</link>
+      <pubDate>Sat, 08 Jun 2024 00:00:00 +0800</pubDate>
+      <guid>http://liuweihua.cn/posts/c-lambda-biao-da-shi-cong-yu-fa-dao-di-ceng-yuan-li/</guid>
+      <description>&lt;blockquote&gt;
+&lt;p&gt;&lt;strong&gt;技术标签&lt;/strong&gt;：C++11 · Lambda · 捕获列表 · 闭包 · 仿函数 · mutable
+&lt;strong&gt;难度&lt;/strong&gt;：★★★☆☆
+&lt;strong&gt;一句话结论&lt;/strong&gt;：&lt;strong&gt;Lambda 是编译器生成的匿名类（仿函数）对象，通过捕获列表访问外部变量；捕获分值和引用两种方式，是 STL 算法和多线程回调的利器。&lt;/strong&gt;&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>C&#43;&#43; 内存泄漏：成因、检测与 RAII 解决方案</title>
+      <link>http://liuweihua.cn/posts/c-nei-cun-xie-lou-cheng-yin-jian-ce-yu-raii-jie-jue-fang-an/</link>
+      <pubDate>Sat, 08 Jun 2024 00:00:00 +0800</pubDate>
+      <guid>http://liuweihua.cn/posts/c-nei-cun-xie-lou-cheng-yin-jian-ce-yu-raii-jie-jue-fang-an/</guid>
+      <description>&lt;blockquote&gt;
+&lt;p&gt;&lt;strong&gt;技术标签&lt;/strong&gt;：C++ · 内存管理 · 内存泄漏 · RAII · 智能指针 · 工具
+&lt;strong&gt;难度&lt;/strong&gt;：★★★★☆
+&lt;strong&gt;一句话结论&lt;/strong&gt;：&lt;strong&gt;内存泄漏是程序分配的内存失去控制无法释放；C++ 无 GC，要靠良好编码习惯 + RAII（智能指针）+ 工具（Valgrind/ASan）三管齐下来防治。&lt;/strong&gt;&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Qt 事件处理的五个层次</title>
+      <link>http://liuweihua.cn/posts/qt-shi-jian-chu-li-de-wu-ge-ceng-ci/</link>
+      <pubDate>Sat, 08 Jun 2024 00:00:00 +0800</pubDate>
+      <guid>http://liuweihua.cn/posts/qt-shi-jian-chu-li-de-wu-ge-ceng-ci/</guid>
+      <description>&lt;blockquote&gt;
+&lt;p&gt;&lt;strong&gt;技术标签&lt;/strong&gt;：Qt · 事件机制 · 事件过滤器 · notify · 事件分发
+&lt;strong&gt;难度&lt;/strong&gt;：★★★☆☆
+&lt;strong&gt;一句话结论&lt;/strong&gt;：&lt;strong&gt;Qt 事件处理有五个层次，从&amp;quot;重写特定事件处理器&amp;quot;到&amp;quot;重写 notify()&amp;quot;，控制力依次增强、影响范围依次变大；日常用前两层，特殊情况用事件过滤器。&lt;/strong&gt;&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+  <channel>
+    <title>Base64 on 生命贵在运动</title>
+    <link>http://liuweihua.cn/tags/base64/</link>
+    <description>Recent content in Base64 on 生命贵在运动</description>
+    <generator>Hugo</generator>
+    <language>zh-cn</language>
+    <lastBuildDate>Sat, 08 Jun 2024 00:00:00 +0800</lastBuildDate>
+    <atom:link href="http://liuweihua.cn/tags/base64/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Base64 编码原理与补位机制（附手写编码思路）</title>
+      <link>http://liuweihua.cn/posts/base64-bian-ma-yuan-li-yu-bu-wei-ji-zhi-fu-shou-xie-bian-ma-si-lu/</link>
+      <pubDate>Sat, 08 Jun 2024 00:00:00 +0800</pubDate>
+      <guid>http://liuweihua.cn/posts/base64-bian-ma-yuan-li-yu-bu-wei-ji-zhi-fu-shou-xie-bian-ma-si-lu/</guid>
+      <description>&lt;blockquote&gt;
+&lt;p&gt;&lt;strong&gt;技术标签&lt;/strong&gt;：编码与加密 · Base64 · 字节位运算 · 补位 · 常见误区
+&lt;strong&gt;难度&lt;/strong&gt;：★★☆☆☆
+&lt;strong&gt;一句话结论&lt;/strong&gt;：&lt;strong&gt;Base64 把每 3 个字节（24 bit）拆成 4 个 6 bit 单元，每个单元映射到一个字符；不足 3 字节时用 &lt;code&gt;=&lt;/code&gt; 补位；它是一种编码（可逆），不是加密。&lt;/strong&gt;&lt;/p&gt;</description>
+    </item>
+  </channel>
+</rss>

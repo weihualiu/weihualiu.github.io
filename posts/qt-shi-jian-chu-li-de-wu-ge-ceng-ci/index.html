@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="zh" dir="auto" data-theme="auto">
+
+<head><meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<meta name="robots" content="index, follow">
+<title>Qt 事件处理的五个层次 | 生命贵在运动</title>
+<meta name="keywords" content="Qt, 事件机制">
+<meta name="description" content="
+技术标签：Qt · 事件机制 · 事件过滤器 · notify · 事件分发
+难度：★★★☆☆
+一句话结论：Qt 事件处理有五个层次，从&quot;重写特定事件处理器&quot;到&quot;重写 notify()&quot;，控制力依次增强、影响范围依次变大；日常用前两层，特殊情况用事件过滤器。">
+<meta name="author" content="">
+<link rel="canonical" href="http://liuweihua.cn/posts/qt-shi-jian-chu-li-de-wu-ge-ceng-ci/">
+<link crossorigin="anonymous" href="/assets/css/stylesheet.d4ec3ca86b78a7e9905517fa96c1b342728722d020ff4d720743a2a99021ad3e.css" integrity="sha256-1Ow8qGt4p&#43;mQVRf6lsGzQnKHItAg/01yB0OiqZAhrT4=" rel="preload stylesheet" as="style">
+<link rel="icon" href="http://liuweihua.cn/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="http://liuweihua.cn/favicon-16x16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="http://liuweihua.cn/favicon-32x32.png">
+<link rel="apple-touch-icon" href="http://liuweihua.cn/apple-touch-icon.png">
+<link rel="mask-icon" href="http://liuweihua.cn/safari-pinned-tab.svg">
+<meta name="theme-color" content="#2e2e33">
+<meta name="msapplication-TileColor" content="#2e2e33">
+<link rel="alternate" hreflang="zh" href="http://liuweihua.cn/posts/qt-shi-jian-chu-li-de-wu-ge-ceng-ci/">
+<noscript>
+    <style>
+        #theme-toggle,
+        .top-link {
+            display: none;
+        }
+
+    </style>
+    <style>
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --theme: rgb(29, 30, 32);
+                --entry: rgb(46, 46, 51);
+                --primary: rgb(218, 218, 219);
+                --secondary: rgb(155, 156, 157);
+                --tertiary: rgb(65, 66, 68);
+                --content: rgb(196, 196, 197);
+                --code-block-bg: rgb(46, 46, 51);
+                --code-bg: rgb(55, 56, 62);
+                --border: rgb(51, 51, 51);
+                color-scheme: dark;
+            }
+
+            .list {
+                background: var(--theme);
+            }
+
+            .toc {
+                background: var(--entry);
+            }
+        }
+
+    </style>
+</noscript>
+<script>
+    if (localStorage.getItem("pref-theme") === "dark") {
+        document.querySelector("html").dataset.theme = 'dark';
+    } else if (localStorage.getItem("pref-theme") === "light") {
+       document.querySelector("html").dataset.theme = 'light';
+    } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        document.querySelector("html").dataset.theme = 'dark';
+    } else {
+        document.querySelector("html").dataset.theme = 'light';
+    }
+
+</script><meta property="og:url" content="http://liuweihua.cn/posts/qt-shi-jian-chu-li-de-wu-ge-ceng-ci/">
+  <meta property="og:site_name" content="生命贵在运动">
+  <meta property="og:title" content="Qt 事件处理的五个层次">
+  <meta property="og:description" content="技术标签：Qt · 事件机制 · 事件过滤器 · notify · 事件分发 难度：★★★☆☆ 一句话结论：Qt 事件处理有五个层次，从&#34;重写特定事件处理器&#34;到&#34;重写 notify()&#34;，控制力依次增强、影响范围依次变大；日常用前两层，特殊情况用事件过滤器。">
+  <meta property="og:locale" content="zh_cn">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="posts">
+    <meta property="article:published_time" content="2024-06-08T00:00:00+08:00">
+    <meta property="article:modified_time" content="2024-06-08T00:00:00+08:00">
+    <meta property="article:tag" content="Qt">
+    <meta property="article:tag" content="事件机制">
+
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Qt 事件处理的五个层次">
+  <meta name="twitter:description" content="技术标签：Qt · 事件机制 · 事件过滤器 · notify · 事件分发 难度：★★★☆☆ 一句话结论：Qt 事件处理有五个层次，从&#34;重写特定事件处理器&#34;到&#34;重写 notify()&#34;，控制力依次增强、影响范围依次变大；日常用前两层，特殊情况用事件过滤器。">
+
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position":  1 ,
+      "name": "Posts",
+      "item": "http://liuweihua.cn/posts/"
+    }, 
+    {
+      "@type": "ListItem",
+      "position":  2 ,
+      "name": "Qt 事件处理的五个层次",
+      "item": "http://liuweihua.cn/posts/qt-shi-jian-chu-li-de-wu-ge-ceng-ci/"
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Qt 事件处理的五个层次",
+  "name": "Qt 事件处理的五个层次",
+  "description": " 技术标签：Qt · 事件机制 · 事件过滤器 · notify · 事件分发 难度：★★★☆☆ 一句话结论：Qt 事件处理有五个层次，从\u0026quot;重写特定事件处理器\u0026quot;到\u0026quot;重写 notify()\u0026quot;，控制力依次增强、影响范围依次变大；日常用前两层，特殊情况用事件过滤器。\n",
+  "keywords": [
+    "Qt", "事件机制"
+  ],
+  "articleBody": " 技术标签：Qt · 事件机制 · 事件过滤器 · notify · 事件分发 难度：★★★☆☆ 一句话结论：Qt 事件处理有五个层次，从\"重写特定事件处理器\"到\"重写 notify()\"，控制力依次增强、影响范围依次变大；日常用前两层，特殊情况用事件过滤器。\n一、为什么理解事件机制很重要 Qt 是事件驱动的框架。所有的用户操作（鼠标、键盘）、系统消息（定时器、窗口变化）都以 QEvent 对象的形式传递给 QObject。\n理解事件处理的五个层次，本质是理解以下几点：\nQt 事件从产生到处理的完整分发链条； 不同拦截方式的作用范围和时机； 如何在不子类化的情况下拦截其他对象的事件。 二、事件的完整分发链条 系统/用户操作 ↓ QApplication::notify() ← 层次5：全局，单例 ↓ 全局事件过滤器（qApp 上） ← 层次4 ↓ 目标对象的事件过滤器 ← 层次3（可装在任意对象上） ↓ QObject::event() ← 层次2：事件入口，负责分发 ↓ 特定事件处理器 paintEvent()/mousePressEvent()/keyPressEvent() ... ← 层次1 五个层次就是从下往上：越靠下越具体、越常用；越靠上越全局、越强大。\n三、层次 1：重写特定的事件处理器 最常见、最简单。重写 paintEvent()、mousePressEvent()、keyPressEvent() 等。\nvoid EventLabel::mouseMoveEvent(QMouseEvent *event) { setText(QString(\"Move: (%1, %2)\") .arg(event-\u003ex()).arg(event-\u003ey())); } void EventLabel::mousePressEvent(QMouseEvent *event) { setText(QString(\"Press: (%1, %2)\") .arg(event-\u003ex()).arg(event-\u003ey())); } 特点：只处理自己关心的某类事件，其他事件交给父类默认处理。\n四、层次 2：重写 QObject::event() event() 是所有对象的事件入口，特定事件处理器就是它在内部通过 switch-case 分发的。重写它可以在分发前拦截/处理多种事件。\nbool CustomWidget::event(QEvent *e) { if (e-\u003etype() == QEvent::KeyPress) { QKeyEvent *keyEvent = static_cast\u003cQKeyEvent*\u003e(e); if (keyEvent-\u003ekey() == Qt::Key_Tab) { qDebug() \u003c\u003c \"You pressed Tab\"; return true; // 消费事件，不再分发 } } return QWidget::event(e); // 不关心的交给父类 } 返回值的意义：返回 true 表示事件已被处理，不再继续传播；返回 false 或调父类实现表示继续分发。\n五、层次 3：给特定对象安装事件过滤器 这解决了 event() 的两个不足：\n无需子类化：eventFilter() 不是 protected，可以向任何 QObject 安装。想拦截所有部件的某事件，不必逐个子类化； 提前拦截：事件过滤器在目标对象收到事件之前处理，过滤掉的事件目标对象根本看不到（连 event() 都到不了）。 MainWindow::MainWindow() { textEdit = new QTextEdit; setCentralWidget(textEdit); textEdit-\u003einstallEventFilter(this); // 给 textEdit 安装过滤器 } bool MainWindow::eventFilter(QObject *obj, QEvent *event) { if (obj == textEdit) { // 判断是否是目标对象 if (event-\u003etype() == QEvent::KeyPress) { qDebug() \u003c\u003c \"Ate key press\"; return true; // 消费，textEdit 收不到 } return false; // 其他事件继续传给 textEdit } return QMainWindow::eventFilter(obj, event); // 非目标对象交父类 } 注意：事件过滤器和被安装对象必须在同一线程，否则过滤器不起作用。\n六、层次 4：全局事件过滤器（qApp） 在 QCoreApplication::instance()（即 qApp）上安装事件过滤器，可以过滤所有对象的所有事件。\n和 notify() 一样强大，但更灵活（可安装多个）； 能看到 disabled 组件上的鼠标事件； 缺点：每个对象的每个事件都要经过它，严重降低事件分发效率； 限制：只能用在主线程。 除非万不得已，否则不要使用全局事件过滤器。\n七、层次 5：重写 QCoreApplication::notify() 最强大、最底层。所有事件都经过它，且不受线程限制。\nbool MyApplication::notify(QObject *receiver, QEvent *event) { // 在这里可以看到所有线程、所有对象的所有事件 return QApplication::notify(receiver, event); } 限制：全局只有一个（QCoreApplication 是单例）。通常用于全局调试、事件统计、统一的异常捕获等框架级需求。\n八、五个层次对比 层次 方式 作用范围 使用场景 1 重写特定事件处理器 单个控件的特定事件 日常最常用 2 重写 event() 单个对象的所有事件 需要控制多种事件分发 3 安装事件过滤器 指定的其他对象 不子类化拦截、提前拦截 4 全局事件过滤器 所有对象（主线程） 全局监控，谨慎使用 5 重写 notify() 所有对象（所有线程） 框架级、调试，单例 原文结论：\"最后两种层次基本不会使用到\"——日常开发 95% 场景用层次 1 和 3。\n九、常见问题解答 Q1：Qt 事件处理的五个层次是什么？\n① 重写特定事件处理器；② 重写 event()；③ 安装事件过滤器；④ 全局事件过滤器；⑤ 重写 notify()。控制力递增，影响范围递增。\nQ2：事件过滤器相比重写 event() 有什么优势？\n① 无需子类化，可拦截任意对象的事件；② 在目标对象收到事件前处理，能提前过滤掉事件。\nQ3：eventFilter 返回 true 和 false 的区别？\ntrue 表示事件被消费，目标对象不会再收到；false 表示继续传播给目标对象。\nQ4：事件过滤器有什么线程限制？\n过滤器对象和被安装对象必须在同一线程，否则过滤器无效。全局事件过滤器只能用于主线程。\nQ5：notify() 和全局事件过滤器有什么区别？\nnotify() 是单例、最底层、不受线程限制，全局只有一个；全局事件过滤器可安装多个、更灵活，但只能主线程，且降低效率。\nQ6：信号槽和事件有什么区别？\n事件由 event() 处理，是同步的、与特定对象相关；信号槽是观察者模式，可跨对象、可异步（queued 连接）。底层上，按钮点击等先产生事件，再触发信号。\n十、总结 五个层次：特定处理器 → event() → 事件过滤器 → 全局过滤器 → notify()； 日常用层次 1（重写处理器）和层次 3（事件过滤器）； 事件过滤器要判断目标对象、注意返回值、注意线程； notify() 最强大但单例，用于框架级需求。 ",
+  "wordCount" : "1967",
+  "inLanguage": "zh",
+  "datePublished": "2024-06-08T00:00:00+08:00",
+  "dateModified": "2024-06-08T00:00:00+08:00",
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "http://liuweihua.cn/posts/qt-shi-jian-chu-li-de-wu-ge-ceng-ci/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "生命贵在运动",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "http://liuweihua.cn/favicon-32x32.png"
+    }
+  }
+}
+</script>
+</head>
+<body id="top">
+    <header class="header">
+    <nav class="header-nav">
+        <div class="logo">
+            <a href="http://liuweihua.cn/" accesskey="h" title="生命贵在运动 (Alt + H)">生命贵在运动</a>
+            <div class="logo-switches">
+                <button id="theme-toggle" class="theme-toggle" accesskey="t" title="(Alt + T)" aria-label="Toggle theme">
+                    <svg class="moon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                    <svg class="sun" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="5"></circle>
+                        <line x1="12" y1="1" x2="12" y2="3"></line>
+                        <line x1="12" y1="21" x2="12" y2="23"></line>
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                        <line x1="1" y1="12" x2="3" y2="12"></line>
+                        <line x1="21" y1="12" x2="23" y2="12"></line>
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                    </svg>
+                </button>
+            </div>
+        </div>
+        <ul id="menu" class="menu">
+            <li>
+                <a href="http://liuweihua.cn/" title="首页">
+                    <span>首页</span>
+                </a>
+            </li>
+            <li>
+                <a href="http://liuweihua.cn/posts/" title="文章">
+                    <span>文章</span>
+                </a>
+            </li>
+            <li>
+                <a href="http://liuweihua.cn/archives/" title="归档">
+                    <span>归档</span>
+                </a>
+            </li>
+            <li>
+                <a href="http://liuweihua.cn/posts/aboutme/" title="关于我">
+                    <span>关于我</span>
+                </a>
+            </li>
+            <li>
+                <a href="http://192.168.31.20" title="内网">
+                    <span>内网</span>&nbsp;
+                    <svg fill="none" shape-rendering="geometricPrecision" stroke="currentColor" stroke-linecap="round"
+                        stroke-linejoin="round" stroke-width="2.5" viewBox="0 0 24 24" height="12" width="12">
+                        <path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"></path>
+                        <path d="M15 3h6v6"></path>
+                        <path d="M10 14L21 3"></path>
+                    </svg>
+                </a>
+            </li>
+        </ul>
+    </nav>
+</header>
+<main class="main">
+
+<article class="post-single">
+  <header class="post-header">
+    
+    <h1 class="post-title entry-hint-parent">
+      Qt 事件处理的五个层次
+    </h1>
+    <div class="post-meta"><span title='2024-06-08 00:00:00 +0800 CST'>2024-06-08</span>&nbsp;·&nbsp;<span>4 分钟</span>&nbsp;·&nbsp;<span>1967 字</span>&nbsp;·&nbsp;<span id="busuanzi_container_page_pv">阅读<span id="busuanzi_value_page_pv"></span>次</span>
+
+</div>
+  </header> 
+  <div class="post-content md-content"><blockquote>
+<p><strong>技术标签</strong>：Qt · 事件机制 · 事件过滤器 · notify · 事件分发
+<strong>难度</strong>：★★★☆☆
+<strong>一句话结论</strong>：<strong>Qt 事件处理有五个层次，从&quot;重写特定事件处理器&quot;到&quot;重写 notify()&quot;，控制力依次增强、影响范围依次变大；日常用前两层，特殊情况用事件过滤器。</strong></p>
+</blockquote>
+<hr>
+<h2 id="一为什么理解事件机制很重要">一、为什么理解事件机制很重要<a hidden class="anchor" aria-hidden="true" href="#一为什么理解事件机制很重要">#</a></h2>
+<p>Qt 是事件驱动的框架。所有的用户操作（鼠标、键盘）、系统消息（定时器、窗口变化）都以 <strong>QEvent 对象</strong>的形式传递给 QObject。</p>
+<p>理解事件处理的五个层次，本质是理解以下几点：</p>
+<ol>
+<li>Qt 事件<strong>从产生到处理的完整分发链条</strong>；</li>
+<li>不同拦截方式的<strong>作用范围和时机</strong>；</li>
+<li>如何在<strong>不子类化</strong>的情况下拦截其他对象的事件。</li>
+</ol>
+<hr>
+<h2 id="二事件的完整分发链条">二、事件的完整分发链条<a hidden class="anchor" aria-hidden="true" href="#二事件的完整分发链条">#</a></h2>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>系统/用户操作
+</span></span><span style="display:flex;"><span>     ↓
+</span></span><span style="display:flex;"><span>QApplication::notify()          ← 层次5：全局，单例
+</span></span><span style="display:flex;"><span>     ↓
+</span></span><span style="display:flex;"><span>全局事件过滤器（qApp 上）        ← 层次4
+</span></span><span style="display:flex;"><span>     ↓
+</span></span><span style="display:flex;"><span>目标对象的事件过滤器             ← 层次3（可装在任意对象上）
+</span></span><span style="display:flex;"><span>     ↓
+</span></span><span style="display:flex;"><span>QObject::event()                ← 层次2：事件入口，负责分发
+</span></span><span style="display:flex;"><span>     ↓
+</span></span><span style="display:flex;"><span>特定事件处理器 paintEvent()/mousePressEvent()/keyPressEvent() ...  ← 层次1
+</span></span></code></pre></div><p><strong>五个层次就是从下往上</strong>：越靠下越具体、越常用；越靠上越全局、越强大。</p>
+<hr>
+<h2 id="三层次-1重写特定的事件处理器">三、层次 1：重写特定的事件处理器<a hidden class="anchor" aria-hidden="true" href="#三层次-1重写特定的事件处理器">#</a></h2>
+<p>最常见、最简单。重写 <code>paintEvent()</code>、<code>mousePressEvent()</code>、<code>keyPressEvent()</code> 等。</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-cpp" data-lang="cpp"><span style="display:flex;"><span><span style="color:#66d9ef">void</span> EventLabel<span style="color:#f92672">::</span>mouseMoveEvent(QMouseEvent <span style="color:#f92672">*</span>event) {
+</span></span><span style="display:flex;"><span>    setText(QString(<span style="color:#e6db74">&#34;&lt;center&gt;Move: (%1, %2)&lt;/center&gt;&#34;</span>)
+</span></span><span style="display:flex;"><span>        .arg(event<span style="color:#f92672">-&gt;</span>x()).arg(event<span style="color:#f92672">-&gt;</span>y()));
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">void</span> EventLabel<span style="color:#f92672">::</span>mousePressEvent(QMouseEvent <span style="color:#f92672">*</span>event) {
+</span></span><span style="display:flex;"><span>    setText(QString(<span style="color:#e6db74">&#34;&lt;center&gt;Press: (%1, %2)&lt;/center&gt;&#34;</span>)
+</span></span><span style="display:flex;"><span>        .arg(event<span style="color:#f92672">-&gt;</span>x()).arg(event<span style="color:#f92672">-&gt;</span>y()));
+</span></span><span style="display:flex;"><span>}
+</span></span></code></pre></div><p><strong>特点</strong>：只处理自己关心的某类事件，其他事件交给父类默认处理。</p>
+<hr>
+<h2 id="四层次-2重写-qobjectevent">四、层次 2：重写 QObject::event()<a hidden class="anchor" aria-hidden="true" href="#四层次-2重写-qobjectevent">#</a></h2>
+<p><code>event()</code> 是<strong>所有对象的事件入口</strong>，特定事件处理器就是它在内部通过 switch-case 分发的。重写它可以在分发前拦截/处理多种事件。</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-cpp" data-lang="cpp"><span style="display:flex;"><span><span style="color:#66d9ef">bool</span> CustomWidget<span style="color:#f92672">::</span>event(QEvent <span style="color:#f92672">*</span>e) {
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">if</span> (e<span style="color:#f92672">-&gt;</span>type() <span style="color:#f92672">==</span> QEvent<span style="color:#f92672">::</span>KeyPress) {
+</span></span><span style="display:flex;"><span>        QKeyEvent <span style="color:#f92672">*</span>keyEvent <span style="color:#f92672">=</span> <span style="color:#66d9ef">static_cast</span><span style="color:#f92672">&lt;</span>QKeyEvent<span style="color:#f92672">*&gt;</span>(e);
+</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">if</span> (keyEvent<span style="color:#f92672">-&gt;</span>key() <span style="color:#f92672">==</span> Qt<span style="color:#f92672">::</span>Key_Tab) {
+</span></span><span style="display:flex;"><span>            qDebug() <span style="color:#f92672">&lt;&lt;</span> <span style="color:#e6db74">&#34;You pressed Tab&#34;</span>;
+</span></span><span style="display:flex;"><span>            <span style="color:#66d9ef">return</span> true;   <span style="color:#75715e">// 消费事件，不再分发
+</span></span></span><span style="display:flex;"><span>        }
+</span></span><span style="display:flex;"><span>    }
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">return</span> QWidget<span style="color:#f92672">::</span>event(e);   <span style="color:#75715e">// 不关心的交给父类
+</span></span></span><span style="display:flex;"><span>}
+</span></span></code></pre></div><p><strong>返回值的意义</strong>：返回 <code>true</code> 表示事件已被处理，不再继续传播；返回 <code>false</code> 或调父类实现表示继续分发。</p>
+<hr>
+<h2 id="五层次-3给特定对象安装事件过滤器">五、层次 3：给特定对象安装事件过滤器<a hidden class="anchor" aria-hidden="true" href="#五层次-3给特定对象安装事件过滤器">#</a></h2>
+<p>这解决了 <code>event()</code> 的两个不足：</p>
+<ol>
+<li><strong>无需子类化</strong>：<code>eventFilter()</code> 不是 protected，可以向<strong>任何</strong> QObject 安装。想拦截所有部件的某事件，不必逐个子类化；</li>
+<li><strong>提前拦截</strong>：事件过滤器在目标对象收到事件<strong>之前</strong>处理，过滤掉的事件目标对象根本看不到（连 <code>event()</code> 都到不了）。</li>
+</ol>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-cpp" data-lang="cpp"><span style="display:flex;"><span>MainWindow<span style="color:#f92672">::</span>MainWindow() {
+</span></span><span style="display:flex;"><span>    textEdit <span style="color:#f92672">=</span> <span style="color:#66d9ef">new</span> QTextEdit;
+</span></span><span style="display:flex;"><span>    setCentralWidget(textEdit);
+</span></span><span style="display:flex;"><span>    textEdit<span style="color:#f92672">-&gt;</span>installEventFilter(<span style="color:#66d9ef">this</span>);   <span style="color:#75715e">// 给 textEdit 安装过滤器
+</span></span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">bool</span> MainWindow<span style="color:#f92672">::</span>eventFilter(QObject <span style="color:#f92672">*</span>obj, QEvent <span style="color:#f92672">*</span>event) {
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">if</span> (obj <span style="color:#f92672">==</span> textEdit) {                 <span style="color:#75715e">// 判断是否是目标对象
+</span></span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">if</span> (event<span style="color:#f92672">-&gt;</span>type() <span style="color:#f92672">==</span> QEvent<span style="color:#f92672">::</span>KeyPress) {
+</span></span><span style="display:flex;"><span>            qDebug() <span style="color:#f92672">&lt;&lt;</span> <span style="color:#e6db74">&#34;Ate key press&#34;</span>;
+</span></span><span style="display:flex;"><span>            <span style="color:#66d9ef">return</span> true;                    <span style="color:#75715e">// 消费，textEdit 收不到
+</span></span></span><span style="display:flex;"><span>        }
+</span></span><span style="display:flex;"><span>        <span style="color:#66d9ef">return</span> false;                       <span style="color:#75715e">// 其他事件继续传给 textEdit
+</span></span></span><span style="display:flex;"><span>    }
+</span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">return</span> QMainWindow<span style="color:#f92672">::</span>eventFilter(obj, event);  <span style="color:#75715e">// 非目标对象交父类
+</span></span></span><span style="display:flex;"><span>}
+</span></span></code></pre></div><blockquote>
+<p><strong>注意</strong>：事件过滤器和被安装对象必须在<strong>同一线程</strong>，否则过滤器不起作用。</p>
+</blockquote>
+<hr>
+<h2 id="六层次-4全局事件过滤器qapp">六、层次 4：全局事件过滤器（qApp）<a hidden class="anchor" aria-hidden="true" href="#六层次-4全局事件过滤器qapp">#</a></h2>
+<p>在 <code>QCoreApplication::instance()</code>（即 <code>qApp</code>）上安装事件过滤器，可以过滤<strong>所有对象的所有事件</strong>。</p>
+<ul>
+<li>和 <code>notify()</code> 一样强大，但更灵活（可安装多个）；</li>
+<li>能看到 disabled 组件上的鼠标事件；</li>
+<li><strong>缺点</strong>：每个对象的每个事件都要经过它，严重降低事件分发效率；</li>
+<li><strong>限制</strong>：只能用在主线程。</li>
+</ul>
+<blockquote>
+<p>除非万不得已，否则不要使用全局事件过滤器。</p>
+</blockquote>
+<hr>
+<h2 id="七层次-5重写-qcoreapplicationnotify">七、层次 5：重写 QCoreApplication::notify()<a hidden class="anchor" aria-hidden="true" href="#七层次-5重写-qcoreapplicationnotify">#</a></h2>
+<p>最强大、最底层。所有事件都经过它，且<strong>不受线程限制</strong>。</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-cpp" data-lang="cpp"><span style="display:flex;"><span><span style="color:#66d9ef">bool</span> MyApplication<span style="color:#f92672">::</span>notify(QObject <span style="color:#f92672">*</span>receiver, QEvent <span style="color:#f92672">*</span>event) {
+</span></span><span style="display:flex;"><span>    <span style="color:#75715e">// 在这里可以看到所有线程、所有对象的所有事件
+</span></span></span><span style="display:flex;"><span>    <span style="color:#66d9ef">return</span> QApplication<span style="color:#f92672">::</span>notify(receiver, event);
+</span></span><span style="display:flex;"><span>}
+</span></span></code></pre></div><p><strong>限制</strong>：全局只有一个（<code>QCoreApplication</code> 是单例）。通常用于全局调试、事件统计、统一的异常捕获等框架级需求。</p>
+<hr>
+<h2 id="八五个层次对比">八、五个层次对比<a hidden class="anchor" aria-hidden="true" href="#八五个层次对比">#</a></h2>
+<table>
+  <thead>
+      <tr>
+          <th>层次</th>
+          <th>方式</th>
+          <th>作用范围</th>
+          <th>使用场景</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td>1</td>
+          <td>重写特定事件处理器</td>
+          <td>单个控件的特定事件</td>
+          <td>日常最常用</td>
+      </tr>
+      <tr>
+          <td>2</td>
+          <td>重写 <code>event()</code></td>
+          <td>单个对象的所有事件</td>
+          <td>需要控制多种事件分发</td>
+      </tr>
+      <tr>
+          <td>3</td>
+          <td>安装事件过滤器</td>
+          <td>指定的其他对象</td>
+          <td>不子类化拦截、提前拦截</td>
+      </tr>
+      <tr>
+          <td>4</td>
+          <td>全局事件过滤器</td>
+          <td>所有对象（主线程）</td>
+          <td>全局监控，谨慎使用</td>
+      </tr>
+      <tr>
+          <td>5</td>
+          <td>重写 <code>notify()</code></td>
+          <td>所有对象（所有线程）</td>
+          <td>框架级、调试，单例</td>
+      </tr>
+  </tbody>
+</table>
+<blockquote>
+<p>原文结论：&quot;最后两种层次基本不会使用到&quot;——日常开发 95% 场景用层次 1 和 3。</p>
+</blockquote>
+<hr>
+<h2 id="九常见问题解答">九、常见问题解答<a hidden class="anchor" aria-hidden="true" href="#九常见问题解答">#</a></h2>
+<p><strong>Q1：Qt 事件处理的五个层次是什么？</strong></p>
+<blockquote>
+<p>① 重写特定事件处理器；② 重写 event()；③ 安装事件过滤器；④ 全局事件过滤器；⑤ 重写 notify()。控制力递增，影响范围递增。</p>
+</blockquote>
+<p><strong>Q2：事件过滤器相比重写 event() 有什么优势？</strong></p>
+<blockquote>
+<p>① 无需子类化，可拦截任意对象的事件；② 在目标对象收到事件前处理，能提前过滤掉事件。</p>
+</blockquote>
+<p><strong>Q3：eventFilter 返回 true 和 false 的区别？</strong></p>
+<blockquote>
+<p>true 表示事件被消费，目标对象不会再收到；false 表示继续传播给目标对象。</p>
+</blockquote>
+<p><strong>Q4：事件过滤器有什么线程限制？</strong></p>
+<blockquote>
+<p>过滤器对象和被安装对象必须在同一线程，否则过滤器无效。全局事件过滤器只能用于主线程。</p>
+</blockquote>
+<p><strong>Q5：notify() 和全局事件过滤器有什么区别？</strong></p>
+<blockquote>
+<p>notify() 是单例、最底层、不受线程限制，全局只有一个；全局事件过滤器可安装多个、更灵活，但只能主线程，且降低效率。</p>
+</blockquote>
+<p><strong>Q6：信号槽和事件有什么区别？</strong></p>
+<blockquote>
+<p>事件由 <code>event()</code> 处理，是同步的、与特定对象相关；信号槽是观察者模式，可跨对象、可异步（queued 连接）。底层上，按钮点击等先产生事件，再触发信号。</p>
+</blockquote>
+<hr>
+<h2 id="十总结">十、总结<a hidden class="anchor" aria-hidden="true" href="#十总结">#</a></h2>
+<ul>
+<li>五个层次：特定处理器 → event() → 事件过滤器 → 全局过滤器 → notify()；</li>
+<li>日常用层次 1（重写处理器）和层次 3（事件过滤器）；</li>
+<li>事件过滤器要判断目标对象、注意返回值、注意线程；</li>
+<li>notify() 最强大但单例，用于框架级需求。</li>
+</ul>
+
+
+  </div>
+
+  <footer class="post-footer">
+    <ul class="post-tags">
+      <li><a href="http://liuweihua.cn/tags/qt/">Qt</a></li>
+      <li><a href="http://liuweihua.cn/tags/%E4%BA%8B%E4%BB%B6%E6%9C%BA%E5%88%B6/">事件机制</a></li>
+    </ul>
+  </footer><div id="waline"></div>
+<link rel="stylesheet" href="https://unpkg.com/@waline/client@v3/dist/waline.css" />
+
+<script type="module">
+import { init } from 'https://unpkg.com/@waline/client@v3/dist/waline.js';
+
+init({
+  el: '#waline',
+  serverURL: "https://blog.liuweihua.cn:10443/comment",
+  lang: "zh",
+  dark: 'auto',
+  pageview:  false ,
+  locale: {
+    placeholder: '来都来了，说点什么吧...',
+    anonymous: '匿名',
+    sofa: '还没有评论，快来抢沙发吧~',
+  },
+  requiredMeta: ['nick', 'mail'],
+  login: 'disable',
+  wordLimit: 1000,
+  pageSize: 10,
+  imageUploader: false,
+});
+</script>
+
+</article>
+    </main>
+    
+<footer class="footer">
+        <span>&copy; 2026 <a href="http://liuweihua.cn/">生命贵在运动</a></span> · 
+
+    <span>
+        Powered by
+        <a href="https://gohugo.io/" rel="noopener noreferrer" target="_blank">Hugo</a> &
+        <a href="https://github.com/adityatelange/hugo-PaperMod/" rel="noopener" target="_blank">PaperMod</a>
+    </span>
+</footer>
+<a href="#top" id="top-link" class="top-link hidden" aria-label="go to top" title="Go to Top (Alt + G)" accesskey="g">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevrons-up">
+        <polyline points="17 11 12 6 7 11"></polyline>
+        <polyline points="17 18 12 13 7 18"></polyline>
+    </svg>
+</a>
+
+<div class="footer-stats">
+  <div class="footer-stats-line">
+    本博客已稳定运行 <span class="stats-number">173</span>天<span class="stats-number">5</span>小时<span class="stats-number">49</span>分钟
+  </div>
+  <div class="footer-stats-line">
+    发布了 <span class="stats-number">28</span> 篇文章 | 共 <span class="stats-number">46.9K</span> 字
+  </div>
+  <div class="footer-stats-line">
+    <span id="busuanzi_container_site_pv">本站总访问量 <span id="busuanzi_value_site_pv" class="stats-number"></span> 次</span>
+    <span class="stats-separator">|</span>
+    <span id="busuanzi_container_site_uv">总访客数 <span id="busuanzi_value_site_uv" class="stats-number"></span> 人</span>
+  </div>
+</div>
+
+<script async src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script><script>
+(function() {
+  var checkExist = setInterval(function() {
+    var pv = document.getElementById("busuanzi_value_site_pv");
+    if (pv && pv.textContent && pv.textContent.trim() !== "") {
+      clearInterval(checkExist);
+      return;
+    }
+    var containers = document.querySelectorAll('[id^="busuanzi_container"]');
+    containers.forEach(function(el) { el.style.display = "none"; });
+  }, 100);
+  setTimeout(function() { clearInterval(checkExist); }, 5000);
+})();
+</script>
+
+
+<script>
+    let menu = document.getElementById('menu');
+    if (menu) {
+        
+        const scrollPosition = localStorage.getItem("menu-scroll-position");
+        if (scrollPosition) {
+            menu.scrollLeft = parseInt(scrollPosition, 10);
+        }
+        
+        menu.onscroll = function () {
+            localStorage.setItem("menu-scroll-position", menu.scrollLeft);
+        }
+    }
+
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener("click", function (e) {
+            e.preventDefault();
+            var id = this.getAttribute("href").substr(1);
+            if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView({
+                    behavior: "smooth"
+                });
+            } else {
+                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView();
+            }
+            if (id === "top") {
+                history.replaceState(null, null, " ");
+            } else {
+                history.pushState(null, null, `#${id}`);
+            }
+        });
+    });
+
+</script>
+<script>
+    var toplink = document.getElementById("top-link");
+    window.onscroll = function () {
+        const scrollThreshold = window.innerHeight;
+        if (document.body.scrollTop > scrollThreshold || document.documentElement.scrollTop > scrollThreshold) {
+            toplink.classList.remove("hidden");
+        } else {
+            toplink.classList.add("hidden");
+        }
+    };
+
+</script>
+<script>
+    document.getElementById("theme-toggle").addEventListener("click", () => {
+        const html = document.querySelector("html");
+        if (html.dataset.theme === "dark") {
+            html.dataset.theme = 'light';
+            localStorage.setItem("pref-theme", 'light');
+        } else {
+            html.dataset.theme = 'dark';
+            localStorage.setItem("pref-theme", 'dark');
+        }
+    })
+
+</script>
+</body>
+
+</html>

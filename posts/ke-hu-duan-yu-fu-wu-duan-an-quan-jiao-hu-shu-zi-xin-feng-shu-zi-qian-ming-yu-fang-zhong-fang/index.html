@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="zh" dir="auto" data-theme="auto">
+
+<head><meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<meta name="robots" content="index, follow">
+<title>客户端与服务端安全交互：数字信封、数字签名与防重放 | 生命贵在运动</title>
+<meta name="keywords" content="数字签名, 数字信封">
+<meta name="description" content="
+技术标签：网络安全 · 数字信封 · 数字签名 · 防重放 · 密钥管理 · X.509
+难度：★★★★☆
+一句话结论：安全交互要同时解决三件事——机密性（对称加密正文）、完整性/不可抵赖（数字签名）、密钥安全分发（数字信封）；再加随机数（nonce）防重放攻击。">
+<meta name="author" content="">
+<link rel="canonical" href="http://liuweihua.cn/posts/ke-hu-duan-yu-fu-wu-duan-an-quan-jiao-hu-shu-zi-xin-feng-shu-zi-qian-ming-yu-fang-zhong-fang/">
+<link crossorigin="anonymous" href="/assets/css/stylesheet.d4ec3ca86b78a7e9905517fa96c1b342728722d020ff4d720743a2a99021ad3e.css" integrity="sha256-1Ow8qGt4p&#43;mQVRf6lsGzQnKHItAg/01yB0OiqZAhrT4=" rel="preload stylesheet" as="style">
+<link rel="icon" href="http://liuweihua.cn/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="http://liuweihua.cn/favicon-16x16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="http://liuweihua.cn/favicon-32x32.png">
+<link rel="apple-touch-icon" href="http://liuweihua.cn/apple-touch-icon.png">
+<link rel="mask-icon" href="http://liuweihua.cn/safari-pinned-tab.svg">
+<meta name="theme-color" content="#2e2e33">
+<meta name="msapplication-TileColor" content="#2e2e33">
+<link rel="alternate" hreflang="zh" href="http://liuweihua.cn/posts/ke-hu-duan-yu-fu-wu-duan-an-quan-jiao-hu-shu-zi-xin-feng-shu-zi-qian-ming-yu-fang-zhong-fang/">
+<noscript>
+    <style>
+        #theme-toggle,
+        .top-link {
+            display: none;
+        }
+
+    </style>
+    <style>
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --theme: rgb(29, 30, 32);
+                --entry: rgb(46, 46, 51);
+                --primary: rgb(218, 218, 219);
+                --secondary: rgb(155, 156, 157);
+                --tertiary: rgb(65, 66, 68);
+                --content: rgb(196, 196, 197);
+                --code-block-bg: rgb(46, 46, 51);
+                --code-bg: rgb(55, 56, 62);
+                --border: rgb(51, 51, 51);
+                color-scheme: dark;
+            }
+
+            .list {
+                background: var(--theme);
+            }
+
+            .toc {
+                background: var(--entry);
+            }
+        }
+
+    </style>
+</noscript>
+<script>
+    if (localStorage.getItem("pref-theme") === "dark") {
+        document.querySelector("html").dataset.theme = 'dark';
+    } else if (localStorage.getItem("pref-theme") === "light") {
+       document.querySelector("html").dataset.theme = 'light';
+    } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        document.querySelector("html").dataset.theme = 'dark';
+    } else {
+        document.querySelector("html").dataset.theme = 'light';
+    }
+
+</script><meta property="og:url" content="http://liuweihua.cn/posts/ke-hu-duan-yu-fu-wu-duan-an-quan-jiao-hu-shu-zi-xin-feng-shu-zi-qian-ming-yu-fang-zhong-fang/">
+  <meta property="og:site_name" content="生命贵在运动">
+  <meta property="og:title" content="客户端与服务端安全交互：数字信封、数字签名与防重放">
+  <meta property="og:description" content="技术标签：网络安全 · 数字信封 · 数字签名 · 防重放 · 密钥管理 · X.509 难度：★★★★☆ 一句话结论：安全交互要同时解决三件事——机密性（对称加密正文）、完整性/不可抵赖（数字签名）、密钥安全分发（数字信封）；再加随机数（nonce）防重放攻击。">
+  <meta property="og:locale" content="zh_cn">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="posts">
+    <meta property="article:published_time" content="2024-06-08T00:00:00+08:00">
+    <meta property="article:modified_time" content="2024-06-08T00:00:00+08:00">
+    <meta property="article:tag" content="数字签名">
+    <meta property="article:tag" content="数字信封">
+
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="客户端与服务端安全交互：数字信封、数字签名与防重放">
+  <meta name="twitter:description" content="技术标签：网络安全 · 数字信封 · 数字签名 · 防重放 · 密钥管理 · X.509 难度：★★★★☆ 一句话结论：安全交互要同时解决三件事——机密性（对称加密正文）、完整性/不可抵赖（数字签名）、密钥安全分发（数字信封）；再加随机数（nonce）防重放攻击。">
+
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position":  1 ,
+      "name": "Posts",
+      "item": "http://liuweihua.cn/posts/"
+    }, 
+    {
+      "@type": "ListItem",
+      "position":  2 ,
+      "name": "客户端与服务端安全交互：数字信封、数字签名与防重放",
+      "item": "http://liuweihua.cn/posts/ke-hu-duan-yu-fu-wu-duan-an-quan-jiao-hu-shu-zi-xin-feng-shu-zi-qian-ming-yu-fang-zhong-fang/"
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "客户端与服务端安全交互：数字信封、数字签名与防重放",
+  "name": "客户端与服务端安全交互：数字信封、数字签名与防重放",
+  "description": " 技术标签：网络安全 · 数字信封 · 数字签名 · 防重放 · 密钥管理 · X.509 难度：★★★★☆ 一句话结论：安全交互要同时解决三件事——机密性（对称加密正文）、完整性/不可抵赖（数字签名）、密钥安全分发（数字信封）；再加随机数（nonce）防重放攻击。\n",
+  "keywords": [
+    "数字签名", "数字信封"
+  ],
+  "articleBody": " 技术标签：网络安全 · 数字信封 · 数字签名 · 防重放 · 密钥管理 · X.509 难度：★★★★☆ 一句话结论：安全交互要同时解决三件事——机密性（对称加密正文）、完整性/不可抵赖（数字签名）、密钥安全分发（数字信封）；再加随机数（nonce）防重放攻击。\n一、安全通信的四大目标 机密性：数据不泄露给未授权者 → 加密； 完整性：数据不被篡改 → 摘要/HMAC； 身份认证：确认对方身份 → 数字证书/签名； 不可抵赖：发送方无法否认 → 数字签名。 单一技术无法同时满足，需要组合使用。\n二、两个基本原则 原文开篇点出银行系统的核心认证流程，只有两句话：\n用对方的公钥加密数据，对方收到后用自己的私钥解密 → 保证机密性； 用自己的私钥签名数据，对方收到后用你的公钥验证签名 → 保证身份认证 + 完整性 + 不可抵赖。 这两个原则是所有安全交互的基础。\n三、数字签名：认证与完整性 3.1 签名过程 发送方 A： 1. 对原文 M 做 hash → 摘要 MD 2. 用 A 的私钥加密 MD → 数字签名 DS 3. 发送 {原文 M + 数字签名 DS} 接收方 B： 1. 用 A 的公钥解密 DS → 得到摘要 MD 2. 对收到的原文 M 做 hash → 得到 MD' 3. 比对 MD 与 MD'：一致 → 未被篡改且确实是 A 发的 为什么只对摘要签名而不对全文签名？ 因为非对称加密慢，摘要短（固定长度），对摘要签名既快又能达到同样效果。摘要长度短还减少了传输数据量。\n3.2 局限 标准数字签名传输的是明文原文（第三方可查阅）。当原文需要保密时，就要用数字信封。\n四、数字信封：兼顾保密的数字签名 数字信封思想：用对称密钥加密正文，用接收方公钥加密对称密钥。\n发送方 A： 1. 原文 hash → 摘要 MD 2. A 私钥加密 MD → 数字签名 DS 3. 随机生成对称密钥 SK（如 DES/AES） 4. 用 SK 加密 {原文 + 签名 DS + A 的证书公钥} → 密文 E 5. 用 B 的公钥加密 SK → 数字信封 DE 6. 发送 {密文 E + 数字信封 DE} 接收方 B： 1. 用自己的私钥解密 DE → 取出 SK 2. 用 SK 解密 E → 得到原文、签名、A 的公钥 3. 用 A 的公钥解密签名 → 摘要 MD 4. 原文 hash → MD' 5. 比对 MD 与 MD' → 验证完整性 效果：敏感数据全程加密传输，未授权者看不到原文；同时保留了签名带来的认证和完整性验证。这就是\"数字信封\"名字的由来——对称密钥被装进用公钥加密的\"信封\"里。\n五、随机数（Nonce）防重放攻击 5.1 重放攻击 黑客截获合法请求后原样重发，比如截获一次转账请求，重复发送多次。\n5.2 挑战-应答机制（原文以网游登录为例） 用一次性随机数让每次交互都不同：\n1. 客户端 → 服务器：请求登录，请求公钥 2. 服务器 → 客户端：发送公钥 3. 客户端：生成随机大整数，hash 后得 clientNonce 发给服务器 4. 服务器：生成随机大整数，hash 后得 serverNonce 发给客户端 5. 双方都持有 {clientNonce, serverNonce}，且每次登录都不同 密码加密： b1 = XOR(clientNonce, serverNonce) b2 = XOR(b1, hash(password)) cryptedPassword = RSA公钥加密(b2) → 发给服务器 服务器：用私钥解密 + 已知的两个 nonce → 还原 hash(password) → 验证 防重放原理：nonce 每次随机、只用一次，黑客重放旧请求时 nonce 已失效，验证失败。\n六、移动客户端的密钥管理实践 原文给出了务实的工程方案（非支付类客户端）：\n客户端 RSA 不用于加密数据，只用于加密 AES 密钥（因为 RSA 慢）； 数据用 AES 加密（快）； 短连接方案：每次交互随机生成 AES 密钥，数据用 AES 加密，AES 密钥用 RSA 加密，密文和加密的 AES 密钥一起传； 长连接/优化方案：客户端启动后先检查公钥证书，再做一次\"激活交互\"传递 AES 密钥（128 位，RSA 公钥加密），服务端返回激活流水；后续交互都用激活时设定的 AES 密钥。 关键点：支付类客户端更安全（每台终端独立私钥证书），普通客户端只需保证客户端数据不被窃取即可。\n七、X.509 证书格式（补充） 编码 后缀 说明 DER（二进制） .DER .CER .CRT 二进制存放，不含私钥 PEM（base64 文本） .PEM .CER .CRT ASCII 表示，便于文本传输 .cer/.crt：存放证书，二进制形式，不含私钥； .pem：与 cer/crt 区别是它用 ASCII（base64）表示。 八、常见问题解答 Q1：数字签名的作用是什么？\n保证身份认证、完整性和不可抵赖。对摘要用私钥加密，接收方用公钥验证，确认来源且未篡改。\nQ2：为什么对摘要签名而不是全文？\n非对称加密慢，摘要短、固定长度，对摘要签名效率高且效果相同，还减少传输量。\nQ3：什么是数字信封？\n用对称密钥加密正文，用接收方公钥加密对称密钥。兼顾对称加密的高效和非对称加密的密钥安全分发。\nQ4：如何防止重放攻击？\n用一次性随机数 nonce（挑战-应答），每次交互的 nonce 不同且只用一次，重放旧请求会因 nonce 失效而失败。也可加时间戳、序列号。\nQ5：客户端为什么用 RSA 加密 AES 密钥而不是直接加密数据？\nRSA 慢，不适合大量数据；AES 快。用 RSA 只加密短的 AES 密钥，数据用 AES 加密，兼顾安全与性能。\nQ6：PEM 和 DER 证书有什么区别？\nDER 是二进制编码，PEM 是 DER 的 base64 文本编码（带首尾标记），便于文本传输和存储。\n九、总结 四大目标：机密性、完整性、认证、不可抵赖； 数字签名 = hash + 私钥加密摘要（认证+完整性）； 数字信封 = 对称加密正文 + 公钥加密对称密钥（保密+签名）； nonce 挑战-应答防重放； 工程实践：RSA 传 AES 密钥，AES 传数据。 ",
+  "wordCount" : "2031",
+  "inLanguage": "zh",
+  "datePublished": "2024-06-08T00:00:00+08:00",
+  "dateModified": "2024-06-08T00:00:00+08:00",
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "http://liuweihua.cn/posts/ke-hu-duan-yu-fu-wu-duan-an-quan-jiao-hu-shu-zi-xin-feng-shu-zi-qian-ming-yu-fang-zhong-fang/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "生命贵在运动",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "http://liuweihua.cn/favicon-32x32.png"
+    }
+  }
+}
+</script>
+</head>
+<body id="top">
+    <header class="header">
+    <nav class="header-nav">
+        <div class="logo">
+            <a href="http://liuweihua.cn/" accesskey="h" title="生命贵在运动 (Alt + H)">生命贵在运动</a>
+            <div class="logo-switches">
+                <button id="theme-toggle" class="theme-toggle" accesskey="t" title="(Alt + T)" aria-label="Toggle theme">
+                    <svg class="moon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                    <svg class="sun" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="5"></circle>
+                        <line x1="12" y1="1" x2="12" y2="3"></line>
+                        <line x1="12" y1="21" x2="12" y2="23"></line>
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                        <line x1="1" y1="12" x2="3" y2="12"></line>
+                        <line x1="21" y1="12" x2="23" y2="12"></line>
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                    </svg>
+                </button>
+            </div>
+        </div>
+        <ul id="menu" class="menu">
+            <li>
+                <a href="http://liuweihua.cn/" title="首页">
+                    <span>首页</span>
+                </a>
+            </li>
+            <li>
+                <a href="http://liuweihua.cn/posts/" title="文章">
+                    <span>文章</span>
+                </a>
+            </li>
+            <li>
+                <a href="http://liuweihua.cn/archives/" title="归档">
+                    <span>归档</span>
+                </a>
+            </li>
+            <li>
+                <a href="http://liuweihua.cn/posts/aboutme/" title="关于我">
+                    <span>关于我</span>
+                </a>
+            </li>
+            <li>
+                <a href="http://192.168.31.20" title="内网">
+                    <span>内网</span>&nbsp;
+                    <svg fill="none" shape-rendering="geometricPrecision" stroke="currentColor" stroke-linecap="round"
+                        stroke-linejoin="round" stroke-width="2.5" viewBox="0 0 24 24" height="12" width="12">
+                        <path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"></path>
+                        <path d="M15 3h6v6"></path>
+                        <path d="M10 14L21 3"></path>
+                    </svg>
+                </a>
+            </li>
+        </ul>
+    </nav>
+</header>
+<main class="main">
+
+<article class="post-single">
+  <header class="post-header">
+    
+    <h1 class="post-title entry-hint-parent">
+      客户端与服务端安全交互：数字信封、数字签名与防重放
+    </h1>
+    <div class="post-meta"><span title='2024-06-08 00:00:00 +0800 CST'>2024-06-08</span>&nbsp;·&nbsp;<span>5 分钟</span>&nbsp;·&nbsp;<span>2031 字</span>&nbsp;·&nbsp;<span id="busuanzi_container_page_pv">阅读<span id="busuanzi_value_page_pv"></span>次</span>
+
+</div>
+  </header> 
+  <div class="post-content md-content"><blockquote>
+<p><strong>技术标签</strong>：网络安全 · 数字信封 · 数字签名 · 防重放 · 密钥管理 · X.509
+<strong>难度</strong>：★★★★☆
+<strong>一句话结论</strong>：<strong>安全交互要同时解决三件事——机密性（对称加密正文）、完整性/不可抵赖（数字签名）、密钥安全分发（数字信封）；再加随机数（nonce）防重放攻击。</strong></p>
+</blockquote>
+<hr>
+<h2 id="一安全通信的四大目标">一、安全通信的四大目标<a hidden class="anchor" aria-hidden="true" href="#一安全通信的四大目标">#</a></h2>
+<ol>
+<li><strong>机密性</strong>：数据不泄露给未授权者 → 加密；</li>
+<li><strong>完整性</strong>：数据不被篡改 → 摘要/HMAC；</li>
+<li><strong>身份认证</strong>：确认对方身份 → 数字证书/签名；</li>
+<li><strong>不可抵赖</strong>：发送方无法否认 → 数字签名。</li>
+</ol>
+<p>单一技术无法同时满足，需要组合使用。</p>
+<hr>
+<h2 id="二两个基本原则">二、两个基本原则<a hidden class="anchor" aria-hidden="true" href="#二两个基本原则">#</a></h2>
+<p>原文开篇点出银行系统的核心认证流程，只有两句话：</p>
+<ol>
+<li><strong>用对方的公钥加密数据</strong>，对方收到后用自己的私钥解密 → 保证<strong>机密性</strong>；</li>
+<li><strong>用自己的私钥签名数据</strong>，对方收到后用你的公钥验证签名 → 保证<strong>身份认证 + 完整性 + 不可抵赖</strong>。</li>
+</ol>
+<p>这两个原则是所有安全交互的基础。</p>
+<hr>
+<h2 id="三数字签名认证与完整性">三、数字签名：认证与完整性<a hidden class="anchor" aria-hidden="true" href="#三数字签名认证与完整性">#</a></h2>
+<h3 id="31-签名过程">3.1 签名过程<a hidden class="anchor" aria-hidden="true" href="#31-签名过程">#</a></h3>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>发送方 A：
+</span></span><span style="display:flex;"><span>1. 对原文 M 做 hash → 摘要 MD
+</span></span><span style="display:flex;"><span>2. 用 A 的私钥加密 MD → 数字签名 DS
+</span></span><span style="display:flex;"><span>3. 发送 {原文 M + 数字签名 DS}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>接收方 B：
+</span></span><span style="display:flex;"><span>1. 用 A 的公钥解密 DS → 得到摘要 MD
+</span></span><span style="display:flex;"><span>2. 对收到的原文 M 做 hash → 得到 MD&#39;
+</span></span><span style="display:flex;"><span>3. 比对 MD 与 MD&#39;：一致 → 未被篡改且确实是 A 发的
+</span></span></code></pre></div><p><strong>为什么只对摘要签名而不对全文签名？</strong> 因为非对称加密慢，摘要短（固定长度），对摘要签名既快又能达到同样效果。摘要长度短还减少了传输数据量。</p>
+<h3 id="32-局限">3.2 局限<a hidden class="anchor" aria-hidden="true" href="#32-局限">#</a></h3>
+<p>标准数字签名传输的是<strong>明文原文</strong>（第三方可查阅）。当原文需要保密时，就要用<strong>数字信封</strong>。</p>
+<hr>
+<h2 id="四数字信封兼顾保密的数字签名">四、数字信封：兼顾保密的数字签名<a hidden class="anchor" aria-hidden="true" href="#四数字信封兼顾保密的数字签名">#</a></h2>
+<p>数字信封思想：<strong>用对称密钥加密正文，用接收方公钥加密对称密钥</strong>。</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>发送方 A：
+</span></span><span style="display:flex;"><span>1. 原文 hash → 摘要 MD
+</span></span><span style="display:flex;"><span>2. A 私钥加密 MD → 数字签名 DS
+</span></span><span style="display:flex;"><span>3. 随机生成对称密钥 SK（如 DES/AES）
+</span></span><span style="display:flex;"><span>4. 用 SK 加密 {原文 + 签名 DS + A 的证书公钥} → 密文 E
+</span></span><span style="display:flex;"><span>5. 用 B 的公钥加密 SK → 数字信封 DE
+</span></span><span style="display:flex;"><span>6. 发送 {密文 E + 数字信封 DE}
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>接收方 B：
+</span></span><span style="display:flex;"><span>1. 用自己的私钥解密 DE → 取出 SK
+</span></span><span style="display:flex;"><span>2. 用 SK 解密 E → 得到原文、签名、A 的公钥
+</span></span><span style="display:flex;"><span>3. 用 A 的公钥解密签名 → 摘要 MD
+</span></span><span style="display:flex;"><span>4. 原文 hash → MD&#39;
+</span></span><span style="display:flex;"><span>5. 比对 MD 与 MD&#39; → 验证完整性
+</span></span></code></pre></div><p><strong>效果</strong>：敏感数据全程加密传输，未授权者看不到原文；同时保留了签名带来的认证和完整性验证。这就是&quot;数字信封&quot;名字的由来——对称密钥被装进用公钥加密的&quot;信封&quot;里。</p>
+<hr>
+<h2 id="五随机数nonce防重放攻击">五、随机数（Nonce）防重放攻击<a hidden class="anchor" aria-hidden="true" href="#五随机数nonce防重放攻击">#</a></h2>
+<h3 id="51-重放攻击">5.1 重放攻击<a hidden class="anchor" aria-hidden="true" href="#51-重放攻击">#</a></h3>
+<p>黑客截获合法请求后原样重发，比如截获一次转账请求，重复发送多次。</p>
+<h3 id="52-挑战-应答机制原文以网游登录为例">5.2 挑战-应答机制（原文以网游登录为例）<a hidden class="anchor" aria-hidden="true" href="#52-挑战-应答机制原文以网游登录为例">#</a></h3>
+<p>用一次性随机数让每次交互都不同：</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>1. 客户端 → 服务器：请求登录，请求公钥
+</span></span><span style="display:flex;"><span>2. 服务器 → 客户端：发送公钥
+</span></span><span style="display:flex;"><span>3. 客户端：生成随机大整数，hash 后得 clientNonce 发给服务器
+</span></span><span style="display:flex;"><span>4. 服务器：生成随机大整数，hash 后得 serverNonce 发给客户端
+</span></span><span style="display:flex;"><span>5. 双方都持有 {clientNonce, serverNonce}，且每次登录都不同
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>密码加密：
+</span></span><span style="display:flex;"><span>   b1 = XOR(clientNonce, serverNonce)
+</span></span><span style="display:flex;"><span>   b2 = XOR(b1, hash(password))
+</span></span><span style="display:flex;"><span>   cryptedPassword = RSA公钥加密(b2) → 发给服务器
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>服务器：用私钥解密 + 已知的两个 nonce → 还原 hash(password) → 验证
+</span></span></code></pre></div><p><strong>防重放原理</strong>：nonce 每次随机、只用一次，黑客重放旧请求时 nonce 已失效，验证失败。</p>
+<hr>
+<h2 id="六移动客户端的密钥管理实践">六、移动客户端的密钥管理实践<a hidden class="anchor" aria-hidden="true" href="#六移动客户端的密钥管理实践">#</a></h2>
+<p>原文给出了务实的工程方案（非支付类客户端）：</p>
+<ul>
+<li>客户端 <strong>RSA 不用于加密数据，只用于加密 AES 密钥</strong>（因为 RSA 慢）；</li>
+<li>数据用 AES 加密（快）；</li>
+<li><strong>短连接方案</strong>：每次交互随机生成 AES 密钥，数据用 AES 加密，AES 密钥用 RSA 加密，密文和加密的 AES 密钥一起传；</li>
+<li><strong>长连接/优化方案</strong>：客户端启动后先检查公钥证书，再做一次&quot;激活交互&quot;传递 AES 密钥（128 位，RSA 公钥加密），服务端返回激活流水；后续交互都用激活时设定的 AES 密钥。</li>
+</ul>
+<blockquote>
+<p>关键点：支付类客户端更安全（每台终端独立私钥证书），普通客户端只需保证客户端数据不被窃取即可。</p>
+</blockquote>
+<hr>
+<h2 id="七x509-证书格式补充">七、X.509 证书格式（补充）<a hidden class="anchor" aria-hidden="true" href="#七x509-证书格式补充">#</a></h2>
+<table>
+  <thead>
+      <tr>
+          <th>编码</th>
+          <th>后缀</th>
+          <th>说明</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td>DER（二进制）</td>
+          <td><code>.DER</code> <code>.CER</code> <code>.CRT</code></td>
+          <td>二进制存放，不含私钥</td>
+      </tr>
+      <tr>
+          <td>PEM（base64 文本）</td>
+          <td><code>.PEM</code> <code>.CER</code> <code>.CRT</code></td>
+          <td>ASCII 表示，便于文本传输</td>
+      </tr>
+  </tbody>
+</table>
+<ul>
+<li><code>.cer</code>/<code>.crt</code>：存放证书，二进制形式，不含私钥；</li>
+<li><code>.pem</code>：与 cer/crt 区别是它用 ASCII（base64）表示。</li>
+</ul>
+<hr>
+<h2 id="八常见问题解答">八、常见问题解答<a hidden class="anchor" aria-hidden="true" href="#八常见问题解答">#</a></h2>
+<p><strong>Q1：数字签名的作用是什么？</strong></p>
+<blockquote>
+<p>保证身份认证、完整性和不可抵赖。对摘要用私钥加密，接收方用公钥验证，确认来源且未篡改。</p>
+</blockquote>
+<p><strong>Q2：为什么对摘要签名而不是全文？</strong></p>
+<blockquote>
+<p>非对称加密慢，摘要短、固定长度，对摘要签名效率高且效果相同，还减少传输量。</p>
+</blockquote>
+<p><strong>Q3：什么是数字信封？</strong></p>
+<blockquote>
+<p>用对称密钥加密正文，用接收方公钥加密对称密钥。兼顾对称加密的高效和非对称加密的密钥安全分发。</p>
+</blockquote>
+<p><strong>Q4：如何防止重放攻击？</strong></p>
+<blockquote>
+<p>用一次性随机数 nonce（挑战-应答），每次交互的 nonce 不同且只用一次，重放旧请求会因 nonce 失效而失败。也可加时间戳、序列号。</p>
+</blockquote>
+<p><strong>Q5：客户端为什么用 RSA 加密 AES 密钥而不是直接加密数据？</strong></p>
+<blockquote>
+<p>RSA 慢，不适合大量数据；AES 快。用 RSA 只加密短的 AES 密钥，数据用 AES 加密，兼顾安全与性能。</p>
+</blockquote>
+<p><strong>Q6：PEM 和 DER 证书有什么区别？</strong></p>
+<blockquote>
+<p>DER 是二进制编码，PEM 是 DER 的 base64 文本编码（带首尾标记），便于文本传输和存储。</p>
+</blockquote>
+<hr>
+<h2 id="九总结">九、总结<a hidden class="anchor" aria-hidden="true" href="#九总结">#</a></h2>
+<ul>
+<li>四大目标：机密性、完整性、认证、不可抵赖；</li>
+<li>数字签名 = hash + 私钥加密摘要（认证+完整性）；</li>
+<li>数字信封 = 对称加密正文 + 公钥加密对称密钥（保密+签名）；</li>
+<li>nonce 挑战-应答防重放；</li>
+<li>工程实践：RSA 传 AES 密钥，AES 传数据。</li>
+</ul>
+
+
+  </div>
+
+  <footer class="post-footer">
+    <ul class="post-tags">
+      <li><a href="http://liuweihua.cn/tags/%E6%95%B0%E5%AD%97%E7%AD%BE%E5%90%8D/">数字签名</a></li>
+      <li><a href="http://liuweihua.cn/tags/%E6%95%B0%E5%AD%97%E4%BF%A1%E5%B0%81/">数字信封</a></li>
+    </ul>
+  </footer><div id="waline"></div>
+<link rel="stylesheet" href="https://unpkg.com/@waline/client@v3/dist/waline.css" />
+
+<script type="module">
+import { init } from 'https://unpkg.com/@waline/client@v3/dist/waline.js';
+
+init({
+  el: '#waline',
+  serverURL: "https://blog.liuweihua.cn:10443/comment",
+  lang: "zh",
+  dark: 'auto',
+  pageview:  false ,
+  locale: {
+    placeholder: '来都来了，说点什么吧...',
+    anonymous: '匿名',
+    sofa: '还没有评论，快来抢沙发吧~',
+  },
+  requiredMeta: ['nick', 'mail'],
+  login: 'disable',
+  wordLimit: 1000,
+  pageSize: 10,
+  imageUploader: false,
+});
+</script>
+
+</article>
+    </main>
+    
+<footer class="footer">
+        <span>&copy; 2026 <a href="http://liuweihua.cn/">生命贵在运动</a></span> · 
+
+    <span>
+        Powered by
+        <a href="https://gohugo.io/" rel="noopener noreferrer" target="_blank">Hugo</a> &
+        <a href="https://github.com/adityatelange/hugo-PaperMod/" rel="noopener" target="_blank">PaperMod</a>
+    </span>
+</footer>
+<a href="#top" id="top-link" class="top-link hidden" aria-label="go to top" title="Go to Top (Alt + G)" accesskey="g">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevrons-up">
+        <polyline points="17 11 12 6 7 11"></polyline>
+        <polyline points="17 18 12 13 7 18"></polyline>
+    </svg>
+</a>
+
+<div class="footer-stats">
+  <div class="footer-stats-line">
+    本博客已稳定运行 <span class="stats-number">173</span>天<span class="stats-number">5</span>小时<span class="stats-number">49</span>分钟
+  </div>
+  <div class="footer-stats-line">
+    发布了 <span class="stats-number">28</span> 篇文章 | 共 <span class="stats-number">46.9K</span> 字
+  </div>
+  <div class="footer-stats-line">
+    <span id="busuanzi_container_site_pv">本站总访问量 <span id="busuanzi_value_site_pv" class="stats-number"></span> 次</span>
+    <span class="stats-separator">|</span>
+    <span id="busuanzi_container_site_uv">总访客数 <span id="busuanzi_value_site_uv" class="stats-number"></span> 人</span>
+  </div>
+</div>
+
+<script async src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script><script>
+(function() {
+  var checkExist = setInterval(function() {
+    var pv = document.getElementById("busuanzi_value_site_pv");
+    if (pv && pv.textContent && pv.textContent.trim() !== "") {
+      clearInterval(checkExist);
+      return;
+    }
+    var containers = document.querySelectorAll('[id^="busuanzi_container"]');
+    containers.forEach(function(el) { el.style.display = "none"; });
+  }, 100);
+  setTimeout(function() { clearInterval(checkExist); }, 5000);
+})();
+</script>
+
+
+<script>
+    let menu = document.getElementById('menu');
+    if (menu) {
+        
+        const scrollPosition = localStorage.getItem("menu-scroll-position");
+        if (scrollPosition) {
+            menu.scrollLeft = parseInt(scrollPosition, 10);
+        }
+        
+        menu.onscroll = function () {
+            localStorage.setItem("menu-scroll-position", menu.scrollLeft);
+        }
+    }
+
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener("click", function (e) {
+            e.preventDefault();
+            var id = this.getAttribute("href").substr(1);
+            if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView({
+                    behavior: "smooth"
+                });
+            } else {
+                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView();
+            }
+            if (id === "top") {
+                history.replaceState(null, null, " ");
+            } else {
+                history.pushState(null, null, `#${id}`);
+            }
+        });
+    });
+
+</script>
+<script>
+    var toplink = document.getElementById("top-link");
+    window.onscroll = function () {
+        const scrollThreshold = window.innerHeight;
+        if (document.body.scrollTop > scrollThreshold || document.documentElement.scrollTop > scrollThreshold) {
+            toplink.classList.remove("hidden");
+        } else {
+            toplink.classList.add("hidden");
+        }
+    };
+
+</script>
+<script>
+    document.getElementById("theme-toggle").addEventListener("click", () => {
+        const html = document.querySelector("html");
+        if (html.dataset.theme === "dark") {
+            html.dataset.theme = 'light';
+            localStorage.setItem("pref-theme", 'light');
+        } else {
+            html.dataset.theme = 'dark';
+            localStorage.setItem("pref-theme", 'dark');
+        }
+    })
+
+</script>
+</body>
+
+</html>
