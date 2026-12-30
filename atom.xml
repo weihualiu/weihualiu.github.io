@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <feed xmlns="http://www.w3.org/2005/Atom">
   <title>Life Sport</title>
-  <icon>http://liuweihua.cn/icon.png</icon>
+  <icon>https://liuweihua.cn/icon.png</icon>
   
-  <link href="http://liuweihua.cn/atom.xml" rel="self"/>
+  <link href="https://liuweihua.cn/atom.xml" rel="self"/>
   
-  <link href="http://liuweihua.cn/"/>
+  <link href="https://liuweihua.cn/"/>
   <updated>2021-08-17T00:47:24.679Z</updated>
   <id>http://liuweihua.cn/</id>
   
@@ -18,7 +18,7 @@
   
   <entry>
     <title>yaws搭建mobile app https下载服务器</title>
-    <link href="http://liuweihua.cn/202106/yaws_mobile_https/"/>
+    <link href="https://liuweihua.cn/202106/yaws_mobile_https/"/>
     <id>http://liuweihua.cn/202106/yaws_mobile_https/</id>
     <published>2021-06-24T00:00:00.000Z</published>
     <updated>2021-08-17T00:47:24.679Z</updated>
@@ -39,7 +39,7 @@
   
   <entry>
     <title>openssl与java混合证书生成</title>
-    <link href="http://liuweihua.cn/202106/openssl_java_certs/"/>
+    <link href="https://liuweihua.cn/202106/openssl_java_certs/"/>
     <id>http://liuweihua.cn/202106/openssl_java_certs/</id>
     <published>2021-06-21T00:00:00.000Z</published>
     <updated>2021-08-17T00:47:24.679Z</updated>
@@ -57,7 +57,7 @@
   
   <entry>
     <title>Vscode Java Demo Install And Deploy</title>
-    <link href="http://liuweihua.cn/202106/vscode_java_demo/"/>
+    <link href="https://liuweihua.cn/202106/vscode_java_demo/"/>
     <id>http://liuweihua.cn/202106/vscode_java_demo/</id>
     <published>2021-06-19T00:00:00.000Z</published>
     <updated>2021-08-17T00:47:24.679Z</updated>
@@ -76,7 +76,7 @@
   
   <entry>
     <title>Hello World</title>
-    <link href="http://liuweihua.cn/202106/hello_world/"/>
+    <link href="https://liuweihua.cn/202106/hello_world/"/>
     <id>http://liuweihua.cn/202106/hello_world/</id>
     <published>2021-06-16T00:00:00.000Z</published>
     <updated>2021-08-17T00:47:24.679Z</updated>

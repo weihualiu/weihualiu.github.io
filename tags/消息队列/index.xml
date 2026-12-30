@@ -2,17 +2,17 @@
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">
   <channel>
     <title>消息队列 on 生命贵在运动</title>
-    <link>http://liuweihua.cn/tags/%E6%B6%88%E6%81%AF%E9%98%9F%E5%88%97/</link>
+    <link>https://liuweihua.cn/tags/%E6%B6%88%E6%81%AF%E9%98%9F%E5%88%97/</link>
     <description>Recent content in 消息队列 on 生命贵在运动</description>
     <generator>Hugo</generator>
     <language>zh-cn</language>
     <lastBuildDate>Sat, 08 Oct 2016 00:00:00 +0800</lastBuildDate>
-    <atom:link href="http://liuweihua.cn/tags/%E6%B6%88%E6%81%AF%E9%98%9F%E5%88%97/index.xml" rel="self" type="application/rss+xml" />
+    <atom:link href="https://liuweihua.cn/tags/%E6%B6%88%E6%81%AF%E9%98%9F%E5%88%97/index.xml" rel="self" type="application/rss+xml" />
     <item>
       <title>RabbitMQ 集群原理与高可用架构</title>
-      <link>http://liuweihua.cn/posts/rabbitmq-ji-qun-yuan-li-yu-gao-ke-yong-jia-gou/</link>
+      <link>https://liuweihua.cn/posts/rabbitmq-ji-qun-yuan-li-yu-gao-ke-yong-jia-gou/</link>
       <pubDate>Sat, 08 Oct 2016 00:00:00 +0800</pubDate>
-      <guid>http://liuweihua.cn/posts/rabbitmq-ji-qun-yuan-li-yu-gao-ke-yong-jia-gou/</guid>
+      <guid>https://liuweihua.cn/posts/rabbitmq-ji-qun-yuan-li-yu-gao-ke-yong-jia-gou/</guid>
       <description>&lt;blockquote&gt;
 &lt;p&gt;&lt;strong&gt;技术标签&lt;/strong&gt;：消息队列 · RabbitMQ · 集群 · 内存/磁盘节点 · 镜像队列 · 高可用
 &lt;strong&gt;难度&lt;/strong&gt;：★★★☆☆
@@ -20,9 +20,9 @@
     </item>
     <item>
       <title>RabbitMQ 的 Confirm 机制与可靠性投递</title>
-      <link>http://liuweihua.cn/posts/rabbitmq-de-confirm-ji-zhi-yu-ke-kao-xing-tou-di/</link>
+      <link>https://liuweihua.cn/posts/rabbitmq-de-confirm-ji-zhi-yu-ke-kao-xing-tou-di/</link>
       <pubDate>Sun, 11 Oct 2015 00:00:00 +0800</pubDate>
-      <guid>http://liuweihua.cn/posts/rabbitmq-de-confirm-ji-zhi-yu-ke-kao-xing-tou-di/</guid>
+      <guid>https://liuweihua.cn/posts/rabbitmq-de-confirm-ji-zhi-yu-ke-kao-xing-tou-di/</guid>
       <description>&lt;blockquote&gt;
 &lt;p&gt;&lt;strong&gt;技术标签&lt;/strong&gt;：消息队列 · RabbitMQ · 生产者确认 · 消息可靠性 · 事务 · 性能&lt;br&gt;
 &lt;strong&gt;难度&lt;/strong&gt;：★★★★☆&lt;br&gt;
@@ -30,9 +30,9 @@
     </item>
     <item>
       <title>队列理论：吞吐量、延迟与 QoS 预取的艺术</title>
-      <link>http://liuweihua.cn/posts/dui-lie-li-lun-tun-tu-liang-yan-chi-yu-qos-yu-qu-de-yi-shu/</link>
+      <link>https://liuweihua.cn/posts/dui-lie-li-lun-tun-tu-liang-yan-chi-yu-qos-yu-qu-de-yi-shu/</link>
       <pubDate>Sat, 18 Jul 2015 00:00:00 +0800</pubDate>
-      <guid>http://liuweihua.cn/posts/dui-lie-li-lun-tun-tu-liang-yan-chi-yu-qos-yu-qu-de-yi-shu/</guid>
+      <guid>https://liuweihua.cn/posts/dui-lie-li-lun-tun-tu-liang-yan-chi-yu-qos-yu-qu-de-yi-shu/</guid>
       <description>&lt;blockquote&gt;
 &lt;p&gt;&lt;strong&gt;技术标签&lt;/strong&gt;：消息队列 · RabbitMQ · QoS/prefetch · 吞吐量 · 延迟 · 流量控制
 &lt;strong&gt;难度&lt;/strong&gt;：★★★★☆

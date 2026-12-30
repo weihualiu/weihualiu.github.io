@@ -2,17 +2,17 @@
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">
   <channel>
     <title>流控 on 生命贵在运动</title>
-    <link>http://liuweihua.cn/tags/%E6%B5%81%E6%8E%A7/</link>
+    <link>https://liuweihua.cn/tags/%E6%B5%81%E6%8E%A7/</link>
     <description>Recent content in 流控 on 生命贵在运动</description>
     <generator>Hugo</generator>
     <language>zh-cn</language>
     <lastBuildDate>Sat, 18 Jul 2015 00:00:00 +0800</lastBuildDate>
-    <atom:link href="http://liuweihua.cn/tags/%E6%B5%81%E6%8E%A7/index.xml" rel="self" type="application/rss+xml" />
+    <atom:link href="https://liuweihua.cn/tags/%E6%B5%81%E6%8E%A7/index.xml" rel="self" type="application/rss+xml" />
     <item>
       <title>队列理论：吞吐量、延迟与 QoS 预取的艺术</title>
-      <link>http://liuweihua.cn/posts/dui-lie-li-lun-tun-tu-liang-yan-chi-yu-qos-yu-qu-de-yi-shu/</link>
+      <link>https://liuweihua.cn/posts/dui-lie-li-lun-tun-tu-liang-yan-chi-yu-qos-yu-qu-de-yi-shu/</link>
       <pubDate>Sat, 18 Jul 2015 00:00:00 +0800</pubDate>
-      <guid>http://liuweihua.cn/posts/dui-lie-li-lun-tun-tu-liang-yan-chi-yu-qos-yu-qu-de-yi-shu/</guid>
+      <guid>https://liuweihua.cn/posts/dui-lie-li-lun-tun-tu-liang-yan-chi-yu-qos-yu-qu-de-yi-shu/</guid>
       <description>&lt;blockquote&gt;
 &lt;p&gt;&lt;strong&gt;技术标签&lt;/strong&gt;：消息队列 · RabbitMQ · QoS/prefetch · 吞吐量 · 延迟 · 流量控制
 &lt;strong&gt;难度&lt;/strong&gt;：★★★★☆

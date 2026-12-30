@@ -2,17 +2,17 @@
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">
   <channel>
     <title>网络与数据安全 on 生命贵在运动</title>
-    <link>http://liuweihua.cn/categories/%E7%BD%91%E7%BB%9C%E4%B8%8E%E6%95%B0%E6%8D%AE%E5%AE%89%E5%85%A8/</link>
+    <link>https://liuweihua.cn/categories/%E7%BD%91%E7%BB%9C%E4%B8%8E%E6%95%B0%E6%8D%AE%E5%AE%89%E5%85%A8/</link>
     <description>Recent content in 网络与数据安全 on 生命贵在运动</description>
     <generator>Hugo</generator>
     <language>zh-cn</language>
     <lastBuildDate>Sat, 08 Jun 2024 00:00:00 +0800</lastBuildDate>
-    <atom:link href="http://liuweihua.cn/categories/%E7%BD%91%E7%BB%9C%E4%B8%8E%E6%95%B0%E6%8D%AE%E5%AE%89%E5%85%A8/index.xml" rel="self" type="application/rss+xml" />
+    <atom:link href="https://liuweihua.cn/categories/%E7%BD%91%E7%BB%9C%E4%B8%8E%E6%95%B0%E6%8D%AE%E5%AE%89%E5%85%A8/index.xml" rel="self" type="application/rss+xml" />
     <item>
       <title>Base64 编码原理与补位机制（附手写编码思路）</title>
-      <link>http://liuweihua.cn/posts/base64-bian-ma-yuan-li-yu-bu-wei-ji-zhi-fu-shou-xie-bian-ma-si-lu/</link>
+      <link>https://liuweihua.cn/posts/base64-bian-ma-yuan-li-yu-bu-wei-ji-zhi-fu-shou-xie-bian-ma-si-lu/</link>
       <pubDate>Sat, 08 Jun 2024 00:00:00 +0800</pubDate>
-      <guid>http://liuweihua.cn/posts/base64-bian-ma-yuan-li-yu-bu-wei-ji-zhi-fu-shou-xie-bian-ma-si-lu/</guid>
+      <guid>https://liuweihua.cn/posts/base64-bian-ma-yuan-li-yu-bu-wei-ji-zhi-fu-shou-xie-bian-ma-si-lu/</guid>
       <description>&lt;blockquote&gt;
 &lt;p&gt;&lt;strong&gt;技术标签&lt;/strong&gt;：编码与加密 · Base64 · 字节位运算 · 补位 · 常见误区
 &lt;strong&gt;难度&lt;/strong&gt;：★★☆☆☆
@@ -20,9 +20,9 @@
     </item>
     <item>
       <title>客户端与服务端安全交互：数字信封、数字签名与防重放</title>
-      <link>http://liuweihua.cn/posts/ke-hu-duan-yu-fu-wu-duan-an-quan-jiao-hu-shu-zi-xin-feng-shu-zi-qian-ming-yu-fang-zhong-fang/</link>
+      <link>https://liuweihua.cn/posts/ke-hu-duan-yu-fu-wu-duan-an-quan-jiao-hu-shu-zi-xin-feng-shu-zi-qian-ming-yu-fang-zhong-fang/</link>
       <pubDate>Sat, 08 Jun 2024 00:00:00 +0800</pubDate>
-      <guid>http://liuweihua.cn/posts/ke-hu-duan-yu-fu-wu-duan-an-quan-jiao-hu-shu-zi-xin-feng-shu-zi-qian-ming-yu-fang-zhong-fang/</guid>
+      <guid>https://liuweihua.cn/posts/ke-hu-duan-yu-fu-wu-duan-an-quan-jiao-hu-shu-zi-xin-feng-shu-zi-qian-ming-yu-fang-zhong-fang/</guid>
       <description>&lt;blockquote&gt;
 &lt;p&gt;&lt;strong&gt;技术标签&lt;/strong&gt;：网络安全 · 数字信封 · 数字签名 · 防重放 · 密钥管理 · X.509
 &lt;strong&gt;难度&lt;/strong&gt;：★★★★☆
@@ -30,9 +30,9 @@
     </item>
     <item>
       <title>数字证书原理与 HTTPS 通信演化史（一篇讲透）</title>
-      <link>http://liuweihua.cn/posts/shu-zi-zheng-shu-yuan-li-yu-https-tong-xin-yan-hua-shi-yi-pian-jiang-tou/</link>
+      <link>https://liuweihua.cn/posts/shu-zi-zheng-shu-yuan-li-yu-https-tong-xin-yan-hua-shi-yi-pian-jiang-tou/</link>
       <pubDate>Sat, 08 Jun 2024 00:00:00 +0800</pubDate>
-      <guid>http://liuweihua.cn/posts/shu-zi-zheng-shu-yuan-li-yu-https-tong-xin-yan-hua-shi-yi-pian-jiang-tou/</guid>
+      <guid>https://liuweihua.cn/posts/shu-zi-zheng-shu-yuan-li-yu-https-tong-xin-yan-hua-shi-yi-pian-jiang-tou/</guid>
       <description>&lt;blockquote&gt;
 &lt;p&gt;&lt;strong&gt;技术标签&lt;/strong&gt;：网络安全 · 密码学 · 数字证书 · HTTPS · RSA · CA · 中间人攻击
 &lt;strong&gt;难度&lt;/strong&gt;：★★★★☆
@@ -40,9 +40,9 @@
     </item>
     <item>
       <title>一文搞懂 TCP KeepAlive：原理、内核参数与 HTTP Keep-Alive 的区别</title>
-      <link>http://liuweihua.cn/posts/yi-wen-gao-dong-tcp-keepalive-yuan-li-nei-he-can-shu-yu-http-keep-alive-de-qu-bie/</link>
+      <link>https://liuweihua.cn/posts/yi-wen-gao-dong-tcp-keepalive-yuan-li-nei-he-can-shu-yu-http-keep-alive-de-qu-bie/</link>
       <pubDate>Sat, 12 Oct 2019 00:00:00 +0800</pubDate>
-      <guid>http://liuweihua.cn/posts/yi-wen-gao-dong-tcp-keepalive-yuan-li-nei-he-can-shu-yu-http-keep-alive-de-qu-bie/</guid>
+      <guid>https://liuweihua.cn/posts/yi-wen-gao-dong-tcp-keepalive-yuan-li-nei-he-can-shu-yu-http-keep-alive-de-qu-bie/</guid>
       <description>&lt;blockquote&gt;
 &lt;p&gt;&lt;strong&gt;技术标签&lt;/strong&gt;：计算机网络 · TCP 保活机制 · 长连接 · HTTP Keep-Alive · 内核参数调优&lt;br&gt;
 &lt;strong&gt;难度&lt;/strong&gt;：★★☆☆☆&lt;br&gt;
@@ -50,9 +50,9 @@
     </item>
     <item>
       <title>彻底搞懂大端序与小端序（Big-Endian / Little-Endian）</title>
-      <link>http://liuweihua.cn/posts/che-di-gao-dong-da-duan-xu-yu-xiao-duan-xu-big-endian-little-endian/</link>
+      <link>https://liuweihua.cn/posts/che-di-gao-dong-da-duan-xu-yu-xiao-duan-xu-big-endian-little-endian/</link>
       <pubDate>Sat, 14 Sep 2019 00:00:00 +0800</pubDate>
-      <guid>http://liuweihua.cn/posts/che-di-gao-dong-da-duan-xu-yu-xiao-duan-xu-big-endian-little-endian/</guid>
+      <guid>https://liuweihua.cn/posts/che-di-gao-dong-da-duan-xu-yu-xiao-duan-xu-big-endian-little-endian/</guid>
       <description>&lt;blockquote&gt;
 &lt;p&gt;&lt;strong&gt;技术标签&lt;/strong&gt;：计算机系统 · 字节序 · 内存布局 · 网络字节序 · 跨平台&lt;br&gt;
 &lt;strong&gt;难度&lt;/strong&gt;：★★☆☆☆&lt;br&gt;
@@ -60,9 +60,9 @@
     </item>
     <item>
       <title>IP 数据包经路由转发时，源 IP 和目的 IP 会改变吗？</title>
-      <link>http://liuweihua.cn/posts/ip-shu-ju-bao-jing-lu-you-zhuan-fa-shi-yuan-ip-he-mu-de-ip-hui-gai-bian-ma/</link>
+      <link>https://liuweihua.cn/posts/ip-shu-ju-bao-jing-lu-you-zhuan-fa-shi-yuan-ip-he-mu-de-ip-hui-gai-bian-ma/</link>
       <pubDate>Sat, 25 May 2019 00:00:00 +0800</pubDate>
-      <guid>http://liuweihua.cn/posts/ip-shu-ju-bao-jing-lu-you-zhuan-fa-shi-yuan-ip-he-mu-de-ip-hui-gai-bian-ma/</guid>
+      <guid>https://liuweihua.cn/posts/ip-shu-ju-bao-jing-lu-you-zhuan-fa-shi-yuan-ip-he-mu-de-ip-hui-gai-bian-ma/</guid>
       <description>&lt;blockquote&gt;
 &lt;p&gt;&lt;strong&gt;技术标签&lt;/strong&gt;：计算机网络 · 路由转发 · ARP · NAT · MAC 地址与 IP 地址的分层职责&lt;br&gt;
 &lt;strong&gt;难度&lt;/strong&gt;：★☆☆☆☆（基础概念，涉及网络分层的核心原理）&lt;br&gt;

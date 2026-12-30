@@ -2,17 +2,17 @@
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">
   <channel>
     <title>Lambda on 生命贵在运动</title>
-    <link>http://liuweihua.cn/tags/lambda/</link>
+    <link>https://liuweihua.cn/tags/lambda/</link>
     <description>Recent content in Lambda on 生命贵在运动</description>
     <generator>Hugo</generator>
     <language>zh-cn</language>
     <lastBuildDate>Sat, 08 Jun 2024 00:00:00 +0800</lastBuildDate>
-    <atom:link href="http://liuweihua.cn/tags/lambda/index.xml" rel="self" type="application/rss+xml" />
+    <atom:link href="https://liuweihua.cn/tags/lambda/index.xml" rel="self" type="application/rss+xml" />
     <item>
       <title>C&#43;&#43; Lambda 表达式：从语法到底层原理</title>
-      <link>http://liuweihua.cn/posts/c-lambda-biao-da-shi-cong-yu-fa-dao-di-ceng-yuan-li/</link>
+      <link>https://liuweihua.cn/posts/c-lambda-biao-da-shi-cong-yu-fa-dao-di-ceng-yuan-li/</link>
       <pubDate>Sat, 08 Jun 2024 00:00:00 +0800</pubDate>
-      <guid>http://liuweihua.cn/posts/c-lambda-biao-da-shi-cong-yu-fa-dao-di-ceng-yuan-li/</guid>
+      <guid>https://liuweihua.cn/posts/c-lambda-biao-da-shi-cong-yu-fa-dao-di-ceng-yuan-li/</guid>
       <description>&lt;blockquote&gt;
 &lt;p&gt;&lt;strong&gt;技术标签&lt;/strong&gt;：C++11 · Lambda · 捕获列表 · 闭包 · 仿函数 · mutable
 &lt;strong&gt;难度&lt;/strong&gt;：★★★☆☆

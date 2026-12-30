@@ -2,17 +2,17 @@
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">
   <channel>
     <title>MacOS 与工程化 on 生命贵在运动</title>
-    <link>http://liuweihua.cn/categories/macos-%E4%B8%8E%E5%B7%A5%E7%A8%8B%E5%8C%96/</link>
+    <link>https://liuweihua.cn/categories/macos-%E4%B8%8E%E5%B7%A5%E7%A8%8B%E5%8C%96/</link>
     <description>Recent content in MacOS 与工程化 on 生命贵在运动</description>
     <generator>Hugo</generator>
     <language>zh-cn</language>
     <lastBuildDate>Wed, 07 Jan 2026 00:00:00 +0800</lastBuildDate>
-    <atom:link href="http://liuweihua.cn/categories/macos-%E4%B8%8E%E5%B7%A5%E7%A8%8B%E5%8C%96/index.xml" rel="self" type="application/rss+xml" />
+    <atom:link href="https://liuweihua.cn/categories/macos-%E4%B8%8E%E5%B7%A5%E7%A8%8B%E5%8C%96/index.xml" rel="self" type="application/rss+xml" />
     <item>
       <title>macOS 打出的 Qt 安装包发到别人电脑打不开？排查 Library not loaded 与“应用已损坏”全流程</title>
-      <link>http://liuweihua.cn/posts/macos-da-chu-de-qt-an-zhuang-bao-fa-dao-bie-ren-dian-nao-da-bu-kai-pai-cha-library-not-loaded-yu-ying-yong-yi-sun-pi-quan-liu-cheng/</link>
+      <link>https://liuweihua.cn/posts/macos-da-chu-de-qt-an-zhuang-bao-fa-dao-bie-ren-dian-nao-da-bu-kai-pai-cha-library-not-loaded-yu-ying-yong-yi-sun-pi-quan-liu-cheng/</link>
       <pubDate>Wed, 07 Jan 2026 00:00:00 +0800</pubDate>
-      <guid>http://liuweihua.cn/posts/macos-da-chu-de-qt-an-zhuang-bao-fa-dao-bie-ren-dian-nao-da-bu-kai-pai-cha-library-not-loaded-yu-ying-yong-yi-sun-pi-quan-liu-cheng/</guid>
+      <guid>https://liuweihua.cn/posts/macos-da-chu-de-qt-an-zhuang-bao-fa-dao-bie-ren-dian-nao-da-bu-kai-pai-cha-library-not-loaded-yu-ying-yong-yi-sun-pi-quan-liu-cheng/</guid>
       <description>&lt;h3 id=&#34;现象&#34;&gt;现象&lt;/h3&gt;
 &lt;p&gt;本地 Xcode 或 CMake 编译运行一切正常，用脚本打出 &lt;code&gt;.app&lt;/code&gt; 包发给测试同学后，对方双击直接遇到两种经典报错：&lt;/p&gt;
 &lt;ol&gt;

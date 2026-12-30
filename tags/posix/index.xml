@@ -2,17 +2,17 @@
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">
   <channel>
     <title>POSIX on 生命贵在运动</title>
-    <link>http://liuweihua.cn/tags/posix/</link>
+    <link>https://liuweihua.cn/tags/posix/</link>
     <description>Recent content in POSIX on 生命贵在运动</description>
     <generator>Hugo</generator>
     <language>zh-cn</language>
     <lastBuildDate>Sat, 08 Jun 2024 00:00:00 +0800</lastBuildDate>
-    <atom:link href="http://liuweihua.cn/tags/posix/index.xml" rel="self" type="application/rss+xml" />
+    <atom:link href="https://liuweihua.cn/tags/posix/index.xml" rel="self" type="application/rss+xml" />
     <item>
       <title>POSIX 线程锁：互斥锁、条件变量与读写锁</title>
-      <link>http://liuweihua.cn/posts/posix-xian-cheng-suo-hu-chi-suo-tiao-jian-bian-liang-yu-du-xie-suo/</link>
+      <link>https://liuweihua.cn/posts/posix-xian-cheng-suo-hu-chi-suo-tiao-jian-bian-liang-yu-du-xie-suo/</link>
       <pubDate>Sat, 08 Jun 2024 00:00:00 +0800</pubDate>
-      <guid>http://liuweihua.cn/posts/posix-xian-cheng-suo-hu-chi-suo-tiao-jian-bian-liang-yu-du-xie-suo/</guid>
+      <guid>https://liuweihua.cn/posts/posix-xian-cheng-suo-hu-chi-suo-tiao-jian-bian-liang-yu-du-xie-suo/</guid>
       <description>&lt;blockquote&gt;
 &lt;p&gt;&lt;strong&gt;技术标签&lt;/strong&gt;：并发编程 · POSIX 线程 · 互斥锁 · 条件变量 · 读写锁 · 惊群
 &lt;strong&gt;难度&lt;/strong&gt;：★★★★☆

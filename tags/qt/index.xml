@@ -2,17 +2,17 @@
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">
   <channel>
     <title>Qt on 生命贵在运动</title>
-    <link>http://liuweihua.cn/tags/qt/</link>
+    <link>https://liuweihua.cn/tags/qt/</link>
     <description>Recent content in Qt on 生命贵在运动</description>
     <generator>Hugo</generator>
     <language>zh-cn</language>
     <lastBuildDate>Thu, 09 Apr 2026 00:00:00 +0800</lastBuildDate>
-    <atom:link href="http://liuweihua.cn/tags/qt/index.xml" rel="self" type="application/rss+xml" />
+    <atom:link href="https://liuweihua.cn/tags/qt/index.xml" rel="self" type="application/rss+xml" />
     <item>
       <title>一个 int 变量没初始化，为什么 macOS 正常、Windows 却崩溃了？</title>
-      <link>http://liuweihua.cn/posts/yi-ge-int-bian-liang-mei-chu-shi-hua-wei-shi-me-macos-zheng-chang-windows-que-beng-kui-liao/</link>
+      <link>https://liuweihua.cn/posts/yi-ge-int-bian-liang-mei-chu-shi-hua-wei-shi-me-macos-zheng-chang-windows-que-beng-kui-liao/</link>
       <pubDate>Thu, 09 Apr 2026 00:00:00 +0800</pubDate>
-      <guid>http://liuweihua.cn/posts/yi-ge-int-bian-liang-mei-chu-shi-hua-wei-shi-me-macos-zheng-chang-windows-que-beng-kui-liao/</guid>
+      <guid>https://liuweihua.cn/posts/yi-ge-int-bian-liang-mei-chu-shi-hua-wei-shi-me-macos-zheng-chang-windows-que-beng-kui-liao/</guid>
       <description>&lt;h3 id=&#34;故障现象&#34;&gt;故障现象&lt;/h3&gt;
 &lt;p&gt;跨平台 Qt 客户端在 macOS 上测试运行完全正常，但发到部分 Windows 客户机器后，出现了日期控件显示错乱甚至偶发闪退的问题。&lt;/p&gt;
 &lt;h3 id=&#34;排查过程&#34;&gt;排查过程&lt;/h3&gt;
@@ -25,17 +25,17 @@
     </item>
     <item>
       <title>跨平台 Qt 项目弃用 QtWebEngine，macOS 端封装原生 WKWebView 避坑记录</title>
-      <link>http://liuweihua.cn/posts/kua-ping-tai-qt-xiang-mu-qi-yong-qtwebengine-macos-duan-feng-zhuang-yuan-sheng-wkwebview-bi-keng-ji-lu/</link>
+      <link>https://liuweihua.cn/posts/kua-ping-tai-qt-xiang-mu-qi-yong-qtwebengine-macos-duan-feng-zhuang-yuan-sheng-wkwebview-bi-keng-ji-lu/</link>
       <pubDate>Sat, 08 Nov 2025 00:00:00 +0800</pubDate>
-      <guid>http://liuweihua.cn/posts/kua-ping-tai-qt-xiang-mu-qi-yong-qtwebengine-macos-duan-feng-zhuang-yuan-sheng-wkwebview-bi-keng-ji-lu/</guid>
+      <guid>https://liuweihua.cn/posts/kua-ping-tai-qt-xiang-mu-qi-yong-qtwebengine-macos-duan-feng-zhuang-yuan-sheng-wkwebview-bi-keng-ji-lu/</guid>
       <description>&lt;h3 id=&#34;背景与痛点&#34;&gt;背景与痛点&lt;/h3&gt;
 &lt;p&gt;在做一个需要同时覆盖 Windows 和 macOS 的跨平台桌面会议客户端时，客户端内有大量 H5 混合业务（登录鉴权、会议预约、企业通讯录等）。早期常规方案是直接上 &lt;code&gt;QtWebEngine&lt;/code&gt;，但在实际商用落地时遇到了两个比较棘手的问题：&lt;/p&gt;</description>
     </item>
     <item>
       <title>Qt 事件处理的五个层次</title>
-      <link>http://liuweihua.cn/posts/qt-shi-jian-chu-li-de-wu-ge-ceng-ci/</link>
+      <link>https://liuweihua.cn/posts/qt-shi-jian-chu-li-de-wu-ge-ceng-ci/</link>
       <pubDate>Sat, 08 Jun 2024 00:00:00 +0800</pubDate>
-      <guid>http://liuweihua.cn/posts/qt-shi-jian-chu-li-de-wu-ge-ceng-ci/</guid>
+      <guid>https://liuweihua.cn/posts/qt-shi-jian-chu-li-de-wu-ge-ceng-ci/</guid>
       <description>&lt;blockquote&gt;
 &lt;p&gt;&lt;strong&gt;技术标签&lt;/strong&gt;：Qt · 事件机制 · 事件过滤器 · notify · 事件分发
 &lt;strong&gt;难度&lt;/strong&gt;：★★★☆☆
