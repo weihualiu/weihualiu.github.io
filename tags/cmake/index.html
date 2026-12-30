@@ -144,7 +144,8 @@
 闪退无响应 / 终端报错 Library not loaded（找不到某个 .dylib） 弹窗提示“应用已损坏，无法打开” 排查与解决步骤 第一步：绕过双击，直接看终端报错 右键 .app → 显示包内容 → 进入 Contents/MacOS/，把里面的主可执行文件直接拖进终端回车运行。这样所有底层动态库加载报错都会直接打印出来。
 ...</p>
   </div>
-  <footer class="entry-footer"><span title='2026-01-07 00:00:00 +0800 CST'>2026-01-07</span>&nbsp;·&nbsp;<span>2 分钟</span>&nbsp;·&nbsp;<span>615 字</span>&nbsp;·&nbsp;<span id="busuanzi_container_page_pv">阅读<span id="busuanzi_value_page_pv"></span>次</span></footer>
+  <footer class="entry-footer"><span title='2026-01-07 00:00:00 +0800 CST'>2026-01-07</span>&nbsp;·&nbsp;<span>2 分钟</span>&nbsp;·&nbsp;<span>615 字</span><span class="post-views" data-path="/posts/macos-da-chu-de-qt-an-zhuang-bao-fa-dao-bie-ren-dian-nao-da-bu-kai-pai-cha-library-not-loaded-yu-ying-yong-yi-sun-pi-quan-liu-cheng/">&nbsp;·&nbsp;浏览 <span class="post-view-count">—</span> 次
+    </span></footer>
   <a class="entry-link" aria-label="post link to macOS 打出的 Qt 安装包发到别人电脑打不开？排查 Library not loaded 与“应用已损坏”全流程" href="https://liuweihua.cn/posts/macos-da-chu-de-qt-an-zhuang-bao-fa-dao-bie-ren-dian-nao-da-bu-kai-pai-cha-library-not-loaded-yu-ying-yong-yi-sun-pi-quan-liu-cheng/"></a>
 </article>
     </main>
@@ -168,7 +169,7 @@
 
 <div class="footer-stats">
   <div class="footer-stats-line">
-    本博客已稳定运行 <span class="stats-number">173</span>天<span class="stats-number">6</span>小时<span class="stats-number">11</span>分钟
+    本博客已稳定运行 <span class="stats-number">173</span>天<span class="stats-number">6</span>小时<span class="stats-number">26</span>分钟
   </div>
   <div class="footer-stats-line">
     发布了 <span class="stats-number">28</span> 篇文章 | 共 <span class="stats-number">46.9K</span> 字
@@ -193,6 +194,39 @@
   }, 100);
   setTimeout(function() { clearInterval(checkExist); }, 5000);
 })();
+</script>
+
+<script type="module">
+  const endpoint = 'https://countapi.mileshilliard.com/api/v1/';
+
+  async function showViews(entry) {
+    const path = entry.dataset.path;
+    
+    const action = entry.closest('.post-single .post-meta') ? 'hit' : 'get';
+    const key = location.hostname + path.replaceAll('/', '_');
+    const count = entry.querySelector('.post-view-count');
+    try {
+      const response = await fetch(endpoint + action + '/' + encodeURIComponent(key), {
+        cache: 'no-store',
+        referrerPolicy: 'no-referrer',
+        signal: AbortSignal.timeout(8000)
+      });
+      const data = await response.json();
+      if (action === 'get' && response.status === 404 && data.error === 'Key not found') {
+        count.textContent = '0';
+      } else if (response.ok && /^\d+$/.test(data.value)) {
+        count.textContent = data.value;
+      } else {
+        throw new Error('Invalid view count');
+      }
+    } catch {
+      entry.title = '浏览量暂时无法获取';
+    }
+  }
+
+  if (location.hostname === "liuweihua.cn") {
+    document.querySelectorAll('.post-views').forEach(showViews);
+  }
 </script>
 
 

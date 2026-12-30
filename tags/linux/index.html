@@ -145,7 +145,8 @@
 一句话结论：信号是 Linux 中最基础的异步通知机制，是&#34;软件层面的中断&#34;；除了 SIGKILL 和 SIGSTOP 不可捕获、阻塞和忽略外，进程可自定义对其他信号的处理方式。
 ...</p>
   </div>
-  <footer class="entry-footer"><span title='2022-02-05 00:00:00 +0800 CST'>2022-02-05</span>&nbsp;·&nbsp;<span>6 分钟</span>&nbsp;·&nbsp;<span>2564 字</span>&nbsp;·&nbsp;<span id="busuanzi_container_page_pv">阅读<span id="busuanzi_value_page_pv"></span>次</span></footer>
+  <footer class="entry-footer"><span title='2022-02-05 00:00:00 +0800 CST'>2022-02-05</span>&nbsp;·&nbsp;<span>6 分钟</span>&nbsp;·&nbsp;<span>2564 字</span><span class="post-views" data-path="/posts/linux-xin-hao-signal-ji-zhi-quan-jing-jie-xi/">&nbsp;·&nbsp;浏览 <span class="post-view-count">—</span> 次
+    </span></footer>
   <a class="entry-link" aria-label="post link to Linux 信号（Signal）机制全景解析" href="https://liuweihua.cn/posts/linux-xin-hao-signal-ji-zhi-quan-jing-jie-xi/"></a>
 </article>
 
@@ -160,7 +161,8 @@
 一句话结论：三者都返回文件的元数据（struct stat），区别在于&#34;用什么指定文件&#34;以及&#34;是否追踪符号链接&#34;：fstat 用文件描述符，stat 用路径且追踪软链接，lstat 用路径但不追踪软链接。
 ...</p>
   </div>
-  <footer class="entry-footer"><span title='2020-10-24 00:00:00 +0800 CST'>2020-10-24</span>&nbsp;·&nbsp;<span>5 分钟</span>&nbsp;·&nbsp;<span>2114 字</span>&nbsp;·&nbsp;<span id="busuanzi_container_page_pv">阅读<span id="busuanzi_value_page_pv"></span>次</span></footer>
+  <footer class="entry-footer"><span title='2020-10-24 00:00:00 +0800 CST'>2020-10-24</span>&nbsp;·&nbsp;<span>5 分钟</span>&nbsp;·&nbsp;<span>2114 字</span><span class="post-views" data-path="/posts/stat-fstat-lstat-de-qu-bie-yu-wen-jian-yuan-shu-ju-xiang-jie/">&nbsp;·&nbsp;浏览 <span class="post-view-count">—</span> 次
+    </span></footer>
   <a class="entry-link" aria-label="post link to stat、fstat、lstat 的区别与文件元数据详解" href="https://liuweihua.cn/posts/stat-fstat-lstat-de-qu-bie-yu-wen-jian-yuan-shu-ju-xiang-jie/"></a>
 </article>
     </main>
@@ -184,7 +186,7 @@
 
 <div class="footer-stats">
   <div class="footer-stats-line">
-    本博客已稳定运行 <span class="stats-number">173</span>天<span class="stats-number">6</span>小时<span class="stats-number">11</span>分钟
+    本博客已稳定运行 <span class="stats-number">173</span>天<span class="stats-number">6</span>小时<span class="stats-number">26</span>分钟
   </div>
   <div class="footer-stats-line">
     发布了 <span class="stats-number">28</span> 篇文章 | 共 <span class="stats-number">46.9K</span> 字
@@ -209,6 +211,39 @@
   }, 100);
   setTimeout(function() { clearInterval(checkExist); }, 5000);
 })();
+</script>
+
+<script type="module">
+  const endpoint = 'https://countapi.mileshilliard.com/api/v1/';
+
+  async function showViews(entry) {
+    const path = entry.dataset.path;
+    
+    const action = entry.closest('.post-single .post-meta') ? 'hit' : 'get';
+    const key = location.hostname + path.replaceAll('/', '_');
+    const count = entry.querySelector('.post-view-count');
+    try {
+      const response = await fetch(endpoint + action + '/' + encodeURIComponent(key), {
+        cache: 'no-store',
+        referrerPolicy: 'no-referrer',
+        signal: AbortSignal.timeout(8000)
+      });
+      const data = await response.json();
+      if (action === 'get' && response.status === 404 && data.error === 'Key not found') {
+        count.textContent = '0';
+      } else if (response.ok && /^\d+$/.test(data.value)) {
+        count.textContent = data.value;
+      } else {
+        throw new Error('Invalid view count');
+      }
+    } catch {
+      entry.title = '浏览量暂时无法获取';
+    }
+  }
+
+  if (location.hostname === "liuweihua.cn") {
+    document.querySelectorAll('.post-views').forEach(showViews);
+  }
 </script>
 
 

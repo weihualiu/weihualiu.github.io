@@ -144,7 +144,8 @@
 排查过程 回传日志定位模块： 由于客户端运行日志采用国密对称加密（二进制帧格式：[密钥因子(前10字节)] &#43; [4字节密文长度] &#43; [加密字节流]）落盘，我们先让现场回传 .log 文件，通过配套解密工具按帧还原出崩溃前的操作轨迹，锁定了出问题的状态机模块。 Windows 调试器复现： 在 Windows 下挂调试器单步跟踪，发现某个分支判断依赖了一个局部 int 状态变量，但声明时漏写了初始化。 根因分析 这是典型的未定义行为（UB）在双端编译器下的不同表现：
 ...</p>
   </div>
-  <footer class="entry-footer"><span title='2026-04-09 00:00:00 +0800 CST'>2026-04-09</span>&nbsp;·&nbsp;<span>2 分钟</span>&nbsp;·&nbsp;<span>540 字</span>&nbsp;·&nbsp;<span id="busuanzi_container_page_pv">阅读<span id="busuanzi_value_page_pv"></span>次</span></footer>
+  <footer class="entry-footer"><span title='2026-04-09 00:00:00 +0800 CST'>2026-04-09</span>&nbsp;·&nbsp;<span>2 分钟</span>&nbsp;·&nbsp;<span>540 字</span><span class="post-views" data-path="/posts/yi-ge-int-bian-liang-mei-chu-shi-hua-wei-shi-me-macos-zheng-chang-windows-que-beng-kui-liao/">&nbsp;·&nbsp;浏览 <span class="post-view-count">—</span> 次
+    </span></footer>
   <a class="entry-link" aria-label="post link to 一个 int 变量没初始化，为什么 macOS 正常、Windows 却崩溃了？" href="https://liuweihua.cn/posts/yi-ge-int-bian-liang-mei-chu-shi-hua-wei-shi-me-macos-zheng-chang-windows-que-beng-kui-liao/"></a>
 </article>
 
@@ -157,7 +158,8 @@
     <p>背景与痛点 在做一个需要同时覆盖 Windows 和 macOS 的跨平台桌面会议客户端时，客户端内有大量 H5 混合业务（登录鉴权、会议预约、企业通讯录等）。早期常规方案是直接上 QtWebEngine，但在实际商用落地时遇到了两个比较棘手的问题：
 ...</p>
   </div>
-  <footer class="entry-footer"><span title='2025-11-08 00:00:00 +0800 CST'>2025-11-08</span>&nbsp;·&nbsp;<span>2 分钟</span>&nbsp;·&nbsp;<span>807 字</span>&nbsp;·&nbsp;<span id="busuanzi_container_page_pv">阅读<span id="busuanzi_value_page_pv"></span>次</span></footer>
+  <footer class="entry-footer"><span title='2025-11-08 00:00:00 +0800 CST'>2025-11-08</span>&nbsp;·&nbsp;<span>2 分钟</span>&nbsp;·&nbsp;<span>807 字</span><span class="post-views" data-path="/posts/kua-ping-tai-qt-xiang-mu-qi-yong-qtwebengine-macos-duan-feng-zhuang-yuan-sheng-wkwebview-bi-keng-ji-lu/">&nbsp;·&nbsp;浏览 <span class="post-view-count">—</span> 次
+    </span></footer>
   <a class="entry-link" aria-label="post link to 跨平台 Qt 项目弃用 QtWebEngine，macOS 端封装原生 WKWebView 避坑记录" href="https://liuweihua.cn/posts/kua-ping-tai-qt-xiang-mu-qi-yong-qtwebengine-macos-duan-feng-zhuang-yuan-sheng-wkwebview-bi-keng-ji-lu/"></a>
 </article>
 
@@ -170,7 +172,8 @@
     <p> 技术标签：Qt · 事件机制 · 事件过滤器 · notify · 事件分发 难度：★★★☆☆ 一句话结论：Qt 事件处理有五个层次，从&#34;重写特定事件处理器&#34;到&#34;重写 notify()&#34;，控制力依次增强、影响范围依次变大；日常用前两层，特殊情况用事件过滤器。
 ...</p>
   </div>
-  <footer class="entry-footer"><span title='2024-06-08 00:00:00 +0800 CST'>2024-06-08</span>&nbsp;·&nbsp;<span>4 分钟</span>&nbsp;·&nbsp;<span>1967 字</span>&nbsp;·&nbsp;<span id="busuanzi_container_page_pv">阅读<span id="busuanzi_value_page_pv"></span>次</span></footer>
+  <footer class="entry-footer"><span title='2024-06-08 00:00:00 +0800 CST'>2024-06-08</span>&nbsp;·&nbsp;<span>4 分钟</span>&nbsp;·&nbsp;<span>1967 字</span><span class="post-views" data-path="/posts/qt-shi-jian-chu-li-de-wu-ge-ceng-ci/">&nbsp;·&nbsp;浏览 <span class="post-view-count">—</span> 次
+    </span></footer>
   <a class="entry-link" aria-label="post link to Qt 事件处理的五个层次" href="https://liuweihua.cn/posts/qt-shi-jian-chu-li-de-wu-ge-ceng-ci/"></a>
 </article>
     </main>
@@ -194,7 +197,7 @@
 
 <div class="footer-stats">
   <div class="footer-stats-line">
-    本博客已稳定运行 <span class="stats-number">173</span>天<span class="stats-number">6</span>小时<span class="stats-number">11</span>分钟
+    本博客已稳定运行 <span class="stats-number">173</span>天<span class="stats-number">6</span>小时<span class="stats-number">26</span>分钟
   </div>
   <div class="footer-stats-line">
     发布了 <span class="stats-number">28</span> 篇文章 | 共 <span class="stats-number">46.9K</span> 字
@@ -219,6 +222,39 @@
   }, 100);
   setTimeout(function() { clearInterval(checkExist); }, 5000);
 })();
+</script>
+
+<script type="module">
+  const endpoint = 'https://countapi.mileshilliard.com/api/v1/';
+
+  async function showViews(entry) {
+    const path = entry.dataset.path;
+    
+    const action = entry.closest('.post-single .post-meta') ? 'hit' : 'get';
+    const key = location.hostname + path.replaceAll('/', '_');
+    const count = entry.querySelector('.post-view-count');
+    try {
+      const response = await fetch(endpoint + action + '/' + encodeURIComponent(key), {
+        cache: 'no-store',
+        referrerPolicy: 'no-referrer',
+        signal: AbortSignal.timeout(8000)
+      });
+      const data = await response.json();
+      if (action === 'get' && response.status === 404 && data.error === 'Key not found') {
+        count.textContent = '0';
+      } else if (response.ok && /^\d+$/.test(data.value)) {
+        count.textContent = data.value;
+      } else {
+        throw new Error('Invalid view count');
+      }
+    } catch {
+      entry.title = '浏览量暂时无法获取';
+    }
+  }
+
+  if (location.hostname === "liuweihua.cn") {
+    document.querySelectorAll('.post-views').forEach(showViews);
+  }
 </script>
 
 

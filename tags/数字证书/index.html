@@ -143,7 +143,8 @@
     <p> 技术标签：网络安全 · 密码学 · 数字证书 · HTTPS · RSA · CA · 中间人攻击 难度：★★★★☆ 一句话结论：数字证书用 CA 的私钥给&#34;服务器公钥&#43;身份信息&#34;签名，解决&#34;公钥到底是谁的&#34;这一信任问题；HTTPS 用非对称加密协商对称密钥，用对称加密传输数据，兼顾安全与性能。
 ...</p>
   </div>
-  <footer class="entry-footer"><span title='2024-06-08 00:00:00 +0800 CST'>2024-06-08</span>&nbsp;·&nbsp;<span>6 分钟</span>&nbsp;·&nbsp;<span>2653 字</span>&nbsp;·&nbsp;<span id="busuanzi_container_page_pv">阅读<span id="busuanzi_value_page_pv"></span>次</span></footer>
+  <footer class="entry-footer"><span title='2024-06-08 00:00:00 +0800 CST'>2024-06-08</span>&nbsp;·&nbsp;<span>6 分钟</span>&nbsp;·&nbsp;<span>2653 字</span><span class="post-views" data-path="/posts/shu-zi-zheng-shu-yuan-li-yu-https-tong-xin-yan-hua-shi-yi-pian-jiang-tou/">&nbsp;·&nbsp;浏览 <span class="post-view-count">—</span> 次
+    </span></footer>
   <a class="entry-link" aria-label="post link to 数字证书原理与 HTTPS 通信演化史（一篇讲透）" href="https://liuweihua.cn/posts/shu-zi-zheng-shu-yuan-li-yu-https-tong-xin-yan-hua-shi-yi-pian-jiang-tou/"></a>
 </article>
     </main>
@@ -167,7 +168,7 @@
 
 <div class="footer-stats">
   <div class="footer-stats-line">
-    本博客已稳定运行 <span class="stats-number">173</span>天<span class="stats-number">6</span>小时<span class="stats-number">11</span>分钟
+    本博客已稳定运行 <span class="stats-number">173</span>天<span class="stats-number">6</span>小时<span class="stats-number">26</span>分钟
   </div>
   <div class="footer-stats-line">
     发布了 <span class="stats-number">28</span> 篇文章 | 共 <span class="stats-number">46.9K</span> 字
@@ -192,6 +193,39 @@
   }, 100);
   setTimeout(function() { clearInterval(checkExist); }, 5000);
 })();
+</script>
+
+<script type="module">
+  const endpoint = 'https://countapi.mileshilliard.com/api/v1/';
+
+  async function showViews(entry) {
+    const path = entry.dataset.path;
+    
+    const action = entry.closest('.post-single .post-meta') ? 'hit' : 'get';
+    const key = location.hostname + path.replaceAll('/', '_');
+    const count = entry.querySelector('.post-view-count');
+    try {
+      const response = await fetch(endpoint + action + '/' + encodeURIComponent(key), {
+        cache: 'no-store',
+        referrerPolicy: 'no-referrer',
+        signal: AbortSignal.timeout(8000)
+      });
+      const data = await response.json();
+      if (action === 'get' && response.status === 404 && data.error === 'Key not found') {
+        count.textContent = '0';
+      } else if (response.ok && /^\d+$/.test(data.value)) {
+        count.textContent = data.value;
+      } else {
+        throw new Error('Invalid view count');
+      }
+    } catch {
+      entry.title = '浏览量暂时无法获取';
+    }
+  }
+
+  if (location.hostname === "liuweihua.cn") {
+    document.querySelectorAll('.post-views').forEach(showViews);
+  }
 </script>
 
 

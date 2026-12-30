@@ -143,7 +143,8 @@
     <p> 技术标签：消息队列 · RabbitMQ · QoS/prefetch · 吞吐量 · 延迟 · 流量控制 难度：★★★★☆ 一句话结论：QoS 预取（prefetch）太小会浪费消费者算力，太大会在客户端堆积消息、放大延迟；理想状态是&#34;消费者一直忙，但缓冲区尽可能空&#34;，这需要在吞吐量和延迟之间权衡。
 ...</p>
   </div>
-  <footer class="entry-footer"><span title='2015-07-18 00:00:00 +0800 CST'>2015-07-18</span>&nbsp;·&nbsp;<span>5 分钟</span>&nbsp;·&nbsp;<span>2097 字</span>&nbsp;·&nbsp;<span id="busuanzi_container_page_pv">阅读<span id="busuanzi_value_page_pv"></span>次</span></footer>
+  <footer class="entry-footer"><span title='2015-07-18 00:00:00 +0800 CST'>2015-07-18</span>&nbsp;·&nbsp;<span>5 分钟</span>&nbsp;·&nbsp;<span>2097 字</span><span class="post-views" data-path="/posts/dui-lie-li-lun-tun-tu-liang-yan-chi-yu-qos-yu-qu-de-yi-shu/">&nbsp;·&nbsp;浏览 <span class="post-view-count">—</span> 次
+    </span></footer>
   <a class="entry-link" aria-label="post link to 队列理论：吞吐量、延迟与 QoS 预取的艺术" href="https://liuweihua.cn/posts/dui-lie-li-lun-tun-tu-liang-yan-chi-yu-qos-yu-qu-de-yi-shu/"></a>
 </article>
     </main>
@@ -167,7 +168,7 @@
 
 <div class="footer-stats">
   <div class="footer-stats-line">
-    本博客已稳定运行 <span class="stats-number">173</span>天<span class="stats-number">6</span>小时<span class="stats-number">11</span>分钟
+    本博客已稳定运行 <span class="stats-number">173</span>天<span class="stats-number">6</span>小时<span class="stats-number">26</span>分钟
   </div>
   <div class="footer-stats-line">
     发布了 <span class="stats-number">28</span> 篇文章 | 共 <span class="stats-number">46.9K</span> 字
@@ -192,6 +193,39 @@
   }, 100);
   setTimeout(function() { clearInterval(checkExist); }, 5000);
 })();
+</script>
+
+<script type="module">
+  const endpoint = 'https://countapi.mileshilliard.com/api/v1/';
+
+  async function showViews(entry) {
+    const path = entry.dataset.path;
+    
+    const action = entry.closest('.post-single .post-meta') ? 'hit' : 'get';
+    const key = location.hostname + path.replaceAll('/', '_');
+    const count = entry.querySelector('.post-view-count');
+    try {
+      const response = await fetch(endpoint + action + '/' + encodeURIComponent(key), {
+        cache: 'no-store',
+        referrerPolicy: 'no-referrer',
+        signal: AbortSignal.timeout(8000)
+      });
+      const data = await response.json();
+      if (action === 'get' && response.status === 404 && data.error === 'Key not found') {
+        count.textContent = '0';
+      } else if (response.ok && /^\d+$/.test(data.value)) {
+        count.textContent = data.value;
+      } else {
+        throw new Error('Invalid view count');
+      }
+    } catch {
+      entry.title = '浏览量暂时无法获取';
+    }
+  }
+
+  if (location.hostname === "liuweihua.cn") {
+    document.querySelectorAll('.post-views').forEach(showViews);
+  }
 </script>
 
 
