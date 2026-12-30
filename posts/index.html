@@ -146,46 +146,6 @@
 
 <article class="post-entry"> 
   <header class="entry-header">
-    <h2 class="entry-hint-parent">Golang Import Cycle
-    </h2>
-  </header>
-  <div class="entry-content">
-    <p>golang不允许循环import package,如果检测到import cycle，会在编译时报错，通常import cycle是因为设计错误或包的规划问题。
-...</p>
-  </div>
-  <footer class="entry-footer"><span title='2026-07-15 17:31:23 +0800 CST'>2026-07-15</span>&nbsp;·&nbsp;<span>1 分钟</span>&nbsp;·&nbsp;<span>194 字</span>&nbsp;·&nbsp;<span id="busuanzi_container_page_pv">阅读<span id="busuanzi_value_page_pv"></span>次</span></footer>
-  <a class="entry-link" aria-label="post link to Golang Import Cycle" href="https://liuweihua.cn/posts/golang-import-cycle/"></a>
-</article>
-
-<article class="post-entry"> 
-  <header class="entry-header">
-    <h2 class="entry-hint-parent">Vscode Java Demo
-    </h2>
-  </header>
-  <div class="entry-content">
-    <p>安装Vscode 下载地址https://code.visualstudio.com/download#
-安装插件 Java Extension Pack 安装配置Gradle 下载Gradle 下载地址https://gradle.org/releases/
-配置环境 Macbook echo &#39;export GRADLE_HOME=$HOME/gralde&#39; &gt;&gt; ~/.bash_profile echo &#39;export PATH=$PATH:/$GRADLE_HOME/bin&#39; &gt;&gt; ~/.bash_profile ...</p>
-  </div>
-  <footer class="entry-footer"><span title='2026-07-15 17:28:48 +0800 CST'>2026-07-15</span>&nbsp;·&nbsp;<span>1 分钟</span>&nbsp;·&nbsp;<span>262 字</span>&nbsp;·&nbsp;<span id="busuanzi_container_page_pv">阅读<span id="busuanzi_value_page_pv"></span>次</span></footer>
-  <a class="entry-link" aria-label="post link to Vscode Java Demo" href="https://liuweihua.cn/posts/vscode-java-demo/"></a>
-</article>
-
-<article class="post-entry"> 
-  <header class="entry-header">
-    <h2 class="entry-hint-parent">Openssl Java Certs
-    </h2>
-  </header>
-  <div class="entry-content">
-    <p>最近项目上有关于同时生产openssl和keystore证书的需求。于是简单的了解了一下。以下是生成证书步骤：
-生成ca证书认证中心的公钥证书和私钥 [root@localcert]# opensslreq-newkeyrsa:2048-x509-keyoutca.key-outca.crt Generatinga2048bitRSAprivatekey ....................................................&#43;&#43;&#43; ........................&#43;&#43;&#43; writingnewprivatekeyto&#39;ca.key&#39; EnterPEMpassphrase:输入CA密码 Verifying-EnterPEMpassphrase:再次输入CA密码 ----- Youareabouttobeaskedtoenterinformationthatwillbeincorporated intoyourcertificaterequest. WhatyouareabouttoenteriswhatiscalledaDistinguishedNameoraDN. Therearequiteafewfieldsbutyoucanleavesomeblank Forsomefieldstherewillbeadefaultvalue, Ifyouenter&#39;.&#39;,thefieldwillbeleftblank. ----- CountryName(2lettercode)[XX]:CN StateorProvinceName(fullname)[]:BeiJing LocalityName(eg,city)[DefaultCity]:BeiJing OrganizationName(eg,company)[DefaultCompanyLtd]:BankOfMobile OrganizationalUnitName(eg,section)[]:Inc CommonName(eg,yournameoryourserver\&#39;shostname)[]:BankOfCA EmailAddress[]:394806487@qq.com 生成keystore文件 [root@localcert]# keytool-genkey-aliasbank_server-validity3650-keyalgRSA -keysize2048-keypass123456-storepass123456-keystoreserver_keystore 您的名字与姓氏是什么? [Unknown]:liu.weihua 您的组织单位名称是什么? [Unknown]:BankOfMobile 您的组织名称是什么? [Unknown]:Inc 您所在的城市或区域名称是什么? [Unknown]:BeiJing 您所在的省/市/自治区名称是什么? [Unknown]:BeiJing 该单位的双字母国家/地区代码是什么? [Unknown]:CN CN=liu.weihua,OU=BankOfMobile,O=Inc,L=BeiJing,ST=BeiJing,C=CN是否正确? [否]:是 生成用户证书请求文件，并写入keystore [root@localcert]# keytool-certreq-aliasbank_server-sigalgMD5withRSA -filebank_server.csr-keypass123456-storepass123456 -keystoreserver_keystore 根据用户请求文件、ca证书和ca私钥生成用户证书 [root@localcert]# Usingconfigurationfrom/etc/pki/tls/openssl.cnf Enterpassphraseforca.key: Checkthattherequestmatchesthesignature Signatureok CertificateDetails: SerialNumber:1099511627780(0x10000000004) Validity NotBefore:Jun1802:20:182015GMT NotAfter:Jun1702:20:182016GMT Subject: countryName=CN stateOrProvinceName=BeiJing organizationName=Inc organizationalUnitName=BankOfMobile commonName=liu.weihua X509v3extensions: X509v3BasicConstraints: CA:FALSE NetscapeComment: OpenSSLGeneratedCertificate X509v3SubjectKeyIdentifier: 63:16:6B:28:FA:A8:88:40:86:CF:7C:4D:CD:4C:AB:09:55:19:49:B4 X509v3AuthorityKeyIdentifier: keyid:4A:7F:36:58:9C:37:C0:0B:65:81:FE:F5:78:F9:A3:CE:9A:99:AD:12 CertificateistobecertifieduntilJun1702:20:182016GMT(365days) Signthecertificate?[y/n]:y 1outof1certificaterequestscertified,commit?[y/n]y Writeoutdatabasewith1newentries DataBaseUpdated 把ca证书写入keystore文件，别名设置为my_ca_root [root@localcert]# keytool-import-v-trustcacerts-aliasmy_ca_root-fileca.crt -storepass123456-keystoreserver_keystore 所有者:EMAILADDRESS=liu.weihua@rytong.com,CN=BankOfCA,OU=Inc,O=BankOfMobile,L =BeiJing,ST=BeiJing,C=CN 发布者:EMAILADDRESS=liu.weihua@rytong.com,CN=BankOfCA,OU=Inc,O=BankOfMobile,L =BeiJing,ST=BeiJing,C=CN 序列号:b06c467d0d1ff815 有效期开始日期:ThuJun1810:17:01CST2015,截止日期:SatJul1810:17 :01CST2015 证书指纹: MD5:B8:ED:67:09:68:2A:7C:E0:FF:57:18:C9:2B:6D:C7:2A SHA1:18:64:40:BA:88:92:FC:8D:4D:19:17:87:19:A2:4B:E0:D3:CA:FD:46 SHA256:AF:A6:FA:80:15:FD:BC:8F:6C:44:F6:C1:06:41:46:57:32:F1:36:77:72:13:E1 :37:1B:B3:D4:8B:AD:3F:2D:7E 签名算法名称:SHA1withRSA 版本:3 扩展: #1:ObjectId:2.5.29.35Criticality=false AuthorityKeyIdentifier[ KeyIdentifier[ 0000:4A7F36589C37C00B6581FEF578F9A3CEJ.6X.7..e...x... 0010:9A99AD12.... ] ] #2:ObjectId:2.5.29.19Criticality=false BasicConstraints:[ CA:true PathLen:2147483647 ] #3:ObjectId:2.5.29.14Criticality=false SubjectKeyIdentifier[ KeyIdentifier[ 0000:4A7F36589C37C00B6581FEF578F9A3CEJ.6X.7..e...x... 0010:9A99AD12.... ] ] 是否信任此证书?[否]:是 证书已添加到密钥库中 [正在存储server_keystore] 把用户证书写入keystore，别名设置为bank_server [root@localcert]#keytool-import-v-aliasbank_server-filebank_server.crt -storepass123456-keystoreserver_keystore 证书回复已安装在密钥库中 [正在存储server_keystore] 查看所有存储在keystore上的证书 [root@localcert]#keytool-list-v-keystoreserver_keystore 输入密钥库口令: 密钥库类型:JKS 密钥库提供方:SUN 您的密钥库包含2个条目 别名:my_ca_root 创建日期:2015-6-18 条目类型:trustedCertEntry 所有者:EMAILADDRESS=liu.weihua@rytong.com,CN=BankOfCA,OU=Inc,O=BankOfMobile,L =BeiJing,ST=BeiJing,C=CN 发布者:EMAILADDRESS=liu.weihua@rytong.com,CN=BankOfCA,OU=Inc,O=BankOfMobile,L =BeiJing,ST=BeiJing,C=CN 序列号:b06c467d0d1ff815 有效期开始日期:ThuJun1810:17:01CST2015,截止日期:SatJul1810:17 :01CST2015 证书指纹: MD5:B8:ED:67:09:68:2A:7C:E0:FF:57:18:C9:2B:6D:C7:2A SHA1:18:64:40:BA:88:92:FC:8D:4D:19:17:87:19:A2:4B:E0:D3:CA:FD:46 SHA256:AF:A6:FA:80:15:FD:BC:8F:6C:44:F6:C1:06:41:46:57:32:F1:36:77:72:13:E1 :37:1B:B3:D4:8B:AD:3F:2D:7E 签名算法名称:SHA1withRSA 版本:3 扩展: #1:ObjectId:2.5.29.35Criticality=false AuthorityKeyIdentifier[ KeyIdentifier[ 0000:4A7F36589C37C00B6581FEF578F9A3CEJ.6X.7..e...x... 0010:9A99AD12.... ] ] #2:ObjectId:2.5.29.19Criticality=false BasicConstraints:[ CA:true PathLen:2147483647 ] #3:ObjectId:2.5.29.14Criticality=false SubjectKeyIdentifier[ KeyIdentifier[ 0000:4A7F36589C37C00B6581FEF578F9A3CEJ.6X.7..e...x... 0010:9A99AD12.... ] ] ******************************************* ******************************************* 别名:bank_server 创建日期:2015-6-18 条目类型:PrivateKeyEntry 证书链长度:2 证书[1]: 所有者:CN=liu.weihua,OU=BankOfMobile,O=Inc,ST=BeiJing,C=CN 发布者:EMAILADDRESS=liu.weihua@rytong.com,CN=BankOfCA,OU=Inc,O=BankOfMobile,L =BeiJing,ST=BeiJing,C=CN 序列号:10000000004 有效期开始日期:ThuJun1810:20:18CST2015,截止日期:FriJun1710:20 :18CST2016 证书指纹: MD5:A9:D9:89:03:35:DC:B7:D6:8D:16:2F:2E:0D:B2:2C:34 SHA1:F2:40:B5:5F:3D:22:2F:3C:75:89:E7:62:97:A8:03:94:78:DF:47:DD SHA256:BD:AD:DE:D6:EA:2C:6E:49:82:AC:71:9F:59:D6:07:D0:A9:A9:3D:B4:CB:00:34 :AA:03:7C:1A:7F:80:8B:F1:F6 签名算法名称:SHA1withRSA 版本:3 扩展: #1:ObjectId:2.16.840.1.113730.1.13Criticality=false 0000:161D4F70656E53534C2047656E657261..OpenSSLGenera 0010:746564204365727469666963617465tedCertificate #2:ObjectId:2.5.29.35Criticality=false AuthorityKeyIdentifier[ KeyIdentifier[ 0000:4A7F36589C37C00B6581FEF578F9A3CEJ.6X.7..e...x... 0010:9A99AD12.... ] ] #3:ObjectId:2.5.29.19Criticality=false BasicConstraints:[ CA:false PathLen:undefined ] #4:ObjectId:2.5.29.14Criticality=false SubjectKeyIdentifier[ KeyIdentifier[ 0000:63166B28FAA8884086CF7C4DCD4CAB09c.k(...@...M.L.. 0010:551949B4U.I. ] ] 证书[2]: 所有者:EMAILADDRESS=liu.weihua@rytong.com,CN=BankOfCA,OU=Inc,O=BankOfMobile,L =BeiJing,ST=BeiJing,C=CN 发布者:EMAILADDRESS=liu.weihua@rytong.com,CN=BankOfCA,OU=Inc,O=BankOfMobile,L =BeiJing,ST=BeiJing,C=CN 序列号:b06c467d0d1ff815 有效期开始日期:ThuJun1810:17:01CST2015,截止日期:SatJul1810:17 :01CST2015 证书指纹: MD5:B8:ED:67:09:68:2A:7C:E0:FF:57:18:C9:2B:6D:C7:2A SHA1:18:64:40:BA:88:92:FC:8D:4D:19:17:87:19:A2:4B:E0:D3:CA:FD:46 SHA256:AF:A6:FA:80:15:FD:BC:8F:6C:44:F6:C1:06:41:46:57:32:F1:36:77:72:13:E1 :37:1B:B3:D4:8B:AD:3F:2D:7E 签名算法名称:SHA1withRSA 版本:3 扩展: #1:ObjectId:2.5.29.35Criticality=false AuthorityKeyIdentifier[ KeyIdentifier[ 0000:4A7F36589C37C00B6581FEF578F9A3CEJ.6X.7..e...x... 0010:9A99AD12.... ] ] #2:ObjectId:2.5.29.19Criticality=false BasicConstraints:[ CA:true PathLen:2147483647 ] #3:ObjectId:2.5.29.14Criticality=false SubjectKeyIdentifier[ KeyIdentifier[ 0000:4A7F36589C37C00B6581FEF578F9A3CEJ.6X.7..e...x... 0010:9A99AD12.... ] ] ******************************************* ******************************************* 生成安卓和IOS客户端所需的CA证书的二进制格式文件 </p>
-  </div>
-  <footer class="entry-footer"><span title='2026-07-15 17:27:03 +0800 CST'>2026-07-15</span>&nbsp;·&nbsp;<span>4 分钟</span>&nbsp;·&nbsp;<span>1835 字</span>&nbsp;·&nbsp;<span id="busuanzi_container_page_pv">阅读<span id="busuanzi_value_page_pv"></span>次</span></footer>
-  <a class="entry-link" aria-label="post link to Openssl Java Certs" href="https://liuweihua.cn/posts/openssl-java-certs/"></a>
-</article>
-
-<article class="post-entry"> 
-  <header class="entry-header">
     <h2 class="entry-hint-parent">一个 int 变量没初始化，为什么 macOS 正常、Windows 却崩溃了？
     </h2>
   </header>
@@ -276,6 +236,45 @@
   <footer class="entry-footer"><span title='2024-06-08 00:00:00 +0800 CST'>2024-06-08</span>&nbsp;·&nbsp;<span>5 分钟</span>&nbsp;·&nbsp;<span>2154 字</span>&nbsp;·&nbsp;<span id="busuanzi_container_page_pv">阅读<span id="busuanzi_value_page_pv"></span>次</span></footer>
   <a class="entry-link" aria-label="post link to LRU 缓存淘汰算法：从原理到手写实现" href="https://liuweihua.cn/posts/lru-huan-cun-tao-tai-suan-fa-cong-yuan-li-dao-shou-xie-shi-xian/"></a>
 </article>
+
+<article class="post-entry"> 
+  <header class="entry-header">
+    <h2 class="entry-hint-parent">POSIX 线程锁：互斥锁、条件变量与读写锁
+    </h2>
+  </header>
+  <div class="entry-content">
+    <p> 技术标签：并发编程 · POSIX 线程 · 互斥锁 · 条件变量 · 读写锁 · 惊群 难度：★★★★☆ 一句话结论：互斥锁保证互斥访问，条件变量解决&#34;等待某条件成立&#34;的睡眠/唤醒（必须配合互斥锁，且用 while 判断防虚假唤醒），读写锁允许多个读并发、写独占。
+...</p>
+  </div>
+  <footer class="entry-footer"><span title='2024-06-08 00:00:00 +0800 CST'>2024-06-08</span>&nbsp;·&nbsp;<span>5 分钟</span>&nbsp;·&nbsp;<span>2028 字</span>&nbsp;·&nbsp;<span id="busuanzi_container_page_pv">阅读<span id="busuanzi_value_page_pv"></span>次</span></footer>
+  <a class="entry-link" aria-label="post link to POSIX 线程锁：互斥锁、条件变量与读写锁" href="https://liuweihua.cn/posts/posix-xian-cheng-suo-hu-chi-suo-tiao-jian-bian-liang-yu-du-xie-suo/"></a>
+</article>
+
+<article class="post-entry"> 
+  <header class="entry-header">
+    <h2 class="entry-hint-parent">Qt 事件处理的五个层次
+    </h2>
+  </header>
+  <div class="entry-content">
+    <p> 技术标签：Qt · 事件机制 · 事件过滤器 · notify · 事件分发 难度：★★★☆☆ 一句话结论：Qt 事件处理有五个层次，从&#34;重写特定事件处理器&#34;到&#34;重写 notify()&#34;，控制力依次增强、影响范围依次变大；日常用前两层，特殊情况用事件过滤器。
+...</p>
+  </div>
+  <footer class="entry-footer"><span title='2024-06-08 00:00:00 +0800 CST'>2024-06-08</span>&nbsp;·&nbsp;<span>4 分钟</span>&nbsp;·&nbsp;<span>1967 字</span>&nbsp;·&nbsp;<span id="busuanzi_container_page_pv">阅读<span id="busuanzi_value_page_pv"></span>次</span></footer>
+  <a class="entry-link" aria-label="post link to Qt 事件处理的五个层次" href="https://liuweihua.cn/posts/qt-shi-jian-chu-li-de-wu-ge-ceng-ci/"></a>
+</article>
+
+<article class="post-entry"> 
+  <header class="entry-header">
+    <h2 class="entry-hint-parent">客户端与服务端安全交互：数字信封、数字签名与防重放
+    </h2>
+  </header>
+  <div class="entry-content">
+    <p> 技术标签：网络安全 · 数字信封 · 数字签名 · 防重放 · 密钥管理 · X.509 难度：★★★★☆ 一句话结论：安全交互要同时解决三件事——机密性（对称加密正文）、完整性/不可抵赖（数字签名）、密钥安全分发（数字信封）；再加随机数（nonce）防重放攻击。
+...</p>
+  </div>
+  <footer class="entry-footer"><span title='2024-06-08 00:00:00 +0800 CST'>2024-06-08</span>&nbsp;·&nbsp;<span>5 分钟</span>&nbsp;·&nbsp;<span>2031 字</span>&nbsp;·&nbsp;<span id="busuanzi_container_page_pv">阅读<span id="busuanzi_value_page_pv"></span>次</span></footer>
+  <a class="entry-link" aria-label="post link to 客户端与服务端安全交互：数字信封、数字签名与防重放" href="https://liuweihua.cn/posts/ke-hu-duan-yu-fu-wu-duan-an-quan-jiao-hu-shu-zi-xin-feng-shu-zi-qian-ming-yu-fang-zhong-fang/"></a>
+</article>
 <footer class="page-footer">
   <nav class="pagination">
     <a class="next" href="https://liuweihua.cn/posts/page/2/">下一页&nbsp;&nbsp;»
@@ -303,7 +302,7 @@
 
 <div class="footer-stats">
   <div class="footer-stats-line">
-    本博客已稳定运行 <span class="stats-number">173</span>天<span class="stats-number">6</span>小时<span class="stats-number">6</span>分钟
+    本博客已稳定运行 <span class="stats-number">173</span>天<span class="stats-number">6</span>小时<span class="stats-number">11</span>分钟
   </div>
   <div class="footer-stats-line">
     发布了 <span class="stats-number">28</span> 篇文章 | 共 <span class="stats-number">46.9K</span> 字

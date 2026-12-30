@@ -6,19 +6,197 @@
     <description>Recent content in Posts on 生命贵在运动</description>
     <generator>Hugo</generator>
     <language>zh-cn</language>
-    <lastBuildDate>Wed, 15 Jul 2026 17:31:23 +0800</lastBuildDate>
+    <lastBuildDate>Thu, 09 Apr 2026 00:00:00 +0800</lastBuildDate>
     <atom:link href="https://liuweihua.cn/posts/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>一个 int 变量没初始化，为什么 macOS 正常、Windows 却崩溃了？</title>
+      <link>https://liuweihua.cn/posts/yi-ge-int-bian-liang-mei-chu-shi-hua-wei-shi-me-macos-zheng-chang-windows-que-beng-kui-liao/</link>
+      <pubDate>Thu, 09 Apr 2026 00:00:00 +0800</pubDate>
+      <guid>https://liuweihua.cn/posts/yi-ge-int-bian-liang-mei-chu-shi-hua-wei-shi-me-macos-zheng-chang-windows-que-beng-kui-liao/</guid>
+      <description>&lt;h3 id=&#34;故障现象&#34;&gt;故障现象&lt;/h3&gt;
+&lt;p&gt;跨平台 Qt 客户端在 macOS 上测试运行完全正常，但发到部分 Windows 客户机器后，出现了日期控件显示错乱甚至偶发闪退的问题。&lt;/p&gt;
+&lt;h3 id=&#34;排查过程&#34;&gt;排查过程&lt;/h3&gt;
+&lt;ol&gt;
+&lt;li&gt;&lt;strong&gt;回传日志定位模块：&lt;/strong&gt; 由于客户端运行日志采用国密对称加密（二进制帧格式：&lt;code&gt;[密钥因子(前10字节)] + [4字节密文长度] + [加密字节流]&lt;/code&gt;）落盘，我们先让现场回传 &lt;code&gt;.log&lt;/code&gt; 文件，通过配套解密工具按帧还原出崩溃前的操作轨迹，锁定了出问题的状态机模块。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Windows 调试器复现：&lt;/strong&gt; 在 Windows 下挂调试器单步跟踪，发现某个分支判断依赖了一个局部 &lt;code&gt;int&lt;/code&gt; 状态变量，但声明时&lt;strong&gt;漏写了初始化&lt;/strong&gt;。&lt;/li&gt;
+&lt;/ol&gt;
+&lt;h3 id=&#34;根因分析&#34;&gt;根因分析&lt;/h3&gt;
+&lt;p&gt;这是典型的&lt;strong&gt;未定义行为（UB）在双端编译器下的不同表现&lt;/strong&gt;：&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>macOS 打出的 Qt 安装包发到别人电脑打不开？排查 Library not loaded 与“应用已损坏”全流程</title>
+      <link>https://liuweihua.cn/posts/macos-da-chu-de-qt-an-zhuang-bao-fa-dao-bie-ren-dian-nao-da-bu-kai-pai-cha-library-not-loaded-yu-ying-yong-yi-sun-pi-quan-liu-cheng/</link>
+      <pubDate>Wed, 07 Jan 2026 00:00:00 +0800</pubDate>
+      <guid>https://liuweihua.cn/posts/macos-da-chu-de-qt-an-zhuang-bao-fa-dao-bie-ren-dian-nao-da-bu-kai-pai-cha-library-not-loaded-yu-ying-yong-yi-sun-pi-quan-liu-cheng/</guid>
+      <description>&lt;h3 id=&#34;现象&#34;&gt;现象&lt;/h3&gt;
+&lt;p&gt;本地 Xcode 或 CMake 编译运行一切正常，用脚本打出 &lt;code&gt;.app&lt;/code&gt; 包发给测试同学后，对方双击直接遇到两种经典报错：&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;&lt;strong&gt;闪退无响应 / 终端报错&lt;/strong&gt; &lt;code&gt;Library not loaded&lt;/code&gt;&lt;strong&gt;（找不到某个&lt;/strong&gt; &lt;code&gt;.dylib&lt;/code&gt;&lt;strong&gt;）&lt;/strong&gt;&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;弹窗提示“应用已损坏，无法打开”&lt;/strong&gt;&lt;/li&gt;
+&lt;/ol&gt;
+&lt;h3 id=&#34;排查与解决步骤&#34;&gt;排查与解决步骤&lt;/h3&gt;
+&lt;h4 id=&#34;第一步绕过双击直接看终端报错&#34;&gt;第一步：绕过双击，直接看终端报错&lt;/h4&gt;
+&lt;p&gt;右键 &lt;code&gt;.app&lt;/code&gt; → &lt;strong&gt;显示包内容&lt;/strong&gt; → 进入 &lt;code&gt;Contents/MacOS/&lt;/code&gt;，把里面的主可执行文件直接拖进终端回车运行。这样所有底层动态库加载报错都会直接打印出来。&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>跨平台 Qt 项目弃用 QtWebEngine，macOS 端封装原生 WKWebView 避坑记录</title>
+      <link>https://liuweihua.cn/posts/kua-ping-tai-qt-xiang-mu-qi-yong-qtwebengine-macos-duan-feng-zhuang-yuan-sheng-wkwebview-bi-keng-ji-lu/</link>
+      <pubDate>Sat, 08 Nov 2025 00:00:00 +0800</pubDate>
+      <guid>https://liuweihua.cn/posts/kua-ping-tai-qt-xiang-mu-qi-yong-qtwebengine-macos-duan-feng-zhuang-yuan-sheng-wkwebview-bi-keng-ji-lu/</guid>
+      <description>&lt;h3 id=&#34;背景与痛点&#34;&gt;背景与痛点&lt;/h3&gt;
+&lt;p&gt;在做一个需要同时覆盖 Windows 和 macOS 的跨平台桌面会议客户端时，客户端内有大量 H5 混合业务（登录鉴权、会议预约、企业通讯录等）。早期常规方案是直接上 &lt;code&gt;QtWebEngine&lt;/code&gt;，但在实际商用落地时遇到了两个比较棘手的问题：&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Base64 编码原理与补位机制（附手写编码思路）</title>
+      <link>https://liuweihua.cn/posts/base64-bian-ma-yuan-li-yu-bu-wei-ji-zhi-fu-shou-xie-bian-ma-si-lu/</link>
+      <pubDate>Sat, 08 Jun 2024 00:00:00 +0800</pubDate>
+      <guid>https://liuweihua.cn/posts/base64-bian-ma-yuan-li-yu-bu-wei-ji-zhi-fu-shou-xie-bian-ma-si-lu/</guid>
+      <description>&lt;blockquote&gt;
+&lt;p&gt;&lt;strong&gt;技术标签&lt;/strong&gt;：编码与加密 · Base64 · 字节位运算 · 补位 · 常见误区
+&lt;strong&gt;难度&lt;/strong&gt;：★★☆☆☆
+&lt;strong&gt;一句话结论&lt;/strong&gt;：&lt;strong&gt;Base64 把每 3 个字节（24 bit）拆成 4 个 6 bit 单元，每个单元映射到一个字符；不足 3 字节时用 &lt;code&gt;=&lt;/code&gt; 补位；它是一种编码（可逆），不是加密。&lt;/strong&gt;&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>C&#43;&#43; Lambda 表达式：从语法到底层原理</title>
+      <link>https://liuweihua.cn/posts/c-lambda-biao-da-shi-cong-yu-fa-dao-di-ceng-yuan-li/</link>
+      <pubDate>Sat, 08 Jun 2024 00:00:00 +0800</pubDate>
+      <guid>https://liuweihua.cn/posts/c-lambda-biao-da-shi-cong-yu-fa-dao-di-ceng-yuan-li/</guid>
+      <description>&lt;blockquote&gt;
+&lt;p&gt;&lt;strong&gt;技术标签&lt;/strong&gt;：C++11 · Lambda · 捕获列表 · 闭包 · 仿函数 · mutable
+&lt;strong&gt;难度&lt;/strong&gt;：★★★☆☆
+&lt;strong&gt;一句话结论&lt;/strong&gt;：&lt;strong&gt;Lambda 是编译器生成的匿名类（仿函数）对象，通过捕获列表访问外部变量；捕获分值和引用两种方式，是 STL 算法和多线程回调的利器。&lt;/strong&gt;&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>C&#43;&#43; 内存泄漏：成因、检测与 RAII 解决方案</title>
+      <link>https://liuweihua.cn/posts/c-nei-cun-xie-lou-cheng-yin-jian-ce-yu-raii-jie-jue-fang-an/</link>
+      <pubDate>Sat, 08 Jun 2024 00:00:00 +0800</pubDate>
+      <guid>https://liuweihua.cn/posts/c-nei-cun-xie-lou-cheng-yin-jian-ce-yu-raii-jie-jue-fang-an/</guid>
+      <description>&lt;blockquote&gt;
+&lt;p&gt;&lt;strong&gt;技术标签&lt;/strong&gt;：C++ · 内存管理 · 内存泄漏 · RAII · 智能指针 · 工具
+&lt;strong&gt;难度&lt;/strong&gt;：★★★★☆
+&lt;strong&gt;一句话结论&lt;/strong&gt;：&lt;strong&gt;内存泄漏是程序分配的内存失去控制无法释放；C++ 无 GC，要靠良好编码习惯 + RAII（智能指针）+ 工具（Valgrind/ASan）三管齐下来防治。&lt;/strong&gt;&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>LRU 缓存淘汰算法：从原理到手写实现</title>
+      <link>https://liuweihua.cn/posts/lru-huan-cun-tao-tai-suan-fa-cong-yuan-li-dao-shou-xie-shi-xian/</link>
+      <pubDate>Sat, 08 Jun 2024 00:00:00 +0800</pubDate>
+      <guid>https://liuweihua.cn/posts/lru-huan-cun-tao-tai-suan-fa-cong-yuan-li-dao-shou-xie-shi-xian/</guid>
+      <description>&lt;blockquote&gt;
+&lt;p&gt;&lt;strong&gt;技术标签&lt;/strong&gt;：算法与数据结构 · LRU · 哈希表 · 双向链表 · 代码实现
+&lt;strong&gt;难度&lt;/strong&gt;：★★★★☆
+&lt;strong&gt;一句话结论&lt;/strong&gt;：&lt;strong&gt;LRU（Least Recently Used）淘汰最近最少使用的缓存；用&amp;quot;哈希表单次查询 + 双向链表维护访问顺序&amp;quot;实现 O(1) 的 get 和 put，是理解哈希表与链表结合的经典案例。&lt;/strong&gt;&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>POSIX 线程锁：互斥锁、条件变量与读写锁</title>
+      <link>https://liuweihua.cn/posts/posix-xian-cheng-suo-hu-chi-suo-tiao-jian-bian-liang-yu-du-xie-suo/</link>
+      <pubDate>Sat, 08 Jun 2024 00:00:00 +0800</pubDate>
+      <guid>https://liuweihua.cn/posts/posix-xian-cheng-suo-hu-chi-suo-tiao-jian-bian-liang-yu-du-xie-suo/</guid>
+      <description>&lt;blockquote&gt;
+&lt;p&gt;&lt;strong&gt;技术标签&lt;/strong&gt;：并发编程 · POSIX 线程 · 互斥锁 · 条件变量 · 读写锁 · 惊群
+&lt;strong&gt;难度&lt;/strong&gt;：★★★★☆
+&lt;strong&gt;一句话结论&lt;/strong&gt;：&lt;strong&gt;互斥锁保证互斥访问，条件变量解决&amp;quot;等待某条件成立&amp;quot;的睡眠/唤醒（必须配合互斥锁，且用 while 判断防虚假唤醒），读写锁允许多个读并发、写独占。&lt;/strong&gt;&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Qt 事件处理的五个层次</title>
+      <link>https://liuweihua.cn/posts/qt-shi-jian-chu-li-de-wu-ge-ceng-ci/</link>
+      <pubDate>Sat, 08 Jun 2024 00:00:00 +0800</pubDate>
+      <guid>https://liuweihua.cn/posts/qt-shi-jian-chu-li-de-wu-ge-ceng-ci/</guid>
+      <description>&lt;blockquote&gt;
+&lt;p&gt;&lt;strong&gt;技术标签&lt;/strong&gt;：Qt · 事件机制 · 事件过滤器 · notify · 事件分发
+&lt;strong&gt;难度&lt;/strong&gt;：★★★☆☆
+&lt;strong&gt;一句话结论&lt;/strong&gt;：&lt;strong&gt;Qt 事件处理有五个层次，从&amp;quot;重写特定事件处理器&amp;quot;到&amp;quot;重写 notify()&amp;quot;，控制力依次增强、影响范围依次变大；日常用前两层，特殊情况用事件过滤器。&lt;/strong&gt;&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>客户端与服务端安全交互：数字信封、数字签名与防重放</title>
+      <link>https://liuweihua.cn/posts/ke-hu-duan-yu-fu-wu-duan-an-quan-jiao-hu-shu-zi-xin-feng-shu-zi-qian-ming-yu-fang-zhong-fang/</link>
+      <pubDate>Sat, 08 Jun 2024 00:00:00 +0800</pubDate>
+      <guid>https://liuweihua.cn/posts/ke-hu-duan-yu-fu-wu-duan-an-quan-jiao-hu-shu-zi-xin-feng-shu-zi-qian-ming-yu-fang-zhong-fang/</guid>
+      <description>&lt;blockquote&gt;
+&lt;p&gt;&lt;strong&gt;技术标签&lt;/strong&gt;：网络安全 · 数字信封 · 数字签名 · 防重放 · 密钥管理 · X.509
+&lt;strong&gt;难度&lt;/strong&gt;：★★★★☆
+&lt;strong&gt;一句话结论&lt;/strong&gt;：&lt;strong&gt;安全交互要同时解决三件事——机密性（对称加密正文）、完整性/不可抵赖（数字签名）、密钥安全分发（数字信封）；再加随机数（nonce）防重放攻击。&lt;/strong&gt;&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>数字证书原理与 HTTPS 通信演化史（一篇讲透）</title>
+      <link>https://liuweihua.cn/posts/shu-zi-zheng-shu-yuan-li-yu-https-tong-xin-yan-hua-shi-yi-pian-jiang-tou/</link>
+      <pubDate>Sat, 08 Jun 2024 00:00:00 +0800</pubDate>
+      <guid>https://liuweihua.cn/posts/shu-zi-zheng-shu-yuan-li-yu-https-tong-xin-yan-hua-shi-yi-pian-jiang-tou/</guid>
+      <description>&lt;blockquote&gt;
+&lt;p&gt;&lt;strong&gt;技术标签&lt;/strong&gt;：网络安全 · 密码学 · 数字证书 · HTTPS · RSA · CA · 中间人攻击
+&lt;strong&gt;难度&lt;/strong&gt;：★★★★☆
+&lt;strong&gt;一句话结论&lt;/strong&gt;：&lt;strong&gt;数字证书用 CA 的私钥给&amp;quot;服务器公钥+身份信息&amp;quot;签名，解决&amp;quot;公钥到底是谁的&amp;quot;这一信任问题；HTTPS 用非对称加密协商对称密钥，用对称加密传输数据，兼顾安全与性能。&lt;/strong&gt;&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Linux 信号（Signal）机制全景解析</title>
+      <link>https://liuweihua.cn/posts/linux-xin-hao-signal-ji-zhi-quan-jing-jie-xi/</link>
+      <pubDate>Sat, 05 Feb 2022 00:00:00 +0800</pubDate>
+      <guid>https://liuweihua.cn/posts/linux-xin-hao-signal-ji-zhi-quan-jing-jie-xi/</guid>
+      <description>&lt;blockquote&gt;
+&lt;p&gt;&lt;strong&gt;技术标签&lt;/strong&gt;：操作系统 · 进程间通信 · 信号 · 异步事件 · 系统调用&lt;br&gt;
+&lt;strong&gt;难度&lt;/strong&gt;：★★★☆☆&lt;br&gt;
+&lt;strong&gt;一句话结论&lt;/strong&gt;：&lt;strong&gt;信号是 Linux 中最基础的异步通知机制，是&amp;quot;软件层面的中断&amp;quot;；除了 SIGKILL 和 SIGSTOP 不可捕获、阻塞和忽略外，进程可自定义对其他信号的处理方式。&lt;/strong&gt;&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>stat、fstat、lstat 的区别与文件元数据详解</title>
+      <link>https://liuweihua.cn/posts/stat-fstat-lstat-de-qu-bie-yu-wen-jian-yuan-shu-ju-xiang-jie/</link>
+      <pubDate>Sat, 24 Oct 2020 00:00:00 +0800</pubDate>
+      <guid>https://liuweihua.cn/posts/stat-fstat-lstat-de-qu-bie-yu-wen-jian-yuan-shu-ju-xiang-jie/</guid>
+      <description>&lt;blockquote&gt;
+&lt;p&gt;&lt;strong&gt;技术标签&lt;/strong&gt;：Unix/Linux 系统编程 · 文件系统 · inode · 系统调用 · 符号链接&lt;br&gt;
+&lt;strong&gt;难度&lt;/strong&gt;：★★☆☆☆&lt;br&gt;
+&lt;strong&gt;一句话结论&lt;/strong&gt;：&lt;strong&gt;三者都返回文件的元数据（struct stat），区别在于&amp;quot;用什么指定文件&amp;quot;以及&amp;quot;是否追踪符号链接&amp;quot;：fstat 用文件描述符，stat 用路径且追踪软链接，lstat 用路径但不追踪软链接。&lt;/strong&gt;&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>一文搞懂 TCP KeepAlive：原理、内核参数与 HTTP Keep-Alive 的区别</title>
+      <link>https://liuweihua.cn/posts/yi-wen-gao-dong-tcp-keepalive-yuan-li-nei-he-can-shu-yu-http-keep-alive-de-qu-bie/</link>
+      <pubDate>Sat, 12 Oct 2019 00:00:00 +0800</pubDate>
+      <guid>https://liuweihua.cn/posts/yi-wen-gao-dong-tcp-keepalive-yuan-li-nei-he-can-shu-yu-http-keep-alive-de-qu-bie/</guid>
+      <description>&lt;blockquote&gt;
+&lt;p&gt;&lt;strong&gt;技术标签&lt;/strong&gt;：计算机网络 · TCP 保活机制 · 长连接 · HTTP Keep-Alive · 内核参数调优&lt;br&gt;
+&lt;strong&gt;难度&lt;/strong&gt;：★★☆☆☆&lt;br&gt;
+&lt;strong&gt;一句话结论&lt;/strong&gt;：&lt;strong&gt;TCP KeepAlive 是 TCP 协议栈层面的&amp;quot;死连接探测&amp;quot;机制，默认 2 小时才探一次；HTTP Keep-Alive 是应用层的&amp;quot;连接复用&amp;quot;机制，两者完全不是一回事。&lt;/strong&gt;&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>彻底搞懂大端序与小端序（Big-Endian / Little-Endian）</title>
+      <link>https://liuweihua.cn/posts/che-di-gao-dong-da-duan-xu-yu-xiao-duan-xu-big-endian-little-endian/</link>
+      <pubDate>Sat, 14 Sep 2019 00:00:00 +0800</pubDate>
+      <guid>https://liuweihua.cn/posts/che-di-gao-dong-da-duan-xu-yu-xiao-duan-xu-big-endian-little-endian/</guid>
+      <description>&lt;blockquote&gt;
+&lt;p&gt;&lt;strong&gt;技术标签&lt;/strong&gt;：计算机系统 · 字节序 · 内存布局 · 网络字节序 · 跨平台&lt;br&gt;
+&lt;strong&gt;难度&lt;/strong&gt;：★★☆☆☆&lt;br&gt;
+&lt;strong&gt;一句话结论&lt;/strong&gt;：&lt;strong&gt;大端序把高位字节放在低地址，小端序把低位字节放在低地址；x86/ARM 通常是小端，网络传输用大端（网络字节序）。&lt;/strong&gt;&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>IP 数据包经路由转发时，源 IP 和目的 IP 会改变吗？</title>
+      <link>https://liuweihua.cn/posts/ip-shu-ju-bao-jing-lu-you-zhuan-fa-shi-yuan-ip-he-mu-de-ip-hui-gai-bian-ma/</link>
+      <pubDate>Sat, 25 May 2019 00:00:00 +0800</pubDate>
+      <guid>https://liuweihua.cn/posts/ip-shu-ju-bao-jing-lu-you-zhuan-fa-shi-yuan-ip-he-mu-de-ip-hui-gai-bian-ma/</guid>
+      <description>&lt;blockquote&gt;
+&lt;p&gt;&lt;strong&gt;技术标签&lt;/strong&gt;：计算机网络 · 路由转发 · ARP · NAT · MAC 地址与 IP 地址的分层职责&lt;br&gt;
+&lt;strong&gt;难度&lt;/strong&gt;：★☆☆☆☆（基础概念，涉及网络分层的核心原理）&lt;br&gt;
+&lt;strong&gt;一句话结论&lt;/strong&gt;：&lt;strong&gt;一般的路由转发中，源 IP 和目的 IP 始终不变，变的是 MAC 地址；只有经过 NAT 网关时，源 IP（或目的 IP）才会被改写。&lt;/strong&gt;&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Redis 分布式锁：从 SETNX 到正确实现（含 Redlock）</title>
+      <link>https://liuweihua.cn/posts/redis-fen-bu-shi-suo-cong-setnx-dao-zheng-que-shi-xian-han-redlock/</link>
+      <pubDate>Tue, 08 Aug 2017 00:00:00 +0800</pubDate>
+      <guid>https://liuweihua.cn/posts/redis-fen-bu-shi-suo-cong-setnx-dao-zheng-que-shi-xian-han-redlock/</guid>
+      <description>&lt;blockquote&gt;
+&lt;p&gt;&lt;strong&gt;技术标签&lt;/strong&gt;：分布式系统 · Redis · 分布式锁 · 原子性 · 高并发 · 超卖&lt;br&gt;
+&lt;strong&gt;难度&lt;/strong&gt;：★★★★☆&lt;br&gt;
+&lt;strong&gt;一句话结论&lt;/strong&gt;：&lt;strong&gt;分布式锁要解决&amp;quot;互斥、防死锁、解铃还须系铃人&amp;quot;三大问题；正确实现要用 &lt;code&gt;SET key value NX EX&lt;/code&gt; 原子加锁 + 唯一 value 校验 + Lua 脚本原子解锁，生产环境高要求场景用 Redlock。&lt;/strong&gt;&lt;/p&gt;</description>
+    </item>
     <item>
       <title>Golang Import Cycle</title>
       <link>https://liuweihua.cn/posts/golang-import-cycle/</link>
-      <pubDate>Wed, 15 Jul 2026 17:31:23 +0800</pubDate>
+      <pubDate>Sat, 15 Jul 2017 17:31:23 +0800</pubDate>
       <guid>https://liuweihua.cn/posts/golang-import-cycle/</guid>
       <description>&lt;p&gt;golang不允许循环import package,如果检测到import cycle，会在编译时报错，通常import cycle是因为设计错误或包的规划问题。&lt;/p&gt;</description>
     </item>
     <item>
       <title>Vscode Java Demo</title>
       <link>https://liuweihua.cn/posts/vscode-java-demo/</link>
-      <pubDate>Wed, 15 Jul 2026 17:28:48 +0800</pubDate>
+      <pubDate>Sat, 15 Jul 2017 17:28:48 +0800</pubDate>
       <guid>https://liuweihua.cn/posts/vscode-java-demo/</guid>
       <description>&lt;h1 id=&#34;安装vscode&#34;&gt;安装Vscode&lt;/h1&gt;
 &lt;p&gt;下载地址&lt;a href=&#34;https://code.visualstudio.com/download#&#34;&gt;https://code.visualstudio.com/download#&lt;/a&gt;&lt;/p&gt;
@@ -36,7 +214,7 @@
     <item>
       <title>Openssl Java Certs</title>
       <link>https://liuweihua.cn/posts/openssl-java-certs/</link>
-      <pubDate>Wed, 15 Jul 2026 17:27:03 +0800</pubDate>
+      <pubDate>Sat, 15 Jul 2017 17:27:03 +0800</pubDate>
       <guid>https://liuweihua.cn/posts/openssl-java-certs/</guid>
       <description>&lt;p&gt;最近项目上有关于同时生产openssl和keystore证书的需求。于是简单的了解了一下。以下是生成证书步骤：&lt;/p&gt;
 &lt;ol&gt;
@@ -296,184 +474,6 @@
 &lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;ol start=&#34;8&#34;&gt;
 &lt;li&gt;生成安卓和IOS客户端所需的CA证书的二进制格式文件&lt;/li&gt;
 &lt;/ol&gt;</description>
-    </item>
-    <item>
-      <title>一个 int 变量没初始化，为什么 macOS 正常、Windows 却崩溃了？</title>
-      <link>https://liuweihua.cn/posts/yi-ge-int-bian-liang-mei-chu-shi-hua-wei-shi-me-macos-zheng-chang-windows-que-beng-kui-liao/</link>
-      <pubDate>Thu, 09 Apr 2026 00:00:00 +0800</pubDate>
-      <guid>https://liuweihua.cn/posts/yi-ge-int-bian-liang-mei-chu-shi-hua-wei-shi-me-macos-zheng-chang-windows-que-beng-kui-liao/</guid>
-      <description>&lt;h3 id=&#34;故障现象&#34;&gt;故障现象&lt;/h3&gt;
-&lt;p&gt;跨平台 Qt 客户端在 macOS 上测试运行完全正常，但发到部分 Windows 客户机器后，出现了日期控件显示错乱甚至偶发闪退的问题。&lt;/p&gt;
-&lt;h3 id=&#34;排查过程&#34;&gt;排查过程&lt;/h3&gt;
-&lt;ol&gt;
-&lt;li&gt;&lt;strong&gt;回传日志定位模块：&lt;/strong&gt; 由于客户端运行日志采用国密对称加密（二进制帧格式：&lt;code&gt;[密钥因子(前10字节)] + [4字节密文长度] + [加密字节流]&lt;/code&gt;）落盘，我们先让现场回传 &lt;code&gt;.log&lt;/code&gt; 文件，通过配套解密工具按帧还原出崩溃前的操作轨迹，锁定了出问题的状态机模块。&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;Windows 调试器复现：&lt;/strong&gt; 在 Windows 下挂调试器单步跟踪，发现某个分支判断依赖了一个局部 &lt;code&gt;int&lt;/code&gt; 状态变量，但声明时&lt;strong&gt;漏写了初始化&lt;/strong&gt;。&lt;/li&gt;
-&lt;/ol&gt;
-&lt;h3 id=&#34;根因分析&#34;&gt;根因分析&lt;/h3&gt;
-&lt;p&gt;这是典型的&lt;strong&gt;未定义行为（UB）在双端编译器下的不同表现&lt;/strong&gt;：&lt;/p&gt;</description>
-    </item>
-    <item>
-      <title>macOS 打出的 Qt 安装包发到别人电脑打不开？排查 Library not loaded 与“应用已损坏”全流程</title>
-      <link>https://liuweihua.cn/posts/macos-da-chu-de-qt-an-zhuang-bao-fa-dao-bie-ren-dian-nao-da-bu-kai-pai-cha-library-not-loaded-yu-ying-yong-yi-sun-pi-quan-liu-cheng/</link>
-      <pubDate>Wed, 07 Jan 2026 00:00:00 +0800</pubDate>
-      <guid>https://liuweihua.cn/posts/macos-da-chu-de-qt-an-zhuang-bao-fa-dao-bie-ren-dian-nao-da-bu-kai-pai-cha-library-not-loaded-yu-ying-yong-yi-sun-pi-quan-liu-cheng/</guid>
-      <description>&lt;h3 id=&#34;现象&#34;&gt;现象&lt;/h3&gt;
-&lt;p&gt;本地 Xcode 或 CMake 编译运行一切正常，用脚本打出 &lt;code&gt;.app&lt;/code&gt; 包发给测试同学后，对方双击直接遇到两种经典报错：&lt;/p&gt;
-&lt;ol&gt;
-&lt;li&gt;&lt;strong&gt;闪退无响应 / 终端报错&lt;/strong&gt; &lt;code&gt;Library not loaded&lt;/code&gt;&lt;strong&gt;（找不到某个&lt;/strong&gt; &lt;code&gt;.dylib&lt;/code&gt;&lt;strong&gt;）&lt;/strong&gt;&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;弹窗提示“应用已损坏，无法打开”&lt;/strong&gt;&lt;/li&gt;
-&lt;/ol&gt;
-&lt;h3 id=&#34;排查与解决步骤&#34;&gt;排查与解决步骤&lt;/h3&gt;
-&lt;h4 id=&#34;第一步绕过双击直接看终端报错&#34;&gt;第一步：绕过双击，直接看终端报错&lt;/h4&gt;
-&lt;p&gt;右键 &lt;code&gt;.app&lt;/code&gt; → &lt;strong&gt;显示包内容&lt;/strong&gt; → 进入 &lt;code&gt;Contents/MacOS/&lt;/code&gt;，把里面的主可执行文件直接拖进终端回车运行。这样所有底层动态库加载报错都会直接打印出来。&lt;/p&gt;</description>
-    </item>
-    <item>
-      <title>跨平台 Qt 项目弃用 QtWebEngine，macOS 端封装原生 WKWebView 避坑记录</title>
-      <link>https://liuweihua.cn/posts/kua-ping-tai-qt-xiang-mu-qi-yong-qtwebengine-macos-duan-feng-zhuang-yuan-sheng-wkwebview-bi-keng-ji-lu/</link>
-      <pubDate>Sat, 08 Nov 2025 00:00:00 +0800</pubDate>
-      <guid>https://liuweihua.cn/posts/kua-ping-tai-qt-xiang-mu-qi-yong-qtwebengine-macos-duan-feng-zhuang-yuan-sheng-wkwebview-bi-keng-ji-lu/</guid>
-      <description>&lt;h3 id=&#34;背景与痛点&#34;&gt;背景与痛点&lt;/h3&gt;
-&lt;p&gt;在做一个需要同时覆盖 Windows 和 macOS 的跨平台桌面会议客户端时，客户端内有大量 H5 混合业务（登录鉴权、会议预约、企业通讯录等）。早期常规方案是直接上 &lt;code&gt;QtWebEngine&lt;/code&gt;，但在实际商用落地时遇到了两个比较棘手的问题：&lt;/p&gt;</description>
-    </item>
-    <item>
-      <title>Base64 编码原理与补位机制（附手写编码思路）</title>
-      <link>https://liuweihua.cn/posts/base64-bian-ma-yuan-li-yu-bu-wei-ji-zhi-fu-shou-xie-bian-ma-si-lu/</link>
-      <pubDate>Sat, 08 Jun 2024 00:00:00 +0800</pubDate>
-      <guid>https://liuweihua.cn/posts/base64-bian-ma-yuan-li-yu-bu-wei-ji-zhi-fu-shou-xie-bian-ma-si-lu/</guid>
-      <description>&lt;blockquote&gt;
-&lt;p&gt;&lt;strong&gt;技术标签&lt;/strong&gt;：编码与加密 · Base64 · 字节位运算 · 补位 · 常见误区
-&lt;strong&gt;难度&lt;/strong&gt;：★★☆☆☆
-&lt;strong&gt;一句话结论&lt;/strong&gt;：&lt;strong&gt;Base64 把每 3 个字节（24 bit）拆成 4 个 6 bit 单元，每个单元映射到一个字符；不足 3 字节时用 &lt;code&gt;=&lt;/code&gt; 补位；它是一种编码（可逆），不是加密。&lt;/strong&gt;&lt;/p&gt;</description>
-    </item>
-    <item>
-      <title>C&#43;&#43; Lambda 表达式：从语法到底层原理</title>
-      <link>https://liuweihua.cn/posts/c-lambda-biao-da-shi-cong-yu-fa-dao-di-ceng-yuan-li/</link>
-      <pubDate>Sat, 08 Jun 2024 00:00:00 +0800</pubDate>
-      <guid>https://liuweihua.cn/posts/c-lambda-biao-da-shi-cong-yu-fa-dao-di-ceng-yuan-li/</guid>
-      <description>&lt;blockquote&gt;
-&lt;p&gt;&lt;strong&gt;技术标签&lt;/strong&gt;：C++11 · Lambda · 捕获列表 · 闭包 · 仿函数 · mutable
-&lt;strong&gt;难度&lt;/strong&gt;：★★★☆☆
-&lt;strong&gt;一句话结论&lt;/strong&gt;：&lt;strong&gt;Lambda 是编译器生成的匿名类（仿函数）对象，通过捕获列表访问外部变量；捕获分值和引用两种方式，是 STL 算法和多线程回调的利器。&lt;/strong&gt;&lt;/p&gt;</description>
-    </item>
-    <item>
-      <title>C&#43;&#43; 内存泄漏：成因、检测与 RAII 解决方案</title>
-      <link>https://liuweihua.cn/posts/c-nei-cun-xie-lou-cheng-yin-jian-ce-yu-raii-jie-jue-fang-an/</link>
-      <pubDate>Sat, 08 Jun 2024 00:00:00 +0800</pubDate>
-      <guid>https://liuweihua.cn/posts/c-nei-cun-xie-lou-cheng-yin-jian-ce-yu-raii-jie-jue-fang-an/</guid>
-      <description>&lt;blockquote&gt;
-&lt;p&gt;&lt;strong&gt;技术标签&lt;/strong&gt;：C++ · 内存管理 · 内存泄漏 · RAII · 智能指针 · 工具
-&lt;strong&gt;难度&lt;/strong&gt;：★★★★☆
-&lt;strong&gt;一句话结论&lt;/strong&gt;：&lt;strong&gt;内存泄漏是程序分配的内存失去控制无法释放；C++ 无 GC，要靠良好编码习惯 + RAII（智能指针）+ 工具（Valgrind/ASan）三管齐下来防治。&lt;/strong&gt;&lt;/p&gt;</description>
-    </item>
-    <item>
-      <title>LRU 缓存淘汰算法：从原理到手写实现</title>
-      <link>https://liuweihua.cn/posts/lru-huan-cun-tao-tai-suan-fa-cong-yuan-li-dao-shou-xie-shi-xian/</link>
-      <pubDate>Sat, 08 Jun 2024 00:00:00 +0800</pubDate>
-      <guid>https://liuweihua.cn/posts/lru-huan-cun-tao-tai-suan-fa-cong-yuan-li-dao-shou-xie-shi-xian/</guid>
-      <description>&lt;blockquote&gt;
-&lt;p&gt;&lt;strong&gt;技术标签&lt;/strong&gt;：算法与数据结构 · LRU · 哈希表 · 双向链表 · 代码实现
-&lt;strong&gt;难度&lt;/strong&gt;：★★★★☆
-&lt;strong&gt;一句话结论&lt;/strong&gt;：&lt;strong&gt;LRU（Least Recently Used）淘汰最近最少使用的缓存；用&amp;quot;哈希表单次查询 + 双向链表维护访问顺序&amp;quot;实现 O(1) 的 get 和 put，是理解哈希表与链表结合的经典案例。&lt;/strong&gt;&lt;/p&gt;</description>
-    </item>
-    <item>
-      <title>POSIX 线程锁：互斥锁、条件变量与读写锁</title>
-      <link>https://liuweihua.cn/posts/posix-xian-cheng-suo-hu-chi-suo-tiao-jian-bian-liang-yu-du-xie-suo/</link>
-      <pubDate>Sat, 08 Jun 2024 00:00:00 +0800</pubDate>
-      <guid>https://liuweihua.cn/posts/posix-xian-cheng-suo-hu-chi-suo-tiao-jian-bian-liang-yu-du-xie-suo/</guid>
-      <description>&lt;blockquote&gt;
-&lt;p&gt;&lt;strong&gt;技术标签&lt;/strong&gt;：并发编程 · POSIX 线程 · 互斥锁 · 条件变量 · 读写锁 · 惊群
-&lt;strong&gt;难度&lt;/strong&gt;：★★★★☆
-&lt;strong&gt;一句话结论&lt;/strong&gt;：&lt;strong&gt;互斥锁保证互斥访问，条件变量解决&amp;quot;等待某条件成立&amp;quot;的睡眠/唤醒（必须配合互斥锁，且用 while 判断防虚假唤醒），读写锁允许多个读并发、写独占。&lt;/strong&gt;&lt;/p&gt;</description>
-    </item>
-    <item>
-      <title>Qt 事件处理的五个层次</title>
-      <link>https://liuweihua.cn/posts/qt-shi-jian-chu-li-de-wu-ge-ceng-ci/</link>
-      <pubDate>Sat, 08 Jun 2024 00:00:00 +0800</pubDate>
-      <guid>https://liuweihua.cn/posts/qt-shi-jian-chu-li-de-wu-ge-ceng-ci/</guid>
-      <description>&lt;blockquote&gt;
-&lt;p&gt;&lt;strong&gt;技术标签&lt;/strong&gt;：Qt · 事件机制 · 事件过滤器 · notify · 事件分发
-&lt;strong&gt;难度&lt;/strong&gt;：★★★☆☆
-&lt;strong&gt;一句话结论&lt;/strong&gt;：&lt;strong&gt;Qt 事件处理有五个层次，从&amp;quot;重写特定事件处理器&amp;quot;到&amp;quot;重写 notify()&amp;quot;，控制力依次增强、影响范围依次变大；日常用前两层，特殊情况用事件过滤器。&lt;/strong&gt;&lt;/p&gt;</description>
-    </item>
-    <item>
-      <title>客户端与服务端安全交互：数字信封、数字签名与防重放</title>
-      <link>https://liuweihua.cn/posts/ke-hu-duan-yu-fu-wu-duan-an-quan-jiao-hu-shu-zi-xin-feng-shu-zi-qian-ming-yu-fang-zhong-fang/</link>
-      <pubDate>Sat, 08 Jun 2024 00:00:00 +0800</pubDate>
-      <guid>https://liuweihua.cn/posts/ke-hu-duan-yu-fu-wu-duan-an-quan-jiao-hu-shu-zi-xin-feng-shu-zi-qian-ming-yu-fang-zhong-fang/</guid>
-      <description>&lt;blockquote&gt;
-&lt;p&gt;&lt;strong&gt;技术标签&lt;/strong&gt;：网络安全 · 数字信封 · 数字签名 · 防重放 · 密钥管理 · X.509
-&lt;strong&gt;难度&lt;/strong&gt;：★★★★☆
-&lt;strong&gt;一句话结论&lt;/strong&gt;：&lt;strong&gt;安全交互要同时解决三件事——机密性（对称加密正文）、完整性/不可抵赖（数字签名）、密钥安全分发（数字信封）；再加随机数（nonce）防重放攻击。&lt;/strong&gt;&lt;/p&gt;</description>
-    </item>
-    <item>
-      <title>数字证书原理与 HTTPS 通信演化史（一篇讲透）</title>
-      <link>https://liuweihua.cn/posts/shu-zi-zheng-shu-yuan-li-yu-https-tong-xin-yan-hua-shi-yi-pian-jiang-tou/</link>
-      <pubDate>Sat, 08 Jun 2024 00:00:00 +0800</pubDate>
-      <guid>https://liuweihua.cn/posts/shu-zi-zheng-shu-yuan-li-yu-https-tong-xin-yan-hua-shi-yi-pian-jiang-tou/</guid>
-      <description>&lt;blockquote&gt;
-&lt;p&gt;&lt;strong&gt;技术标签&lt;/strong&gt;：网络安全 · 密码学 · 数字证书 · HTTPS · RSA · CA · 中间人攻击
-&lt;strong&gt;难度&lt;/strong&gt;：★★★★☆
-&lt;strong&gt;一句话结论&lt;/strong&gt;：&lt;strong&gt;数字证书用 CA 的私钥给&amp;quot;服务器公钥+身份信息&amp;quot;签名，解决&amp;quot;公钥到底是谁的&amp;quot;这一信任问题；HTTPS 用非对称加密协商对称密钥，用对称加密传输数据，兼顾安全与性能。&lt;/strong&gt;&lt;/p&gt;</description>
-    </item>
-    <item>
-      <title>Linux 信号（Signal）机制全景解析</title>
-      <link>https://liuweihua.cn/posts/linux-xin-hao-signal-ji-zhi-quan-jing-jie-xi/</link>
-      <pubDate>Sat, 05 Feb 2022 00:00:00 +0800</pubDate>
-      <guid>https://liuweihua.cn/posts/linux-xin-hao-signal-ji-zhi-quan-jing-jie-xi/</guid>
-      <description>&lt;blockquote&gt;
-&lt;p&gt;&lt;strong&gt;技术标签&lt;/strong&gt;：操作系统 · 进程间通信 · 信号 · 异步事件 · 系统调用&lt;br&gt;
-&lt;strong&gt;难度&lt;/strong&gt;：★★★☆☆&lt;br&gt;
-&lt;strong&gt;一句话结论&lt;/strong&gt;：&lt;strong&gt;信号是 Linux 中最基础的异步通知机制，是&amp;quot;软件层面的中断&amp;quot;；除了 SIGKILL 和 SIGSTOP 不可捕获、阻塞和忽略外，进程可自定义对其他信号的处理方式。&lt;/strong&gt;&lt;/p&gt;</description>
-    </item>
-    <item>
-      <title>stat、fstat、lstat 的区别与文件元数据详解</title>
-      <link>https://liuweihua.cn/posts/stat-fstat-lstat-de-qu-bie-yu-wen-jian-yuan-shu-ju-xiang-jie/</link>
-      <pubDate>Sat, 24 Oct 2020 00:00:00 +0800</pubDate>
-      <guid>https://liuweihua.cn/posts/stat-fstat-lstat-de-qu-bie-yu-wen-jian-yuan-shu-ju-xiang-jie/</guid>
-      <description>&lt;blockquote&gt;
-&lt;p&gt;&lt;strong&gt;技术标签&lt;/strong&gt;：Unix/Linux 系统编程 · 文件系统 · inode · 系统调用 · 符号链接&lt;br&gt;
-&lt;strong&gt;难度&lt;/strong&gt;：★★☆☆☆&lt;br&gt;
-&lt;strong&gt;一句话结论&lt;/strong&gt;：&lt;strong&gt;三者都返回文件的元数据（struct stat），区别在于&amp;quot;用什么指定文件&amp;quot;以及&amp;quot;是否追踪符号链接&amp;quot;：fstat 用文件描述符，stat 用路径且追踪软链接，lstat 用路径但不追踪软链接。&lt;/strong&gt;&lt;/p&gt;</description>
-    </item>
-    <item>
-      <title>一文搞懂 TCP KeepAlive：原理、内核参数与 HTTP Keep-Alive 的区别</title>
-      <link>https://liuweihua.cn/posts/yi-wen-gao-dong-tcp-keepalive-yuan-li-nei-he-can-shu-yu-http-keep-alive-de-qu-bie/</link>
-      <pubDate>Sat, 12 Oct 2019 00:00:00 +0800</pubDate>
-      <guid>https://liuweihua.cn/posts/yi-wen-gao-dong-tcp-keepalive-yuan-li-nei-he-can-shu-yu-http-keep-alive-de-qu-bie/</guid>
-      <description>&lt;blockquote&gt;
-&lt;p&gt;&lt;strong&gt;技术标签&lt;/strong&gt;：计算机网络 · TCP 保活机制 · 长连接 · HTTP Keep-Alive · 内核参数调优&lt;br&gt;
-&lt;strong&gt;难度&lt;/strong&gt;：★★☆☆☆&lt;br&gt;
-&lt;strong&gt;一句话结论&lt;/strong&gt;：&lt;strong&gt;TCP KeepAlive 是 TCP 协议栈层面的&amp;quot;死连接探测&amp;quot;机制，默认 2 小时才探一次；HTTP Keep-Alive 是应用层的&amp;quot;连接复用&amp;quot;机制，两者完全不是一回事。&lt;/strong&gt;&lt;/p&gt;</description>
-    </item>
-    <item>
-      <title>彻底搞懂大端序与小端序（Big-Endian / Little-Endian）</title>
-      <link>https://liuweihua.cn/posts/che-di-gao-dong-da-duan-xu-yu-xiao-duan-xu-big-endian-little-endian/</link>
-      <pubDate>Sat, 14 Sep 2019 00:00:00 +0800</pubDate>
-      <guid>https://liuweihua.cn/posts/che-di-gao-dong-da-duan-xu-yu-xiao-duan-xu-big-endian-little-endian/</guid>
-      <description>&lt;blockquote&gt;
-&lt;p&gt;&lt;strong&gt;技术标签&lt;/strong&gt;：计算机系统 · 字节序 · 内存布局 · 网络字节序 · 跨平台&lt;br&gt;
-&lt;strong&gt;难度&lt;/strong&gt;：★★☆☆☆&lt;br&gt;
-&lt;strong&gt;一句话结论&lt;/strong&gt;：&lt;strong&gt;大端序把高位字节放在低地址，小端序把低位字节放在低地址；x86/ARM 通常是小端，网络传输用大端（网络字节序）。&lt;/strong&gt;&lt;/p&gt;</description>
-    </item>
-    <item>
-      <title>IP 数据包经路由转发时，源 IP 和目的 IP 会改变吗？</title>
-      <link>https://liuweihua.cn/posts/ip-shu-ju-bao-jing-lu-you-zhuan-fa-shi-yuan-ip-he-mu-de-ip-hui-gai-bian-ma/</link>
-      <pubDate>Sat, 25 May 2019 00:00:00 +0800</pubDate>
-      <guid>https://liuweihua.cn/posts/ip-shu-ju-bao-jing-lu-you-zhuan-fa-shi-yuan-ip-he-mu-de-ip-hui-gai-bian-ma/</guid>
-      <description>&lt;blockquote&gt;
-&lt;p&gt;&lt;strong&gt;技术标签&lt;/strong&gt;：计算机网络 · 路由转发 · ARP · NAT · MAC 地址与 IP 地址的分层职责&lt;br&gt;
-&lt;strong&gt;难度&lt;/strong&gt;：★☆☆☆☆（基础概念，涉及网络分层的核心原理）&lt;br&gt;
-&lt;strong&gt;一句话结论&lt;/strong&gt;：&lt;strong&gt;一般的路由转发中，源 IP 和目的 IP 始终不变，变的是 MAC 地址；只有经过 NAT 网关时，源 IP（或目的 IP）才会被改写。&lt;/strong&gt;&lt;/p&gt;</description>
-    </item>
-    <item>
-      <title>Redis 分布式锁：从 SETNX 到正确实现（含 Redlock）</title>
-      <link>https://liuweihua.cn/posts/redis-fen-bu-shi-suo-cong-setnx-dao-zheng-que-shi-xian-han-redlock/</link>
-      <pubDate>Tue, 08 Aug 2017 00:00:00 +0800</pubDate>
-      <guid>https://liuweihua.cn/posts/redis-fen-bu-shi-suo-cong-setnx-dao-zheng-que-shi-xian-han-redlock/</guid>
-      <description>&lt;blockquote&gt;
-&lt;p&gt;&lt;strong&gt;技术标签&lt;/strong&gt;：分布式系统 · Redis · 分布式锁 · 原子性 · 高并发 · 超卖&lt;br&gt;
-&lt;strong&gt;难度&lt;/strong&gt;：★★★★☆&lt;br&gt;
-&lt;strong&gt;一句话结论&lt;/strong&gt;：&lt;strong&gt;分布式锁要解决&amp;quot;互斥、防死锁、解铃还须系铃人&amp;quot;三大问题；正确实现要用 &lt;code&gt;SET key value NX EX&lt;/code&gt; 原子加锁 + 唯一 value 校验 + Lua 脚本原子解锁，生产环境高要求场景用 Redlock。&lt;/strong&gt;&lt;/p&gt;</description>
     </item>
     <item>
       <title>RabbitMQ 集群原理与高可用架构</title>
