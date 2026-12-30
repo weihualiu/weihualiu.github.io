@@ -343,30 +343,39 @@ Tue Jul 03 13:37:49 CST 2012 Starting ORACLE instance (normal) Tue Jul 03 13:37:
     <ul class="post-tags">
       <li><a href="https://liuweihua.cn/tags/oracle/">Oracle</a></li>
     </ul>
-  </footer><div id="waline"></div>
-<link rel="stylesheet" href="https://unpkg.com/@waline/client@v3/dist/waline.css" />
-
-<script type="module">
-import { init } from 'https://unpkg.com/@waline/client@v3/dist/waline.js';
-
-init({
-  el: '#waline',
-  serverURL: "https://blog.liuweihua.cn:10443/comment",
-  lang: "zh",
-  dark: 'auto',
-  pageview:  false ,
-  locale: {
-    placeholder: '来都来了，说点什么吧...',
-    anonymous: '匿名',
-    sofa: '还没有评论，快来抢沙发吧~',
-  },
-  requiredMeta: ['nick', 'mail'],
-  login: 'disable',
-  wordLimit: 1000,
-  pageSize: 10,
-  imageUploader: false,
-});
-</script>
+  </footer>
+<section id="comments" aria-label="评论">
+  <h2>评论</h2>
+  <div class="giscus"></div>
+  <script src="https://giscus.app/client.js"
+          data-repo="weihualiu/weihualiu.github.io"
+          data-repo-id="MDEwOlJlcG9zaXRvcnkzNzcyMDM4ODc="
+          data-category="Announcements"
+          data-category-id="DIC_kwDOFnusr84DOvGg"
+          data-mapping="pathname"
+          data-strict="1"
+          data-reactions-enabled="1"
+          data-input-position="top"
+          data-theme="preferred_color_scheme"
+          data-lang="zh-CN"
+          data-loading="lazy"
+          crossorigin="anonymous"
+          async></script>
+  <script>
+    (() => {
+      const root = document.documentElement;
+      const client = document.currentScript.previousElementSibling;
+      const theme = () => root.dataset.theme === 'dark' ? 'dark' : 'light';
+      client.dataset.theme = theme();
+      const observer = new MutationObserver(() => {
+        const frame = document.querySelector('#comments .giscus-frame');
+        frame?.contentWindow?.postMessage({ giscus: { setConfig: { theme: theme() } } }, 'https://giscus.app');
+      });
+      observer.observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+    })();
+  </script>
+  <noscript><a href="https://github.com/weihualiu/weihualiu.github.io/discussions">在 GitHub Discussions 查看讨论</a></noscript>
+</section>
 
 </article>
     </main>
@@ -389,7 +398,7 @@ init({
 </a>
 <div class="footer-stats" data-start="1783641600">
   <div class="footer-stats-line uptime">
-    本博客已稳定运行 <strong id="uptime-days">173</strong> 天 <strong id="uptime-hours">6</strong> 小时 <strong id="uptime-minutes">55</strong> 分钟
+    本博客已稳定运行 <strong id="uptime-days">173</strong> 天 <strong id="uptime-hours">7</strong> 小时 <strong id="uptime-minutes">24</strong> 分钟
   </div>
   <div class="footer-stats-line">
     <span>发布了 <strong>28</strong> 篇文章</span>
