@@ -13,7 +13,7 @@
 一句话结论：RabbitMQ 基于 Erlang 天生易组集群；节点分内存节点和磁盘节点，集群至少要有一个磁盘节点；队列默认情况下只存在于声明它的节点，需镜像队列才能实现高可用。">
 <meta name="author" content="">
 <link rel="canonical" href="https://liuweihua.cn/posts/rabbitmq-ji-qun-yuan-li-yu-gao-ke-yong-jia-gou/">
-<link crossorigin="anonymous" href="/assets/css/stylesheet.d4ec3ca86b78a7e9905517fa96c1b342728722d020ff4d720743a2a99021ad3e.css" integrity="sha256-1Ow8qGt4p&#43;mQVRf6lsGzQnKHItAg/01yB0OiqZAhrT4=" rel="preload stylesheet" as="style">
+<link crossorigin="anonymous" href="/assets/css/stylesheet.fcb1aafc6ed31f5fbbe175aca3c85af8ec964a979e44a70e07a8689af66b3603.css" integrity="sha256-/LGq/G7TH1&#43;74XWso8ha&#43;OyWSpeeRKcOB6homvZrNgM=" rel="preload stylesheet" as="style">
 <link rel="icon" href="https://liuweihua.cn/favicon-32x32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="https://liuweihua.cn/favicon-16x16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="https://liuweihua.cn/favicon-32x32.png">
@@ -194,8 +194,12 @@
     <h1 class="post-title entry-hint-parent">
       RabbitMQ 集群原理与高可用架构
     </h1>
-    <div class="post-meta"><span title='2016-10-08 00:00:00 +0800 CST'>2016-10-08</span>&nbsp;·&nbsp;<span>4 分钟</span>&nbsp;·&nbsp;<span>1597 字</span><span class="post-views" data-path="/posts/rabbitmq-ji-qun-yuan-li-yu-gao-ke-yong-jia-gou/">&nbsp;·&nbsp;浏览 <span class="post-view-count">—</span> 次
-    </span>
+    <div class="post-meta"><span title='2016-10-08 00:00:00 +0800 CST'>2016-10-08</span>&nbsp;·&nbsp;<span>4 分钟</span>&nbsp;·&nbsp;<span>1597 字</span><span class="post-views" data-path="/posts/rabbitmq-ji-qun-yuan-li-yu-gao-ke-yong-jia-gou/" data-history="5">
+        <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/>
+            <circle cx="12" cy="12" r="3"/>
+        </svg>
+        <span>浏览 <strong class="post-view-count">5</strong> 次</span><small>估算</small></span>
 
 </div>
   </header> 
@@ -398,40 +402,58 @@ init({
         <polyline points="17 18 12 13 7 18"></polyline>
     </svg>
 </a>
-
-<div class="footer-stats">
-  <div class="footer-stats-line">
-    本博客已稳定运行 <span class="stats-number">173</span>天<span class="stats-number">6</span>小时<span class="stats-number">26</span>分钟
+<div class="footer-stats" data-start="1783641600">
+  <div class="footer-stats-line uptime">
+    本博客已稳定运行 <strong id="uptime-days">173</strong> 天 <strong id="uptime-hours">6</strong> 小时 <strong id="uptime-minutes">44</strong> 分钟
   </div>
   <div class="footer-stats-line">
-    发布了 <span class="stats-number">28</span> 篇文章 | 共 <span class="stats-number">46.9K</span> 字
+    <span>发布了 <strong>28</strong> 篇文章</span>
+    <span>共 <strong>46.9K</strong> 字</span>
   </div>
-  <div class="footer-stats-line">
-    <span id="busuanzi_container_site_pv">本站总访问量 <span id="busuanzi_value_site_pv" class="stats-number"></span> 次</span>
-    <span class="stats-separator">|</span>
-    <span id="busuanzi_container_site_uv">总访客数 <span id="busuanzi_value_site_uv" class="stats-number"></span> 人</span>
+  <div class="footer-stats-line traffic">
+    <span>本站总访问量 <strong id="busuanzi_value_site_pv">2,405</strong> 次</span>
+    <span>总访客数 <strong id="busuanzi_value_site_uv">2,193</strong> 人</span>
   </div>
+  <small id="traffic-date">截至 2026-12-30</small>
+  <details>
+    <summary>统计说明</summary>
+    <p>站点访问量和访客数由不蒜子统计。文章浏览量从启用 Count API 起按正文打开次数累加，列表只读取。</p>
+    <p>“估算”包含历史推算值。假设每位访客先访问一个入口页，其余访问均为阅读正文。从 2026-12-30 的 2,405 次访问中扣除 2,193 个入口页和 4 次已记录阅读，将余下的 208 次按文章在本站的上线时长分配，建站前发表的文章从建站日算起，原始发布日期越早，分配权重越低。</p>
+  </details>
 </div>
 
-<script async src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script><script>
-(function() {
-  var checkExist = setInterval(function() {
-    var pv = document.getElementById("busuanzi_value_site_pv");
-    if (pv && pv.textContent && pv.textContent.trim() !== "") {
-      clearInterval(checkExist);
-      return;
-    }
-    var containers = document.querySelectorAll('[id^="busuanzi_container"]');
-    containers.forEach(function(el) { el.style.display = "none"; });
-  }, 100);
-  setTimeout(function() { clearInterval(checkExist); }, 5000);
+<script>
+(() => {
+  const start = Number(document.querySelector('.footer-stats').dataset.start) * 1000;
+  function updateUptime() {
+    const minutes = Math.max(0, Math.floor((Date.now() - start) / 60000));
+    document.getElementById('uptime-days').textContent = Math.floor(minutes / 1440);
+    document.getElementById('uptime-hours').textContent = Math.floor(minutes / 60) % 24;
+    document.getElementById('uptime-minutes').textContent = minutes % 60;
+  }
+  updateUptime();
+  setInterval(updateUptime, 60000);
+
+  
+  const traffic = document.querySelector('.traffic');
+  const observer = new MutationObserver(() => {
+    const values = traffic.querySelectorAll('strong');
+    if (![...values].every(el => /^\d+$/.test(el.textContent))) return;
+    observer.disconnect();
+    values.forEach(el => el.textContent = Number(el.textContent).toLocaleString('zh-CN'));
+    document.getElementById('traffic-date').hidden = true;
+  });
+  observer.observe(traffic, { childList: true, subtree: true });
 })();
 </script>
+<script async src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
 
 <script type="module">
   const endpoint = 'https://countapi.mileshilliard.com/api/v1/';
 
+  const number = new Intl.NumberFormat('zh-CN');
   async function showViews(entry) {
+    const history = Number(entry.dataset.history);
     const path = entry.dataset.path;
     
     const action = entry.closest('.post-single .post-meta') ? 'hit' : 'get';
@@ -445,14 +467,15 @@ init({
       });
       const data = await response.json();
       if (action === 'get' && response.status === 404 && data.error === 'Key not found') {
-        count.textContent = '0';
-      } else if (response.ok && /^\d+$/.test(data.value)) {
-        count.textContent = data.value;
-      } else {
+        data.value = 0;
+      } else if (!response.ok || !/^\d+$/.test(data.value)) {
         throw new Error('Invalid view count');
       }
+      const recorded = Number(data.value);
+      count.textContent = number.format(history + recorded);
+      entry.title = history ? `历史估算 ${history} 次，已记录 ${recorded} 次` : '已记录的正文浏览次数';
     } catch {
-      entry.title = '浏览量暂时无法获取';
+      entry.title = history ? '仅显示历史估算，实时浏览量暂时无法获取' : '浏览量暂时无法获取';
     }
   }
 
