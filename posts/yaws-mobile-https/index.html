@@ -13,7 +13,7 @@ ca证书和user证书密码必须一致；
 android、ios下载客户端文件前，需要先安装ca公钥证书">
 <meta name="author" content="">
 <link rel="canonical" href="https://liuweihua.cn/posts/yaws-mobile-https/">
-<link crossorigin="anonymous" href="/assets/css/stylesheet.fcb1aafc6ed31f5fbbe175aca3c85af8ec964a979e44a70e07a8689af66b3603.css" integrity="sha256-/LGq/G7TH1&#43;74XWso8ha&#43;OyWSpeeRKcOB6homvZrNgM=" rel="preload stylesheet" as="style">
+<link crossorigin="anonymous" href="/assets/css/stylesheet.67c4ac74b19a26842052509b012b6d1d283b73e57291cfc9a1e6886a96c1ddf0.css" integrity="sha256-Z8SsdLGaJoQgUlCbASttHSg7c&#43;Vykc/JoeaIapbB3fA=" rel="preload stylesheet" as="style">
 <link rel="icon" href="https://liuweihua.cn/favicon-32x32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="https://liuweihua.cn/favicon-16x16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="https://liuweihua.cn/favicon-32x32.png">
@@ -198,12 +198,7 @@ android、ios下载客户端文件前，需要先安装ca公钥证书">
     <h1 class="post-title entry-hint-parent">
       Yaws Mobile Https
     </h1>
-    <div class="post-meta"><span title='2015-08-13 00:00:00 +0800 CST'>2015-08-13</span>&nbsp;·&nbsp;<span>2 分钟</span>&nbsp;·&nbsp;<span>714 字</span><span class="post-views" data-path="/posts/yaws-mobile-https/" data-history="4">
-        <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-            <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/>
-            <circle cx="12" cy="12" r="3"/>
-        </svg>
-        <span>浏览 <strong class="post-view-count">4</strong> 次</span><small>估算</small></span>
+    <div class="post-meta"><span title='2015-08-13 00:00:00 +0800 CST'>2015-08-13</span>&nbsp;·&nbsp;<span>2 分钟</span>&nbsp;·&nbsp;<span>714 字</span>&nbsp;·&nbsp;<span class="post-views" data-path="/posts/yaws-mobile-https/">浏览 <span class="post-view-count">—</span> 次</span>
 
 </div>
   </header> 
@@ -378,7 +373,7 @@ init({
 </a>
 <div class="footer-stats" data-start="1783641600">
   <div class="footer-stats-line uptime">
-    本博客已稳定运行 <strong id="uptime-days">173</strong> 天 <strong id="uptime-hours">6</strong> 小时 <strong id="uptime-minutes">48</strong> 分钟
+    本博客已稳定运行 <strong id="uptime-days">173</strong> 天 <strong id="uptime-hours">6</strong> 小时 <strong id="uptime-minutes">55</strong> 分钟
   </div>
   <div class="footer-stats-line">
     <span>发布了 <strong>28</strong> 篇文章</span>
@@ -389,11 +384,6 @@ init({
     <span>总访客数 <strong id="busuanzi_value_site_uv">2,193</strong> 人</span>
   </div>
   <small id="traffic-date">截至 2026-12-30</small>
-  <details>
-    <summary>统计说明</summary>
-    <p>站点访问量和访客数由不蒜子统计。文章浏览量从启用 Count API 起按正文打开次数累加，列表只读取。</p>
-    <p>“估算”包含历史推算值。假设每位访客先访问一个入口页，其余访问均为阅读正文。从 2026-12-30 的 2,405 次访问中扣除 2,193 个入口页和 4 次已记录阅读，将余下的 208 次按文章在本站的上线时长分配，建站前发表的文章从建站日算起，原始发布日期越早，分配权重越低。</p>
-  </details>
 </div>
 
 <script>
@@ -455,7 +445,6 @@ init({
 
   const number = new Intl.NumberFormat('zh-CN');
   async function showViews(entry) {
-    const history = Number(entry.dataset.history);
     const path = entry.dataset.path;
     
     const action = entry.closest('.post-single .post-meta') ? 'hit' : 'get';
@@ -473,11 +462,9 @@ init({
       } else if (!response.ok || !/^\d+$/.test(data.value)) {
         throw new Error('Invalid view count');
       }
-      const recorded = Number(data.value);
-      count.textContent = number.format(history + recorded);
-      entry.title = history ? `历史估算 ${history} 次，已记录 ${recorded} 次` : '已记录的正文浏览次数';
+      count.textContent = number.format(Number(data.value));
     } catch {
-      entry.title = history ? '仅显示历史估算，实时浏览量暂时无法获取' : '浏览量暂时无法获取';
+      entry.title = '浏览量暂时无法获取';
     }
   }
 
